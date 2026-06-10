@@ -86,6 +86,54 @@ enum MockHealthData {
     static let hrvBaseline:       Double = 41
     static let sleepAverageHours: Double = 7.3
 
+    // MARK: Health Status (baseline-driven estimate)
+    //
+    // A realistic 14-day baseline plus today's values. Today sits clearly below
+    // baseline (resting heart rate up ~6 bpm, HRV down ~18%, ~46 min less sleep)
+    // so the demo lands on the cautious "Unusual strain" label with high
+    // confidence — exercising the full engine path (z-scores, label override,
+    // illness scoring, and the "Why?" insights) used by the cards and previews.
+
+    static var healthStatusInput: HealthStatusInput {
+        var input = HealthStatusInput()
+        input.window = .fourteenDay
+
+        // Resting HR: baseline ≈ 56 bpm, today 62 (≈ +6, z ≈ +1.4).
+        input.restingHeartRate = MetricSeries(
+            today: 62,
+            history: [50, 60, 52, 62, 54, 58, 51, 61, 56, 53, 59, 50, 60, 54])
+        // HRV: baseline ≈ 45 ms, today 37 (≈ -18%, z ≈ -1.5).
+        input.hrv = MetricSeries(
+            today: 37,
+            history: [48, 40, 52, 42, 50, 38, 46, 54, 44, 41, 49, 37, 51, 43])
+        // Sleep: baseline ≈ 7.5 h, today 6.7 h (≈ -46 min, z ≈ -1.8).
+        input.sleepDuration = MetricSeries(
+            today: 6.7,
+            history: [7.8, 6.9, 8.0, 7.1, 7.6, 6.8, 7.9, 7.0, 7.5, 8.1, 7.3, 7.7, 7.2, 7.6])
+        // Bedtime in minutes after 22:00 (e.g. 50 = 10:50 PM). Today is on time.
+        input.sleepStart = MetricSeries(
+            today: 50,
+            history: [52, 48, 55, 45, 50, 47, 53, 49, 51, 46, 54, 48, 52, 50])
+        input.activeEnergy = MetricSeries(
+            today: 460,
+            history: [470, 510, 440, 520, 460, 500, 430, 540, 480, 490, 450, 530, 470, 460])
+        input.exerciseMinutes = MetricSeries(
+            today: 20,
+            history: [24, 28, 20, 30, 22, 26, 18, 27, 24, 25, 21, 29, 23, 24])
+        input.steps = MetricSeries(
+            today: 8_241,
+            history: [6_900, 8_800, 7_400, 9_600, 7_100, 8_200, 7_800, 8_500,
+                      8_000, 7_600, 8_900, 7_300, 8_100, 7_950])
+        // Future signals (respiratory rate / wrist temperature) intentionally
+        // left empty until HealthKit reads are added.
+        input.activeEnergyYesterday = 510
+        return input
+    }
+
+    static var healthStatusResult: HealthStatusResult {
+        HealthStatusEngine.evaluate(healthStatusInput)
+    }
+
     // MARK: Trends (most recent day last)
 
     static func sleepTrends(days: Int = 7) -> [SleepTrend] {

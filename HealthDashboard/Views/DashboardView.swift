@@ -35,7 +35,11 @@ struct DashboardView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            if let score = vm.recoveryScore {
+            if let status = vm.healthStatus {
+                RecoveryStatusCard(result: status)
+                TodayStatusCard(result: status)
+                WhyFactorsCard(insights: status.insights)
+            } else if let score = vm.recoveryScore {
                 RecoveryScoreCard(score: score)
             } else {
                 NoDataCard(message: "Recovery score unavailable")

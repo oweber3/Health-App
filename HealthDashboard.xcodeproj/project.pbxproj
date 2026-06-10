@@ -29,6 +29,12 @@
 		A119 /* RecoveryScoreCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A019 /* RecoveryScoreCardView.swift */; };
 		A120 /* InsightRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A020 /* InsightRowView.swift */; };
 		A121 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A021 /* HealthKit.framework */; };
+		A123 /* HealthStatusModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A023 /* HealthStatusModels.swift */; };
+		A124 /* HealthStatusEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A024 /* HealthStatusEngine.swift */; };
+		A125 /* RecoveryScoreCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A025 /* RecoveryScoreCalculator.swift (Services) */; };
+		A126 /* BaselineMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = A026 /* BaselineMath.swift */; };
+		A127 /* HealthStatusExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A027 /* HealthStatusExplanationView.swift */; };
+		A128 /* HealthStatusCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A028 /* HealthStatusCardsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +60,12 @@
 		A019 /* RecoveryScoreCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/RecoveryScoreCardView.swift"; sourceTree = "<group>"; };
 		A020 /* InsightRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/InsightRowView.swift"; sourceTree = "<group>"; };
 		A021 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
+		A023 /* HealthStatusModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/HealthStatusModels.swift"; sourceTree = "<group>"; };
+		A024 /* HealthStatusEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/HealthStatusEngine.swift"; sourceTree = "<group>"; };
+		A025 /* RecoveryScoreCalculator.swift (Services) */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/RecoveryScoreCalculator.swift"; sourceTree = "<group>"; };
+		A026 /* BaselineMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/BaselineMath.swift"; sourceTree = "<group>"; };
+		A027 /* HealthStatusExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/HealthStatusExplanationView.swift"; sourceTree = "<group>"; };
+		A028 /* HealthStatusCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/HealthStatusCardsView.swift"; sourceTree = "<group>"; };
 		A030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Resources/Info.plist"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -85,9 +97,13 @@
 				A001 /* HealthDashboardApp.swift */,
 				A002 /* ContentView.swift */,
 				A003 /* HealthMetricModels.swift */,
+				A023 /* HealthStatusModels.swift */,
 				A004 /* HealthKitManager.swift */,
 				A005 /* RecoveryScoreCalculator.swift */,
+				A025 /* RecoveryScoreCalculator.swift (Services) */,
+				A024 /* HealthStatusEngine.swift */,
 				A006 /* DateHelpers.swift */,
+				A026 /* BaselineMath.swift */,
 				A022 /* MockHealthData.swift */,
 				A007 /* DashboardViewModel.swift */,
 				A008 /* SleepViewModel.swift */,
@@ -100,9 +116,11 @@
 				A015 /* ActivityView.swift */,
 				A016 /* TrendsView.swift */,
 				A017 /* SettingsView.swift */,
+				A027 /* HealthStatusExplanationView.swift */,
 				A018 /* MetricCardView.swift */,
 				A019 /* RecoveryScoreCardView.swift */,
 				A020 /* InsightRowView.swift */,
+				A028 /* HealthStatusCardsView.swift */,
 				A030 /* Info.plist */,
 			);
 			name = HealthDashboard;
@@ -196,9 +214,13 @@
 				A101 /* HealthDashboardApp.swift in Sources */,
 				A102 /* ContentView.swift in Sources */,
 				A103 /* HealthMetricModels.swift in Sources */,
+				A123 /* HealthStatusModels.swift in Sources */,
 				A104 /* HealthKitManager.swift in Sources */,
 				A105 /* RecoveryScoreCalculator.swift in Sources */,
+				A125 /* RecoveryScoreCalculator.swift in Sources */,
+				A124 /* HealthStatusEngine.swift in Sources */,
 				A106 /* DateHelpers.swift in Sources */,
+				A126 /* BaselineMath.swift in Sources */,
 				A122 /* MockHealthData.swift in Sources */,
 				A107 /* DashboardViewModel.swift in Sources */,
 				A108 /* SleepViewModel.swift in Sources */,
@@ -211,9 +233,11 @@
 				A115 /* ActivityView.swift in Sources */,
 				A116 /* TrendsView.swift in Sources */,
 				A117 /* SettingsView.swift in Sources */,
+				A127 /* HealthStatusExplanationView.swift in Sources */,
 				A118 /* MetricCardView.swift in Sources */,
 				A119 /* RecoveryScoreCardView.swift in Sources */,
 				A120 /* InsightRowView.swift in Sources */,
+				A128 /* HealthStatusCardsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

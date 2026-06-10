@@ -5,6 +5,7 @@ import SwiftUI
 final class DashboardViewModel: ObservableObject {
 
     @Published var recoveryScore: RecoveryScore?
+    @Published var healthStatus:  HealthStatusResult?
     @Published var sleepMetrics:  SleepMetrics?
     @Published var heartMetrics:  HeartMetrics?
     @Published var activityMetrics: ActivityMetrics?
@@ -46,6 +47,7 @@ final class DashboardViewModel: ObservableObject {
     /// (Simulator / SwiftUI previews — HealthKit is unavailable there).
     func loadMockData() {
         recoveryScore   = MockHealthData.recoveryScore
+        healthStatus    = MockHealthData.healthStatusResult
         sleepMetrics    = MockHealthData.sleepMetrics
         heartMetrics    = MockHealthData.heartMetrics
         activityMetrics = MockHealthData.activityMetrics
@@ -101,7 +103,22 @@ final class DashboardViewModel: ObservableObject {
             activeEnergyYesterday:           yAct.activeEnergyBurned > 0 ? yAct.activeEnergyBurned : nil,
             stepsToday:                      act.steps > 0 ? act.steps : nil
         )
-        recoveryScore = RecoveryScoreCalculator.calculate(input: input)
+        recoveryScore = LegacyRecoveryScoreCalculator.calculate(input: input)
+
+        // Health Status estimate. Real baseline *history* (and respiratory rate /
+        // wrist temperature) are wired in with HealthKit later — for now we feed
+        // today's fetched values with empty history, so the engine reports a
+        // low-confidence "Not enough baseline data" estimate rather than guessing.
+        var statusInput = HealthStatusInput()
+        statusInput.restingHeartRate = MetricSeries(today: r)
+        statusInput.hrv              = MetricSeries(today: h)
+        statusInput.sleepDuration    = MetricSeries(today: s.map { $0.totalSleepDuration / 3600 })
+        statusInput.activeEnergy     = MetricSeries(today: act.activeEnergyBurned > 0 ? act.activeEnergyBurned : nil)
+        statusInput.exerciseMinutes  = MetricSeries(today: Double(act.exerciseMinutes))
+        statusInput.steps            = MetricSeries(today: act.steps > 0 ? Double(act.steps) : nil)
+        statusInput.activeEnergyYesterday = yAct.activeEnergyBurned > 0 ? yAct.activeEnergyBurned : nil
+        healthStatus = HealthStatusEngine.evaluate(statusInput)
+
         insights = InsightGenerator.generate(
             sleep: s, heart: heartMetrics, activity: act,
             rhrBaseline: rhrB, hrvBaseline: hrvB, sleepAvgHours: sleepAv

@@ -30,7 +30,10 @@ struct RecoveryScoreInput {
     let stepsToday: Int?
 }
 
-enum RecoveryScoreCalculator {
+// NOTE: Renamed from `RecoveryScoreCalculator` to avoid a name collision with
+// the newer baseline-driven calculator in Services/RecoveryScoreCalculator.swift.
+// This legacy calculator still powers the simple Recovery ring fallback.
+enum LegacyRecoveryScoreCalculator {
 
     // MARK: Primary entry point
 
