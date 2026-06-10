@@ -13,6 +13,7 @@
 		A104 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A004 /* HealthKitManager.swift */; };
 		A105 /* RecoveryScoreCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A005 /* RecoveryScoreCalculator.swift */; };
 		A106 /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A006 /* DateHelpers.swift */; };
+		A122 /* MockHealthData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A022 /* MockHealthData.swift */; };
 		A107 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A007 /* DashboardViewModel.swift */; };
 		A108 /* SleepViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A008 /* SleepViewModel.swift */; };
 		A109 /* HeartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A009 /* HeartViewModel.swift */; };
@@ -37,6 +38,7 @@
 		A004 /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/HealthKitManager.swift"; sourceTree = "<group>"; };
 		A005 /* RecoveryScoreCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/RecoveryScoreCalculator.swift"; sourceTree = "<group>"; };
 		A006 /* DateHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/DateHelpers.swift"; sourceTree = "<group>"; };
+		A022 /* MockHealthData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/MockHealthData.swift"; sourceTree = "<group>"; };
 		A007 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/DashboardViewModel.swift"; sourceTree = "<group>"; };
 		A008 /* SleepViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/SleepViewModel.swift"; sourceTree = "<group>"; };
 		A009 /* HeartViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/HeartViewModel.swift"; sourceTree = "<group>"; };
@@ -86,6 +88,7 @@
 				A004 /* HealthKitManager.swift */,
 				A005 /* RecoveryScoreCalculator.swift */,
 				A006 /* DateHelpers.swift */,
+				A022 /* MockHealthData.swift */,
 				A007 /* DashboardViewModel.swift */,
 				A008 /* SleepViewModel.swift */,
 				A009 /* HeartViewModel.swift */,
@@ -196,6 +199,7 @@
 				A104 /* HealthKitManager.swift in Sources */,
 				A105 /* RecoveryScoreCalculator.swift in Sources */,
 				A106 /* DateHelpers.swift in Sources */,
+				A122 /* MockHealthData.swift in Sources */,
 				A107 /* DashboardViewModel.swift in Sources */,
 				A108 /* SleepViewModel.swift in Sources */,
 				A109 /* HeartViewModel.swift in Sources */,

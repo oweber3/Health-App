@@ -11,6 +11,11 @@ final class SleepViewModel: ObservableObject {
     private let hk = HealthKitManager.shared
 
     func load() async {
+        #if targetEnvironment(simulator)
+        todayMetrics = MockHealthData.sleepMetrics
+        trends = MockHealthData.sleepTrends()
+        averageDurationHours = MockHealthData.sleepAverageHours
+        #else
         isLoading = true
         defer { isLoading = false }
         async let today  = hk.fetchSleepMetrics()
@@ -21,5 +26,6 @@ final class SleepViewModel: ObservableObject {
         if !tr.isEmpty {
             averageDurationHours = tr.map(\.durationHours).reduce(0, +) / Double(tr.count)
         }
+        #endif
     }
 }

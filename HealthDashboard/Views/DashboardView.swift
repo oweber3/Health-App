@@ -5,14 +5,15 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
+            ScrollView {
                 if vm.isLoading && vm.recoveryScore == nil {
-                    ProgressView("Loading health data…")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: 320)
                 } else {
                     content
                 }
             }
+            .background(Color(.systemBackground))
             .navigationTitle("Dashboard")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -29,93 +30,94 @@ struct DashboardView: View {
     }
 
     private var content: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if let score = vm.recoveryScore {
-                    RecoveryScoreCard(score: score)
-                } else {
-                    NoDataCard(message: "Recovery score unavailable")
-                }
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Today")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
 
-                // Quick metrics row
-                MetricGrid {
-                    sleepCard
-                    heartCard
-                    stepsCard
-                    energyCard
-                }
-
-                // Insights
-                if !vm.insights.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        SectionHeader(title: "Readiness Insights")
-                        ForEach(vm.insights) { InsightRow(insight: $0) }
-                    }
-                }
-
-                if let msg = vm.errorMessage {
-                    Text(msg)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .padding()
-                }
+            if let score = vm.recoveryScore {
+                RecoveryScoreCard(score: score)
+            } else {
+                NoDataCard(message: "Recovery score unavailable")
             }
-            .padding()
+
+            MetricGrid {
+                sleepCard
+                sleepScoreCard
+                restingHRCard
+                hrvCard
+                stepsCard
+                activeEnergyCard
+                exerciseCard
+                activityLoadCard
+            }
+
+            if !vm.insights.isEmpty {
+                InsightsCard(insights: vm.insights)
+            }
+
+            if let msg = vm.errorMessage {
+                Text(msg)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 24)
     }
 
-    // MARK: Quick metric cards
+    // MARK: - Metric cards
 
     private var sleepCard: some View {
-        Group {
-            if let s = vm.sleepMetrics {
-                MetricCard(title: "Sleep", value: s.totalSleepDuration.hoursAndMinutes,
-                           unit: "", symbol: "moon.fill", color: .indigo,
-                           subtitle: s.score > 0 ? "Score \(s.score)" : nil)
-            } else {
-                MetricCard(title: "Sleep", value: "--", unit: "",
-                           symbol: "moon.fill", color: .indigo)
-            }
-        }
+        MetricCard(title: "Sleep",
+                   value: vm.sleepMetrics?.totalSleepDuration.hoursAndMinutes ?? "--",
+                   symbol: "bed.double.fill", color: .indigo)
     }
 
-    private var heartCard: some View {
-        Group {
-            if let rhr = vm.heartMetrics?.restingHeartRate {
-                MetricCard(title: "Resting HR", value: "\(Int(rhr))", unit: "bpm",
-                           symbol: "heart.fill", color: .red)
-            } else {
-                MetricCard(title: "Resting HR", value: "--", unit: "bpm",
-                           symbol: "heart.fill", color: .red)
-            }
-        }
+    private var sleepScoreCard: some View {
+        MetricCard(title: "Sleep Score",
+                   value: vm.sleepMetrics.map { "\($0.score)" } ?? "--",
+                   symbol: "moon.stars.fill", color: .indigo)
+    }
+
+    private var restingHRCard: some View {
+        MetricCard(title: "Resting Heart Rate",
+                   value: vm.heartMetrics?.restingHeartRate.map { "\(Int($0))" } ?? "--",
+                   unit: "bpm", symbol: "heart.fill", color: .pink)
+    }
+
+    private var hrvCard: some View {
+        MetricCard(title: "HRV",
+                   value: vm.heartMetrics?.hrv.map { "\(Int($0))" } ?? "--",
+                   unit: "ms", symbol: "waveform.path.ecg", color: .green)
     }
 
     private var stepsCard: some View {
-        Group {
-            if let act = vm.activityMetrics {
-                MetricCard(title: "Steps", value: act.steps.formatted(), unit: "",
-                           symbol: "figure.walk", color: .orange)
-            } else {
-                MetricCard(title: "Steps", value: "--", unit: "",
-                           symbol: "figure.walk", color: .orange)
-            }
-        }
+        MetricCard(title: "Steps",
+                   value: vm.activityMetrics?.steps.formatted() ?? "--",
+                   symbol: "figure.walk", color: .blue)
     }
 
-    private var energyCard: some View {
-        Group {
-            if let act = vm.activityMetrics {
-                MetricCard(title: "Active Cal", value: "\(Int(act.activeEnergyBurned))", unit: "kcal",
-                           symbol: "flame.fill", color: .pink)
-            } else {
-                MetricCard(title: "Active Cal", value: "--", unit: "kcal",
-                           symbol: "flame.fill", color: .pink)
-            }
-        }
+    private var activeEnergyCard: some View {
+        MetricCard(title: "Active Energy",
+                   value: vm.activityMetrics.map { "\(Int($0.activeEnergyBurned))" } ?? "--",
+                   unit: "kcal", symbol: "flame.fill", color: .orange)
+    }
+
+    private var exerciseCard: some View {
+        MetricCard(title: "Exercise Minutes",
+                   value: vm.activityMetrics.map { "\($0.exerciseMinutes)" } ?? "--",
+                   unit: "min", symbol: "figure.run", color: .green)
+    }
+
+    private var activityLoadCard: some View {
+        MetricCard(title: "Activity Load",
+                   value: vm.activityLoadLabel,
+                   symbol: "gauge.medium", color: .teal)
     }
 }
 
 #Preview {
     DashboardView()
+        .preferredColorScheme(.dark)
 }

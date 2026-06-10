@@ -128,7 +128,7 @@ struct HeartView: View {
                 }
                 .frame(height: 160)
                 .padding(14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }
@@ -164,7 +164,7 @@ struct HeartView: View {
                 }
                 .frame(height: 160)
                 .padding(14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }

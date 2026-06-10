@@ -12,6 +12,12 @@ final class ActivityViewModel: ObservableObject {
     private let hk = HealthKitManager.shared
 
     func load() async {
+        #if targetEnvironment(simulator)
+        todayMetrics    = MockHealthData.activityMetrics
+        trends          = MockHealthData.activityTrends()
+        weeklyAvgSteps  = MockHealthData.activityTrends().map { Double($0.steps) }.reduce(0, +) / 7
+        weeklyAvgEnergy = MockHealthData.activityTrends().map { $0.activeEnergy }.reduce(0, +) / 7
+        #else
         isLoading = true
         defer { isLoading = false }
 
@@ -24,5 +30,6 @@ final class ActivityViewModel: ObservableObject {
             weeklyAvgSteps  = tr.map { Double($0.steps)  }.reduce(0, +) / Double(tr.count)
             weeklyAvgEnergy = tr.map { $0.activeEnergy   }.reduce(0, +) / Double(tr.count)
         }
+        #endif
     }
 }

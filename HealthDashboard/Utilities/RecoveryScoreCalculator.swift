@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Recovery Score Calculator
 //
-// The Body Battery score (0–100) estimates how recovered you are today.
+// The Recovery score (0–100) estimates how recovered you are today.
 // Each input metric is normalized to a 0–1 sub-score, then multiplied by
 // its weight (defined in RecoveryWeights). All weighted sub-scores are summed
 // to produce the final 0–100 score.

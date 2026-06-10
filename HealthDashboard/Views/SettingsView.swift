@@ -59,9 +59,9 @@ struct SettingsView: View {
     // MARK: Scoring Explanation
 
     private var scoringSection: some View {
-        Section("How Body Battery Works") {
+        Section("How Recovery Works") {
             VStack(alignment: .leading, spacing: 8) {
-                Text("The Body Battery score (0–100) estimates how recovered you are by combining six inputs:")
+                Text("The Recovery score (0–100) estimates how recovered you are by combining six inputs:")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 

@@ -1,96 +1,132 @@
 import SwiftUI
 
-// Generic metric tile used throughout the dashboard
+// MARK: - Shared card styling
+//
+// A single, consistent surface used throughout the app so every card
+// shares the same material, corner radius, and padding. Uses system
+// colors so it adapts naturally to light and dark mode.
+
+extension View {
+    /// Standard card surface: secondary system background, rounded corners, 16pt padding.
+    func cardSurface(cornerRadius: CGFloat = 18, padding: CGFloat = 16) -> some View {
+        self
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                Color(.secondarySystemBackground),
+                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            )
+    }
+}
+
+// MARK: - Metric tile
+
+/// Compact metric tile used in the two-column dashboard grid and detail tabs.
+/// The value is always rendered in `.primary`; color is applied sparingly to
+/// the small leading symbol only, keeping the layout calm and readable.
 struct MetricCard: View {
     let title:    String
     let value:    String
-    let unit:     String
+    var unit:     String = ""
     let symbol:   String
     var color:    Color = .blue
     var subtitle: String? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.subheadline)
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(color)
                 Text(title)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
             }
-            HStack(alignment: .lastTextBaseline, spacing: 3) {
+
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.system(.title, design: .rounded, weight: .semibold))
-                Text(unit)
-                    .font(.footnote)
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.primary)
+                if !unit.isEmpty {
+                    Text(unit)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let subtitle {
+                Text(subtitle)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if let sub = subtitle {
-                Text(sub)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+        .cardSurface()
     }
 }
 
-// Two-column grid of MetricCards
+// MARK: - Two-column grid
+
 struct MetricGrid<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+        LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+            spacing: 12
+        ) {
             content
         }
     }
 }
 
-// Section header style
+// MARK: - Section header
+
 struct SectionHeader: View {
     let title: String
 
     var body: some View {
         Text(title)
-            .font(.title3.bold())
+            .font(.title3.weight(.semibold))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-// Placeholder card when data is unavailable
+// MARK: - Placeholder card
+
 struct NoDataCard: View {
     let message: String
 
     var body: some View {
-        HStack {
-            Image(systemName: "questionmark.circle")
+        HStack(spacing: 8) {
+            Image(systemName: "minus.circle")
                 .foregroundStyle(.secondary)
             Text(message)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .cardSurface()
     }
 }
 
 #Preview {
-    VStack(spacing: 12) {
-        MetricGrid {
-            MetricCard(title: "Resting HR", value: "58", unit: "bpm",
-                       symbol: "heart.fill", color: .red, subtitle: "↓ 2 bpm")
-            MetricCard(title: "HRV", value: "42", unit: "ms",
-                       symbol: "waveform.path.ecg", color: .green)
-            MetricCard(title: "Steps", value: "8,432", unit: "steps",
-                       symbol: "figure.walk", color: .orange)
-            MetricCard(title: "Sleep", value: "7h 20m", unit: "",
-                       symbol: "moon.fill", color: .indigo)
+    ScrollView {
+        VStack(spacing: 12) {
+            MetricGrid {
+                MetricCard(title: "Resting Heart Rate", value: "56", unit: "bpm",
+                           symbol: "heart.fill", color: .pink, subtitle: "7-day avg 58")
+                MetricCard(title: "HRV", value: "44", unit: "ms",
+                           symbol: "waveform.path.ecg", color: .green)
+                MetricCard(title: "Steps", value: "8,241",
+                           symbol: "figure.walk", color: .blue)
+                MetricCard(title: "Sleep", value: "7h 22m",
+                           symbol: "bed.double.fill", color: .indigo)
+            }
+            NoDataCard(message: "No sleep data available")
         }
-        NoDataCard(message: "No sleep data available")
+        .padding()
     }
-    .padding()
+    .background(Color(.systemBackground))
 }

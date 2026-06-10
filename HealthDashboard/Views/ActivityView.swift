@@ -122,7 +122,7 @@ struct ActivityView: View {
                 }
                 .frame(height: 160)
                 .padding(14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }
@@ -145,7 +145,7 @@ struct ActivityView: View {
                 }
                 .frame(height: 160)
                 .padding(14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }
@@ -183,7 +183,7 @@ private struct WorkoutRow: View {
             }
         }
         .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
