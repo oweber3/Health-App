@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Health App Preview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000;
+      --surface: #1c1c1e;
+      --surface2: #2c2c2e;
+      --surface3: #3a3a3c;
+      --text: #fff;
+      --text2: #ebebf599;
+      --text3: #ebebf54d;
+      --red: #ff453a;
+      --orange: #ff9f0a;
+      --yellow: #ffd60a;
+      --green: #30d158;
+      --teal: #5ac8fa;
+      --blue: #0a84ff;
+      --purple: #bf5af2;
+      --pink: #ff375f;
+      --tab-h: 83px;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── Shell ── */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Scroll area ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(var(--tab-h) + 8px);
+    }
+
+    /* ── Tab panels ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Page header ── */
+    .page-header {
+      padding: 56px 20px 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .page-title { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; }
+    .header-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 600; flex-shrink: 0;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 13px; font-weight: 600; color: var(--text2);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 18px 20px 8px;
+    }
+
+    /* ── Cards grid ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 16px;
+    }
+    .card-wide { grid-column: 1 / -1; }
+
+    /* ── Health card ── */
+    .hcard {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hcard-icon { font-size: 22px; margin-bottom: 6px; }
+    .hcard-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.3px; }
+    .hcard-value { font-size: 28px; font-weight: 700; line-height: 1; margin-top: 6px; }
+    .hcard-unit { font-size: 13px; font-weight: 500; color: var(--text2); margin-top: 2px; }
+    .hcard-footer { font-size: 11px; color: var(--text3); margin-top: 8px; }
+    .hcard-accent { position: absolute; right: -10px; bottom: -10px; font-size: 60px; opacity: 0.08; }
+
+    /* colour helpers */
+    .c-red { color: var(--red); }
+    .c-orange { color: var(--orange); }
+    .c-yellow { color: var(--yellow); }
+    .c-green { color: var(--green); }
+    .c-teal { color: var(--teal); }
+    .c-blue { color: var(--blue); }
+    .c-purple { color: var(--purple); }
+    .c-pink { color: var(--pink); }
+
+    /* ── Mini bar chart ── */
+    .bar-row {
+      display: flex; align-items: flex-end; gap: 3px;
+      height: 32px; margin-top: 10px;
+    }
+    .bar {
+      flex: 1; border-radius: 3px 3px 0 0;
+      background: currentColor; opacity: 0.8;
+    }
+
+    /* ── Ring ── */
+    .ring-wrap { display: flex; justify-content: center; margin: 10px 0; }
+    .ring-svg { transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--surface2); stroke-width: 10; }
+    .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+    .ring-label { text-anchor: middle; dominant-baseline: middle; fill: var(--text); }
+
+    /* ── Progress bar ── */
+    .prog-bar {
+      height: 6px; border-radius: 3px;
+      background: var(--surface2);
+      margin-top: 8px; overflow: hidden;
+    }
+    .prog-fill { height: 100%; border-radius: 3px; }
+
+    /* ── Heart rate line ── */
+    .hr-line {
+      width: 100%; height: 50px; margin-top: 10px;
+    }
+
+    /* ── List rows ── */
+    .list-section {
+      background: var(--surface);
+      border-radius: 18px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+    .list-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--surface3);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .list-title { font-size: 15px; font-weight: 500; flex: 1; }
+    .list-val { font-size: 15px; font-weight: 600; }
+    .list-chevron { color: var(--text3); font-size: 13px; margin-left: 4px; }
+
+    /* ── Sleep chart ── */
+    .sleep-bar-wrap {
+      display: flex; align-items: flex-end; gap: 4px;
+      height: 80px; margin-top: 14px;
+    }
+    .sleep-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .sleep-bar-inner { width: 100%; border-radius: 4px 4px 0 0; }
+    .sleep-day { font-size: 10px; color: var(--text2); }
+
+    /* ── Trend chart ── */
+    .trend-line-wrap { margin-top: 10px; }
+
+    /* ── Settings ── */
+    .settings-section { margin: 0 16px 16px; }
+    .settings-header {
+      font-size: 13px; font-weight: 600; color: var(--text2);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 18px 4px 8px;
+    }
+    .settings-group {
+      background: var(--surface); border-radius: 14px; overflow: hidden;
+    }
+    .settings-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--surface3);
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-icon {
+      width: 30px; height: 30px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .settings-label { flex: 1; font-size: 15px; }
+    .settings-val { font-size: 14px; color: var(--text2); }
+    .toggle {
+      width: 50px; height: 28px; border-radius: 14px;
+      background: var(--green); position: relative; flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ''; position: absolute;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #fff; top: 2px; right: 2px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .toggle.off { background: var(--surface3); }
+    .toggle.off::after { right: auto; left: 2px; }
+
+    /* ── Bottom tab bar ── */
+    .tab-bar {
+      position: fixed;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      height: var(--tab-h);
+      background: rgba(28,28,30,0.92);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: flex-start;
+      padding-top: 10px;
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 100;
+    }
+    .tab-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      padding: 4px 0;
+    }
+    .tab-icon { font-size: 22px; transition: transform 0.15s; }
+    .tab-item.active .tab-icon { transform: scale(1.1); }
+    .tab-label { font-size: 10px; font-weight: 500; color: var(--text3); transition: color 0.15s; }
+    .tab-item.active .tab-label { color: var(--red); }
+    .tab-item.active .tab-icon { filter: drop-shadow(0 0 6px var(--red)); }
+
+    /* ── Date pill ── */
+    .date-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface2); border-radius: 20px;
+      padding: 6px 14px; font-size: 13px; font-weight: 500;
+      color: var(--text2); margin: 8px 20px 0;
+    }
+
+    /* ── Summary strip ── */
+    .summary-strip {
+      display: flex; gap: 10px;
+      padding: 0 16px; margin-bottom: 4px;
+    }
+    .sum-pill {
+      flex: 1; background: var(--surface);
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .sum-val { font-size: 20px; font-weight: 700; }
+    .sum-lbl { font-size: 11px; color: var(--text2); }
+
+    /* spacer */
+    .spacer { height: 16px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ DASHBOARD ═══════════════ -->
+  <div class="tab-panel active scroll-area" id="tab-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="header-sub">Today · June 10</div>
+      </div>
+      <div class="avatar">OW</div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="sum-pill">
+        <div class="sum-val c-green">8,241</div>
+        <div class="sum-lbl">Steps</div>
+      </div>
+      <div class="sum-pill">
+        <div class="sum-val c-orange">487</div>
+        <div class="sum-lbl">Cal</div>
+      </div>
+      <div class="sum-pill">
+        <div class="sum-val c-red">72</div>
+        <div class="sum-lbl">BPM</div>
+      </div>
+    </div>
+
+    <div class="section-label">Vitals</div>
+    <div class="cards-grid">
+
+      <div class="hcard">
+        <div>
+          <div class="hcard-icon">❤️</div>
+          <div class="hcard-label">Heart Rate</div>
+          <div class="hcard-value c-red">72</div>
+          <div class="hcard-unit">bpm</div>
+        </div>
+        <svg class="hr-line" viewBox="0 0 120 50" preserveAspectRatio="none">
+          <polyline points="0,30 15,30 20,10 25,40 30,30 50,30 55,8 60,42 65,30 90,30 95,15 100,38 105,30 120,30"
+            fill="none" stroke="#ff453a" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div class="hcard-footer">Last updated 2 min ago</div>
+      </div>
+
+      <div class="hcard">
+        <div>
+          <div class="hcard-icon">🩺</div>
+          <div class="hcard-label">Blood Pressure</div>
+          <div class="hcard-value c-pink">118/76</div>
+          <div class="hcard-unit">mmHg</div>
+        </div>
+        <div class="hcard-footer">Normal range</div>
+        <div class="hcard-accent">🩺</div>
+      </div>
+
+      <div class="hcard">
+        <div>
+          <div class="hcard-icon">🩸</div>
+          <div class="hcard-label">Blood Oxygen</div>
+          <div class="hcard-value c-teal">98%</div>
+          <div class="hcard-unit">SpO₂</div>
+        </div>
+        <div class="prog-bar" style="margin-top:10px">
+          <div class="prog-fill" style="width:98%;background:var(--teal)"></div>
+        </div>
+        <div class="hcard-footer">Excellent</div>
+      </div>
+
+      <div class="hcard">
+        <div>
+          <div class="hcard-icon">🌡️</div>
+          <div class="hcard-label">Body Temp</div>
+          <div class="hcard-value c-orange">98.4°</div>
+          <div class="hcard-unit">Fahrenheit</div>
+        </div>
+        <div class="hcard-footer">Normal</div>
+        <div class="hcard-accent">🌡️</div>
+      </div>
+
+    </div>
+
+    <div class="section-label">Activity</div>
+    <div class="cards-grid">
+
+      <div class="hcard card-wide">
+        <div class="hcard-icon">🏃</div>
+        <div class="hcard-label">Steps Today</div>
+        <div class="hcard-value c-green">8,241</div>
+        <div class="hcard-unit">Goal: 10,000</div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:82%;background:var(--green)"></div>
+        </div>
+        <div class="hcard-footer">82% of daily goal · 3.4 mi</div>
+      </div>
+
+      <div class="hcard">
+        <div>
+          <div class="hcard-icon">🔥</div>
+          <div class="hcard-label">Calories</div>
+          <div class="hcard-value c-orange">487</div>
+          <div class="hcard-unit">kcal active</div>
+        </div>
+        <div class="hcard-footer">+1,842 resting</div>
+      </div>
+
+      <div class="hcard">
+        <div>
+          <div class="hcard-icon">⏱️</div>
+          <div class="hcard-label">Exercise</div>
+          <div class="hcard-value c-yellow">38</div>
+          <div class="hcard-unit">minutes</div>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:63%;background:var(--yellow)"></div>
+        </div>
+        <div class="hcard-footer">Goal: 60 min</div>
+      </div>
+
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════ SLEEP ═══════════════ -->
+  <div class="tab-panel scroll-area" id="tab-sleep">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Sleep</div>
+        <div class="header-sub">Last night</div>
+      </div>
+      <div class="avatar">OW</div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="hcard card-wide">
+        <div class="hcard-icon">🌙</div>
+        <div class="hcard-label">Time Asleep</div>
+        <div class="hcard-value c-purple">7h 22m</div>
+        <div class="hcard-unit">11:14 PM → 6:36 AM</div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:74%;background:var(--purple)"></div>
+        </div>
+        <div class="hcard-footer">Goal: 8 hrs · 74% complete</div>
+      </div>
+    </div>
+
+    <div class="section-label">Sleep Stages</div>
+    <div class="cards-grid">
+      <div class="hcard">
+        <div class="hcard-icon">😴</div>
+        <div class="hcard-label">Deep Sleep</div>
+        <div class="hcard-value c-blue">1h 48m</div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:60%;background:var(--blue)"></div>
+        </div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">💭</div>
+        <div class="hcard-label">REM Sleep</div>
+        <div class="hcard-value c-purple">2h 10m</div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:72%;background:var(--purple)"></div>
+        </div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">🌊</div>
+        <div class="hcard-label">Light Sleep</div>
+        <div class="hcard-value c-teal">3h 24m</div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:88%;background:var(--teal)"></div>
+        </div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">😶</div>
+        <div class="hcard-label">Awake</div>
+        <div class="hcard-value c-yellow">18m</div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:15%;background:var(--yellow)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Past 7 Nights</div>
+    <div class="cards-grid">
+      <div class="hcard card-wide">
+        <div class="hcard-label">Hours slept per night</div>
+        <div class="sleep-bar-wrap">
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner c-purple" style="height:62%;background:var(--purple)"></div>
+            <div class="sleep-day">M</div>
+          </div>
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner" style="height:78%;background:var(--purple)"></div>
+            <div class="sleep-day">T</div>
+          </div>
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner" style="height:55%;background:var(--purple)"></div>
+            <div class="sleep-day">W</div>
+          </div>
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner" style="height:85%;background:var(--purple)"></div>
+            <div class="sleep-day">T</div>
+          </div>
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner" style="height:70%;background:var(--purple)"></div>
+            <div class="sleep-day">F</div>
+          </div>
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner" style="height:92%;background:var(--purple)"></div>
+            <div class="sleep-day">S</div>
+          </div>
+          <div class="sleep-bar-col">
+            <div class="sleep-bar-inner" style="height:74%;background:var(--red)"></div>
+            <div class="sleep-day">S</div>
+          </div>
+        </div>
+        <div class="hcard-footer">7-day avg: 7h 5m</div>
+      </div>
+    </div>
+
+    <div class="section-label">Sleep Quality</div>
+    <div class="list-section">
+      <div class="list-row">
+        <div class="list-icon" style="background:#2c2c2e">😴</div>
+        <div class="list-title">Sleep Score</div>
+        <div class="list-val c-green">84</div>
+        <div class="list-chevron">›</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2c2c2e">🛌</div>
+        <div class="list-title">Restfulness</div>
+        <div class="list-val c-teal">Good</div>
+        <div class="list-chevron">›</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2c2c2e">💓</div>
+        <div class="list-title">Sleeping HR</div>
+        <div class="list-val c-red">58 bpm</div>
+        <div class="list-chevron">›</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════ HEART ═══════════════ -->
+  <div class="tab-panel scroll-area" id="tab-heart">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Heart</div>
+        <div class="header-sub">Today</div>
+      </div>
+      <div class="avatar">OW</div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="hcard card-wide">
+        <div class="hcard-icon">❤️</div>
+        <div class="hcard-label">Current Heart Rate</div>
+        <div class="hcard-value c-red">72 <span style="font-size:16px;font-weight:400">bpm</span></div>
+        <svg viewBox="0 0 300 70" style="width:100%;height:60px;margin-top:10px">
+          <polyline
+            points="0,40 20,40 30,15 35,55 40,40 70,40 80,10 85,55 90,40 130,40 140,18 145,52 150,40 190,40 200,12 205,50 210,40 250,40 260,20 265,48 270,40 300,40"
+            fill="none" stroke="#ff453a" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+        <div class="hcard-footer">Resting · last measured 1 min ago</div>
+      </div>
+    </div>
+
+    <div class="section-label">Today's Range</div>
+    <div class="cards-grid">
+      <div class="hcard">
+        <div class="hcard-icon">📉</div>
+        <div class="hcard-label">Minimum</div>
+        <div class="hcard-value c-teal">54</div>
+        <div class="hcard-unit">bpm</div>
+        <div class="hcard-footer">During sleep</div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">📈</div>
+        <div class="hcard-label">Maximum</div>
+        <div class="hcard-value c-red">142</div>
+        <div class="hcard-unit">bpm</div>
+        <div class="hcard-footer">During workout</div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">💤</div>
+        <div class="hcard-label">Resting HR</div>
+        <div class="hcard-value c-pink">62</div>
+        <div class="hcard-unit">bpm avg</div>
+        <div class="hcard-footer">↓ 3 from last week</div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">🫀</div>
+        <div class="hcard-label">HRV</div>
+        <div class="hcard-value c-purple">48</div>
+        <div class="hcard-unit">ms</div>
+        <div class="hcard-footer">Above average</div>
+      </div>
+    </div>
+
+    <div class="section-label">Zones Today</div>
+    <div class="list-section">
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a2a1a">🟢</div>
+        <div class="list-title">Fat Burn (50–70%)</div>
+        <div class="list-val c-green">22 min</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2a1a0a">🟠</div>
+        <div class="list-title">Cardio (70–85%)</div>
+        <div class="list-val c-orange">14 min</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2a0a0a">🔴</div>
+        <div class="list-title">Peak (85%+)</div>
+        <div class="list-val c-red">2 min</div>
+      </div>
+    </div>
+
+    <div class="section-label">Readings</div>
+    <div class="list-section">
+      <div class="list-row">
+        <div class="list-icon" style="background:#2c2c2e">🩺</div>
+        <div class="list-title">Blood Pressure</div>
+        <div class="list-val c-pink">118/76</div>
+        <div class="list-chevron">›</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2c2c2e">🩸</div>
+        <div class="list-title">Blood Oxygen</div>
+        <div class="list-val c-teal">98%</div>
+        <div class="list-chevron">›</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2c2c2e">⚡</div>
+        <div class="list-title">Cardio Fitness</div>
+        <div class="list-val c-blue">VO₂ 44</div>
+        <div class="list-chevron">›</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════ ACTIVITY ═══════════════ -->
+  <div class="tab-panel scroll-area" id="tab-activity">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Activity</div>
+        <div class="header-sub">Today · June 10</div>
+      </div>
+      <div class="avatar">OW</div>
+    </div>
+
+    <!-- Activity rings -->
+    <div class="cards-grid">
+      <div class="hcard card-wide" style="align-items:center;flex-direction:row;gap:20px">
+        <svg width="110" height="110" class="ring-svg">
+          <!-- Move ring (red) -->
+          <circle class="ring-track" cx="55" cy="55" r="44"/>
+          <circle class="ring-fill" cx="55" cy="55" r="44" stroke="var(--red)"
+            stroke-dasharray="276.46" stroke-dashoffset="69"/>
+          <!-- Exercise ring (green) -->
+          <circle class="ring-track" cx="55" cy="55" r="34" stroke-width="10"/>
+          <circle class="ring-fill" cx="55" cy="55" r="34" stroke="var(--green)"
+            stroke-dasharray="213.63" stroke-dashoffset="79"/>
+          <!-- Stand ring (teal) -->
+          <circle class="ring-track" cx="55" cy="55" r="24" stroke-width="10"/>
+          <circle class="ring-fill" cx="55" cy="55" r="24" stroke="var(--teal)"
+            stroke-dasharray="150.80" stroke-dashoffset="38"/>
+          <text x="55" y="52" class="ring-label" font-size="12" font-weight="700" transform="rotate(90,55,55)">Activity</text>
+          <text x="55" y="62" class="ring-label" font-size="9" fill="#ebebf599" transform="rotate(90,55,55)">Rings</text>
+        </svg>
+        <div style="flex:1">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:10px;height:10px;border-radius:50%;background:var(--red)"></div>
+                <span style="font-size:13px;color:var(--text2)">Move</span>
+                <span style="font-size:13px;font-weight:600;margin-left:auto">487/600 cal</span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:81%;background:var(--red)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div>
+                <span style="font-size:13px;color:var(--text2)">Exercise</span>
+                <span style="font-size:13px;font-weight:600;margin-left:auto">38/60 min</span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:63%;background:var(--green)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:10px;height:10px;border-radius:50%;background:var(--teal)"></div>
+                <span style="font-size:13px;color:var(--text2)">Stand</span>
+                <span style="font-size:13px;font-weight:600;margin-left:auto">10/12 hrs</span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:83%;background:var(--teal)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Steps</div>
+    <div class="cards-grid">
+      <div class="hcard card-wide">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="hcard-icon">👟</div>
+            <div class="hcard-label">Steps Today</div>
+            <div class="hcard-value c-green">8,241</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;color:var(--text2)">Distance</div>
+            <div style="font-size:22px;font-weight:700;color:var(--teal)">3.4</div>
+            <div style="font-size:12px;color:var(--text2)">miles</div>
+          </div>
+        </div>
+        <div class="bar-row c-green" style="margin-top:14px">
+          <div class="bar" style="height:45%"></div>
+          <div class="bar" style="height:62%"></div>
+          <div class="bar" style="height:30%"></div>
+          <div class="bar" style="height:78%"></div>
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:90%"></div>
+          <div class="bar" style="height:40%"></div>
+          <div class="bar" style="height:65%"></div>
+          <div class="bar" style="height:50%"></div>
+          <div class="bar" style="height:83%"></div>
+          <div class="bar" style="height:72%"></div>
+          <div class="bar" style="height:60%"></div>
+        </div>
+        <div class="hcard-footer">Hourly breakdown · 82% of goal</div>
+      </div>
+    </div>
+
+    <div class="section-label">Workouts Today</div>
+    <div class="list-section">
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a2a1a;font-size:18px">🏃</div>
+        <div>
+          <div class="list-title">Outdoor Run</div>
+          <div style="font-size:12px;color:var(--text2)">7:15 AM · 32 min</div>
+        </div>
+        <div style="text-align:right">
+          <div class="list-val c-orange">312 cal</div>
+          <div style="font-size:12px;color:var(--text2)">2.8 mi</div>
+        </div>
+        <div class="list-chevron">›</div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a1a2a;font-size:18px">🧘</div>
+        <div>
+          <div class="list-title">Yoga</div>
+          <div style="font-size:12px;color:var(--text2)">6:30 PM · 20 min</div>
+        </div>
+        <div style="text-align:right">
+          <div class="list-val c-purple">85 cal</div>
+          <div style="font-size:12px;color:var(--text2)">Flexibility</div>
+        </div>
+        <div class="list-chevron">›</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════ TRENDS ═══════════════ -->
+  <div class="tab-panel scroll-area" id="tab-trends">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Trends</div>
+        <div class="header-sub">Last 30 days</div>
+      </div>
+      <div class="avatar">OW</div>
+    </div>
+
+    <div class="date-pill">📅 May 11 – Jun 10, 2026</div>
+
+    <div class="section-label">Weekly Averages</div>
+    <div class="list-section">
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a2a1a">🏃</div>
+        <div class="list-title">Daily Steps</div>
+        <div style="text-align:right">
+          <div class="list-val c-green">7,840</div>
+          <div style="font-size:11px;color:var(--green)">↑ 6% vs prior</div>
+        </div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2a0a0a">❤️</div>
+        <div class="list-title">Resting HR</div>
+        <div style="text-align:right">
+          <div class="list-val c-red">61 bpm</div>
+          <div style="font-size:11px;color:var(--green)">↓ 2 bpm vs prior</div>
+        </div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a1a2a">🌙</div>
+        <div class="list-title">Sleep Duration</div>
+        <div style="text-align:right">
+          <div class="list-val c-purple">7h 8m</div>
+          <div style="font-size:11px;color:var(--red)">↓ 12m vs prior</div>
+        </div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a2a2a">🩸</div>
+        <div class="list-title">Blood Oxygen</div>
+        <div style="text-align:right">
+          <div class="list-val c-teal">97.8%</div>
+          <div style="font-size:11px;color:var(--green)">Stable</div>
+        </div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#2a1a0a">🔥</div>
+        <div class="list-title">Active Calories</div>
+        <div style="text-align:right">
+          <div class="list-val c-orange">451</div>
+          <div style="font-size:11px;color:var(--green)">↑ 9% vs prior</div>
+        </div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:#1a1a1e">🫀</div>
+        <div class="list-title">HRV</div>
+        <div style="text-align:right">
+          <div class="list-val c-purple">46 ms</div>
+          <div style="font-size:11px;color:var(--green)">↑ 4 ms vs prior</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">30-Day Step Chart</div>
+    <div class="cards-grid">
+      <div class="hcard card-wide">
+        <div class="hcard-label">Daily steps — past 30 days</div>
+        <div class="bar-row c-green" style="height:60px;margin-top:14px;align-items:flex-end">
+          <div class="bar" style="height:72%"></div><div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:80%"></div><div class="bar" style="height:48%"></div>
+          <div class="bar" style="height:90%"></div><div class="bar" style="height:62%"></div>
+          <div class="bar" style="height:40%"></div><div class="bar" style="height:75%"></div>
+          <div class="bar" style="height:85%"></div><div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:93%"></div><div class="bar" style="height:67%"></div>
+          <div class="bar" style="height:50%"></div><div class="bar" style="height:77%"></div>
+          <div class="bar" style="height:42%"></div><div class="bar" style="height:88%"></div>
+          <div class="bar" style="height:71%"></div><div class="bar" style="height:60%"></div>
+          <div class="bar" style="height:82%"></div><div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:78%"></div><div class="bar" style="height:64%"></div>
+          <div class="bar" style="height:46%"></div><div class="bar" style="height:85%"></div>
+          <div class="bar" style="height:70%"></div><div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:92%"></div><div class="bar" style="height:66%"></div>
+          <div class="bar" style="height:74%"></div>
+          <div class="bar" style="height:82%;background:var(--red)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px">
+          <span style="font-size:10px;color:var(--text3)">May 11</span>
+          <span style="font-size:10px;color:var(--text3)">Jun 10</span>
+        </div>
+        <div class="hcard-footer">Avg 7,840 · Best 9,610 · Worst 4,120</div>
+      </div>
+    </div>
+
+    <div class="section-label">Highlights</div>
+    <div class="cards-grid">
+      <div class="hcard">
+        <div class="hcard-icon">🏆</div>
+        <div class="hcard-label">Best Day</div>
+        <div class="hcard-value c-yellow">9,610</div>
+        <div class="hcard-unit">steps · May 18</div>
+      </div>
+      <div class="hcard">
+        <div class="hcard-icon">🔥</div>
+        <div class="hcard-label">Streak</div>
+        <div class="hcard-value c-orange">12</div>
+        <div class="hcard-unit">days active</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ═══════════════ SETTINGS ═══════════════ -->
+  <div class="tab-panel scroll-area" id="tab-settings">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Settings</div>
+      </div>
+      <div class="avatar">OW</div>
+    </div>
+
+    <!-- Profile card -->
+    <div style="margin:0 16px 4px">
+      <div style="background:var(--surface);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px">
+        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">OW</div>
+        <div>
+          <div style="font-size:17px;font-weight:600">Owen Weber</div>
+          <div style="font-size:13px;color:var(--text2)">owen65387@gmail.com</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">Age 28 · Male · 5′11″ · 175 lb</div>
+        </div>
+        <div style="margin-left:auto;color:var(--text3)">›</div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-header">Notifications</div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2a0a0a">❤️</div>
+          <div class="settings-label">Heart Rate Alerts</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#1a1a2a">🌙</div>
+          <div class="settings-label">Sleep Reminders</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#1a2a1a">🏃</div>
+          <div class="settings-label">Activity Reminders</div>
+          <div class="toggle off"></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2a1a0a">🔥</div>
+          <div class="settings-label">Goal Achieved</div>
+          <div class="toggle"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-header">Goals</div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#1a2a1a">👟</div>
+          <div class="settings-label">Daily Steps</div>
+          <div class="settings-val">10,000</div>
+          <div style="color:var(--text3);margin-left:6px">›</div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2a1a0a">🔥</div>
+          <div class="settings-label">Active Calories</div>
+          <div class="settings-val">600 kcal</div>
+          <div style="color:var(--text3);margin-left:6px">›</div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#1a2a2a">⏱️</div>
+          <div class="settings-label">Exercise Minutes</div>
+          <div class="settings-val">60 min</div>
+          <div style="color:var(--text3);margin-left:6px">›</div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#1a1a2a">🌙</div>
+          <div class="settings-label">Sleep Duration</div>
+          <div class="settings-val">8 hrs</div>
+          <div style="color:var(--text3);margin-left:6px">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-header">Display</div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2c2c2e">🌑</div>
+          <div class="settings-label">Dark Mode</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2c2c2e">📏</div>
+          <div class="settings-label">Units</div>
+          <div class="settings-val">Imperial</div>
+          <div style="color:var(--text3);margin-left:6px">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-header">Data & Privacy</div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#1a2a2a">☁️</div>
+          <div class="settings-label">iCloud Sync</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2c2c2e">🔒</div>
+          <div class="settings-label">Privacy Settings</div>
+          <div style="color:var(--text3);margin-left:auto">›</div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-icon" style="background:#2c2c2e">📤</div>
+          <div class="settings-label">Export Health Data</div>
+          <div style="color:var(--text3);margin-left:auto">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-group">
+        <div class="settings-row" style="justify-content:center">
+          <div style="color:var(--red);font-size:15px;font-weight:500">Sign Out</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:12px 0 24px;color:var(--text3);font-size:12px">
+      Health App v1.0.0 · Preview
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB BAR ═══════════════ -->
+  <nav class="tab-bar">
+    <div class="tab-item active" onclick="switchTab('dashboard',this)">
+      <div class="tab-icon">🏠</div>
+      <div class="tab-label">Dashboard</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('sleep',this)">
+      <div class="tab-icon">🌙</div>
+      <div class="tab-label">Sleep</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('heart',this)">
+      <div class="tab-icon">❤️</div>
+      <div class="tab-label">Heart</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('activity',this)">
+      <div class="tab-icon">🏃</div>
+      <div class="tab-label">Activity</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('trends',this)">
+      <div class="tab-icon">📈</div>
+      <div class="tab-label">Trends</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('settings',this)">
+      <div class="tab-icon">⚙️</div>
+      <div class="tab-label">Settings</div>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    el.classList.add('active');
+    // scroll to top
+    document.getElementById('tab-' + name).scrollTop = 0;
+  }
+</script>
+</body>
+</html>
