@@ -8,14 +8,21 @@ workflows:
       xcode: latest
 
     scripts:
+      - name: Diagnostics
+        script: |
+          ls -la
+          find . -maxdepth 2 \( -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "project.yml" \)
+          xcodebuild -list -project HealthDashboard.xcodeproj
+
       - name: Build for iOS Simulator
         script: |
+          set -o pipefail
           xcodebuild clean build \
             -project HealthDashboard.xcodeproj \
             -scheme HealthDashboard \
             -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             CODE_SIGNING_ALLOWED=NO \
-            | xcpretty --color && exit ${PIPESTATUS[0]}
+            | xcpretty --color
 
     artifacts:
       - /tmp/xcodebuild_logs/*.log
