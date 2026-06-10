@@ -20,7 +20,7 @@ workflows:
           xcodebuild clean build \
             -project HealthDashboard.xcodeproj \
             -scheme HealthDashboard \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             | xcpretty --color
 
