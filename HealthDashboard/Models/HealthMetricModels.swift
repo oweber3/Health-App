@@ -47,7 +47,7 @@ struct RecoveryComponents {
     }
 }
 
-// Tweak these to adjust how much each metric influences the Body Battery score.
+// Tweak these to adjust how much each metric influences the Recovery score.
 enum RecoveryWeights {
     static let sleep            = 30.0  // largest contributor
     static let sleepConsistency = 10.0

@@ -12,6 +12,12 @@ final class HeartViewModel: ObservableObject {
     private let hk = HealthKitManager.shared
 
     func load() async {
+        #if targetEnvironment(simulator)
+        todayMetrics = MockHealthData.heartMetrics
+        trends       = MockHealthData.heartTrends()
+        rhrBaseline  = MockHealthData.restingHRBaseline
+        hrvBaseline  = MockHealthData.hrvBaseline
+        #else
         isLoading = true
         defer { isLoading = false }
 
@@ -32,5 +38,6 @@ final class HeartViewModel: ObservableObject {
         self.trends      = t
         rhrBaseline      = rb
         hrvBaseline      = hb
+        #endif
     }
 }

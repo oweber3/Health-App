@@ -83,7 +83,7 @@ struct SleepView: View {
                     }
                 }
                 .padding(18)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             } else {
                 NoDataCard(message: "No sleep data for last night")
             }
@@ -147,7 +147,7 @@ struct SleepView: View {
                 }
                 .frame(height: 180)
                 .padding(14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }

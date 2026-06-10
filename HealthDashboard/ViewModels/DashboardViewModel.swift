@@ -15,7 +15,21 @@ final class DashboardViewModel: ObservableObject {
 
     private let hk = HealthKitManager.shared
 
+    /// Qualitative activity load used by the dashboard ("Light" / "Moderate" / "High").
+    var activityLoadLabel: String {
+        guard let kcal = activityMetrics?.activeEnergyBurned else { return "--" }
+        switch kcal {
+        case ..<300:    return "Light"
+        case 300..<650: return "Moderate"
+        default:        return "High"
+        }
+    }
+
     func requestPermissionsAndLoad() async {
+        #if targetEnvironment(simulator)
+        loadMockData()
+        return
+        #else
         isLoading = true
         defer { isLoading = false }
         do {
@@ -25,9 +39,25 @@ final class DashboardViewModel: ObservableObject {
         } catch {
             errorMessage = "HealthKit permission request failed: \(error.localizedDescription)"
         }
+        #endif
+    }
+
+    /// Populates the dashboard with presentation-only sample data
+    /// (Simulator / SwiftUI previews — HealthKit is unavailable there).
+    func loadMockData() {
+        recoveryScore   = MockHealthData.recoveryScore
+        sleepMetrics    = MockHealthData.sleepMetrics
+        heartMetrics    = MockHealthData.heartMetrics
+        activityMetrics = MockHealthData.activityMetrics
+        insights        = MockHealthData.insights
+        isLoading       = false
     }
 
     func loadAll() async {
+        #if targetEnvironment(simulator)
+        loadMockData()
+        return
+        #else
         isLoading = true
         defer { isLoading = false }
 
@@ -76,6 +106,7 @@ final class DashboardViewModel: ObservableObject {
             sleep: s, heart: heartMetrics, activity: act,
             rhrBaseline: rhrB, hrvBaseline: hrvB, sleepAvgHours: sleepAv
         )
+        #endif
     }
 }
 

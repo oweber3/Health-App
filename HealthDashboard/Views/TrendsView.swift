@@ -39,7 +39,7 @@ struct TrendsView: View {
     // MARK: Charts
 
     private var recoveryChart: some View {
-        TrendChart(title: "Body Battery", color: .blue) {
+        TrendChart(title: "Recovery", color: .blue) {
             if vm.recoverySeries.isEmpty {
                 NoDataCard(message: "No recovery data")
             } else {
@@ -186,7 +186,7 @@ private struct TrendChart<Content: View>: View {
             }
             content
                 .padding(14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
 }

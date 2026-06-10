@@ -26,9 +26,16 @@ final class TrendsViewModel: ObservableObject {
     }
 
     func load() async {
+        let days = selectedRange.days
+        #if targetEnvironment(simulator)
+        sleepTrends    = MockHealthData.sleepTrends(days: days)
+        heartTrends    = MockHealthData.heartTrends(days: days)
+        activityTrends = MockHealthData.activityTrends(days: days)
+        recoverySeries = zip(lastNDays(days), MockHealthData.recoverySeries(days: days))
+            .map { RecoveryDataPoint(date: $0.0, score: $0.1) }
+        #else
         isLoading = true
         defer { isLoading = false }
-        let days = selectedRange.days
         async let sleep    = hk.fetchSleepTrends(days: days)
         async let heart    = hk.fetchHeartTrends(days: days)
         async let activity = hk.fetchActivityTrends(days: days)
@@ -37,6 +44,7 @@ final class TrendsViewModel: ObservableObject {
         heartTrends    = h
         activityTrends = a
         recoverySeries = await buildRecoverySeries(days: days)
+        #endif
     }
 
     private func buildRecoverySeries(days: Int) async -> [RecoveryDataPoint] {

@@ -10,7 +10,7 @@ All data is read locally from HealthKit and never leaves your device. There is n
 
 | Tab | Description |
 |-----|-------------|
-| **Dashboard** | Body Battery recovery score, quick-glance metrics, and rule-based readiness insights |
+| **Dashboard** | Recovery score, quick-glance metric grid, and rule-based readiness insights |
 | **Sleep** | Last night's sleep breakdown, stages (deep/REM/core/awake), sleep score, and a 7-day chart |
 | **Heart** | Resting HR, HRV, average HR, walking HR, and 7-day trend charts |
 | **Activity** | Steps, active calories, exercise minutes, stand hours, workouts, and 7-day trends |
@@ -62,7 +62,20 @@ If you regenerate the Info.plist you must re-add these strings, otherwise the ap
 
 ---
 
-## How the Body Battery (recovery) score works
+## Design preview
+
+The app is designed dark-mode first with a clean, native, Apple Health / Fitness
+inspired layout: system backgrounds and materials, SF Symbols, generous spacing,
+and subtle accent colors. `preview.html` is a static visual preview of the
+redesigned screens you can open on an iPhone — it mirrors the SwiftUI UI but is
+for previewing only; the real app is native SwiftUI.
+
+In the iOS Simulator (and in Xcode previews), the app renders realistic mock
+data from `HealthDashboard/Utilities/MockHealthData.swift` so the redesign is
+fully visible without HealthKit. On a physical device the view models query
+HealthKit directly.
+
+## How the Recovery score works
 
 The score (0-100) is calculated in `HealthDashboard/Utilities/RecoveryScoreCalculator.swift`.
 
