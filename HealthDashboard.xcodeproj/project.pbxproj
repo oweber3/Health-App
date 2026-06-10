@@ -11,7 +11,7 @@
 		A102 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A002 /* ContentView.swift */; };
 		A103 /* HealthMetricModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A003 /* HealthMetricModels.swift */; };
 		A104 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A004 /* HealthKitManager.swift */; };
-		A105 /* RecoveryScoreCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A005 /* RecoveryScoreCalculator.swift */; };
+		A105 /* LegacyRecoveryScoreCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A005 /* LegacyRecoveryScoreCalculator.swift */; };
 		A106 /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A006 /* DateHelpers.swift */; };
 		A122 /* MockHealthData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A022 /* MockHealthData.swift */; };
 		A107 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A007 /* DashboardViewModel.swift */; };
@@ -42,7 +42,7 @@
 		A002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/ContentView.swift"; sourceTree = "<group>"; };
 		A003 /* HealthMetricModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/HealthMetricModels.swift"; sourceTree = "<group>"; };
 		A004 /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/HealthKitManager.swift"; sourceTree = "<group>"; };
-		A005 /* RecoveryScoreCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/RecoveryScoreCalculator.swift"; sourceTree = "<group>"; };
+		A005 /* LegacyRecoveryScoreCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/LegacyRecoveryScoreCalculator.swift"; sourceTree = "<group>"; };
 		A006 /* DateHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/DateHelpers.swift"; sourceTree = "<group>"; };
 		A022 /* MockHealthData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/MockHealthData.swift"; sourceTree = "<group>"; };
 		A007 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/DashboardViewModel.swift"; sourceTree = "<group>"; };
@@ -99,7 +99,7 @@
 				A003 /* HealthMetricModels.swift */,
 				A023 /* HealthStatusModels.swift */,
 				A004 /* HealthKitManager.swift */,
-				A005 /* RecoveryScoreCalculator.swift */,
+				A005 /* LegacyRecoveryScoreCalculator.swift */,
 				A025 /* RecoveryScoreCalculator.swift (Services) */,
 				A024 /* HealthStatusEngine.swift */,
 				A006 /* DateHelpers.swift */,
@@ -216,7 +216,7 @@
 				A103 /* HealthMetricModels.swift in Sources */,
 				A123 /* HealthStatusModels.swift in Sources */,
 				A104 /* HealthKitManager.swift in Sources */,
-				A105 /* RecoveryScoreCalculator.swift in Sources */,
+				A105 /* LegacyRecoveryScoreCalculator.swift in Sources */,
 				A125 /* RecoveryScoreCalculator.swift in Sources */,
 				A124 /* HealthStatusEngine.swift in Sources */,
 				A106 /* DateHelpers.swift in Sources */,
