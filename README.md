@@ -1,1 +1,143 @@
-# Health-App
+# Health Dashboard
+
+A native iOS app built with SwiftUI, HealthKit, and Apple Charts that turns your Apple Health data into a clean personal recovery and wellness dashboard.
+
+All data is read locally from HealthKit and never leaves your device. There is no backend, no accounts, and no cloud storage.
+
+---
+
+## What the app does
+
+| Tab | Description |
+|-----|-------------|
+| **Dashboard** | Body Battery recovery score, quick-glance metrics, and rule-based readiness insights |
+| **Sleep** | Last night's sleep breakdown, stages (deep/REM/core/awake), sleep score, and a 7-day chart |
+| **Heart** | Resting HR, HRV, average HR, walking HR, and 7-day trend charts |
+| **Activity** | Steps, active calories, exercise minutes, stand hours, workouts, and 7-day trends |
+| **Trends** | 7-day or 30-day charts for all metrics including the Body Battery score |
+| **Settings** | Permission status, scoring explanation, and a debug panel showing raw HealthKit values |
+
+---
+
+## Required Xcode setup
+
+### 1. Open the project
+
+```
+open HealthDashboard.xcodeproj
+```
+
+Requires **Xcode 15+** and **iOS 17 SDK**.
+
+### 2. Add the HealthKit capability
+
+1. Select the **HealthDashboard** target in the project navigator.
+2. Go to **Signing & Capabilities**.
+3. Click **+ Capability** and choose **HealthKit**.
+
+Without this step the app will crash at launch when HealthKit is unavailable.
+
+### 3. Set your development team
+
+In **Signing & Capabilities**, select your Apple developer account under **Team**.
+HealthKit requires a real provisioning profile — it cannot run on the Simulator.
+
+### 4. Run on a physical iPhone
+
+HealthKit data is not available in the iOS Simulator.
+Connect a device running **iOS 17+** and select it as the run destination.
+
+---
+
+## Required Info.plist privacy strings
+
+These are already present in `HealthDashboard/Resources/Info.plist`:
+
+| Key | Value |
+|-----|-------|
+| `NSHealthShareUsageDescription` | This app reads Apple Health data to show sleep, activity, heart, and recovery trends. |
+| `NSHealthUpdateUsageDescription` | This app does not write health data. |
+
+If you regenerate the Info.plist you must re-add these strings, otherwise the app will crash when requesting HealthKit authorization.
+
+---
+
+## How the Body Battery (recovery) score works
+
+The score (0-100) is calculated in `HealthDashboard/Utilities/RecoveryScoreCalculator.swift`.
+
+Each metric is normalized to a 0-1 sub-score and multiplied by its weight:
+
+| Metric | Weight | Normalization |
+|--------|--------|---------------|
+| Sleep duration | 30 pts | 0 at 4h, 1.0 at 8h+ |
+| Sleep consistency | 10 pts | Deviation from 7-day average; >=2h off = 0 |
+| Resting heart rate | 20 pts | At/below baseline = 1.0; 15 bpm above = 0 |
+| HRV | 25 pts | At/above baseline = 1.0; 40% below = 0 |
+| Activity load (yesterday) | 10 pts | <=200 kcal = 1.0; >=800 kcal = 0 (recovery penalty) |
+| Steps | 5 pts | >=8,000 steps = 1.0 |
+
+**Adjusting the formula:** Edit the constants in `RecoveryWeights` (inside `HealthMetricModels.swift`) and the normalization targets in `RecoveryScoreCalculator.swift` to match your personal baselines.
+
+Score labels:
+
+| Score | Label |
+|-------|-------|
+| 75-100 | Recovered |
+| 50-74 | Normal |
+| 25-49 | Low |
+| 0-24 | Drained |
+
+---
+
+## What data the app reads
+
+The app requests **read-only** access to the following HealthKit types:
+
+- Sleep Analysis
+- Resting Heart Rate
+- Heart Rate Variability (SDNN)
+- Heart Rate
+- Step Count
+- Active Energy Burned
+- Apple Exercise Time
+- Apple Stand Time
+- Workouts
+- Walking Heart Rate Average
+
+The app requests no write permissions and stores nothing outside of HealthKit.
+
+---
+
+## Project structure
+
+```
+HealthDashboard/
+├── App/
+│   ├── HealthDashboardApp.swift   # @main entry point
+│   └── ContentView.swift          # Tab bar container
+├── Models/
+│   └── HealthMetricModels.swift   # All data structs and enums
+├── Views/
+│   ├── DashboardView.swift
+│   ├── SleepView.swift
+│   ├── HeartView.swift
+│   ├── ActivityView.swift
+│   ├── TrendsView.swift
+│   ├── SettingsView.swift
+│   └── Components/
+│       ├── MetricCardView.swift
+│       ├── RecoveryScoreCardView.swift
+│       └── InsightRowView.swift
+├── ViewModels/
+│   ├── DashboardViewModel.swift
+│   ├── SleepViewModel.swift
+│   ├── HeartViewModel.swift
+│   ├── ActivityViewModel.swift
+│   └── TrendsViewModel.swift
+├── Services/
+│   └── HealthKitManager.swift     # All HealthKit queries
+└── Utilities/
+    ├── RecoveryScoreCalculator.swift
+    └── DateHelpers.swift
+```
