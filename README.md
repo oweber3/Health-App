@@ -103,6 +103,44 @@ Score labels:
 
 ---
 
+## Health Status estimation (Recovery / Body Battery / status labels)
+
+A newer, baseline-driven estimation layer powers the dashboard's Recovery card,
+"Today's Status" card, and "Why?" rows. Instead of generic "normal" numbers it
+compares today against the user's **personal baseline** using a z-score:
+
+```
+zScore = (todayValue - baselineMean) / baselineStandardDeviation
+```
+
+The calculation layer is pure Swift and works with mock data now and real
+HealthKit data later (no HealthKit reads are wired into it yet):
+
+- `Utilities/BaselineMath.swift` — mean, sample standard deviation, z-score, and
+  personal-baseline construction (default 14-day window; 7/30-day supported).
+- `Models/HealthStatusModels.swift` — inputs, baselines, and the output models
+  (`HealthStatusResult`, `HealthStatusInsight`, status labels, confidence).
+- `Services/RecoveryScoreCalculator.swift` — all scoring equations. Every weight
+  is a tunable constant in `ScoreWeights`.
+- `Services/HealthStatusEngine.swift` — orchestration: builds baselines, asks the
+  calculator for scores, picks the cautious status label, computes confidence,
+  and produces plain-language insights.
+
+It produces five scores (0–100): **recovery**, **body battery**, **fatigue**,
+**strain**, and an **illness signal**, plus a status label
+(`Recovered`, `Normal`, `Mild strain`, `Recovery needed`, `High fatigue`,
+`Unusual strain`, `Possible illness signal`) and a `low`/`medium`/`high`
+confidence.
+
+> **Not a medical diagnosis.** These are personal-trend estimates only. The
+> system never states the user is sick — "Possible illness signal" only appears
+> when two or more independent metrics are simultaneously outside the personal
+> baseline, and it means "your data is outside your usual baseline", not a
+> diagnosis. See Settings → *How Your Status Is Estimated* for the full
+> disclaimer (`Views/HealthStatusExplanationView.swift`).
+
+---
+
 ## What data the app reads
 
 The app requests **read-only** access to the following HealthKit types:
@@ -130,7 +168,8 @@ HealthDashboard/
 │   ├── HealthDashboardApp.swift   # @main entry point
 │   └── ContentView.swift          # Tab bar container
 ├── Models/
-│   └── HealthMetricModels.swift   # All data structs and enums
+│   ├── HealthMetricModels.swift   # All data structs and enums
+│   └── HealthStatusModels.swift   # Health Status inputs/outputs + baselines
 ├── Views/
 │   ├── DashboardView.swift
 │   ├── SleepView.swift
@@ -138,9 +177,11 @@ HealthDashboard/
 │   ├── ActivityView.swift
 │   ├── TrendsView.swift
 │   ├── SettingsView.swift
+│   ├── HealthStatusExplanationView.swift  # Disclaimer + how-it-works
 │   └── Components/
 │       ├── MetricCardView.swift
 │       ├── RecoveryScoreCardView.swift
+│       ├── HealthStatusCardsView.swift    # Recovery / Today's Status / Why? cards
 │       └── InsightRowView.swift
 ├── ViewModels/
 │   ├── DashboardViewModel.swift
@@ -149,8 +190,11 @@ HealthDashboard/
 │   ├── ActivityViewModel.swift
 │   └── TrendsViewModel.swift
 ├── Services/
-│   └── HealthKitManager.swift     # All HealthKit queries
+│   ├── HealthKitManager.swift     # All HealthKit queries
+│   ├── HealthStatusEngine.swift   # Health Status orchestration
+│   └── RecoveryScoreCalculator.swift  # Health Status scoring equations
 └── Utilities/
-    ├── RecoveryScoreCalculator.swift
+    ├── RecoveryScoreCalculator.swift  # Legacy Recovery ring calculator
+    ├── BaselineMath.swift         # z-scores + personal baselines
     └── DateHelpers.swift
 ```

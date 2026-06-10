@@ -18,6 +18,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 permissionsSection
+                healthStatusSection
                 scoringSection
                 debugSection
                 aboutSection
@@ -53,6 +54,30 @@ struct SettingsView: View {
                     UIApplication.shared.open(url)
                 }
             }
+        }
+    }
+
+    // MARK: Health Status & Disclaimer
+
+    private var healthStatusSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Not a medical diagnosis", systemImage: "exclamationmark.shield.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.orange)
+                Text("Recovery, Body Battery, and the status labels are personal trend estimates that compare today against your own baseline. They are not a medical diagnosis and not medical advice. Missing data lowers confidence.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 2)
+
+            NavigationLink {
+                HealthStatusExplanationView()
+            } label: {
+                Label("How Your Status Is Estimated", systemImage: "questionmark.circle")
+            }
+        } header: {
+            Text("Health Status")
         }
     }
 

@@ -76,6 +76,32 @@
     .ring-of { font-size: 12px; color: var(--secondary); margin-top: 2px; }
     .recovery-status { font-size: 20px; font-weight: 600; }
     .recovery-detail { font-size: 15px; color: var(--secondary); margin-top: 6px; line-height: 1.3; }
+    .card-head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .conf-chip { font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 20px; }
+
+    /* ── Body Battery ── */
+    .battery { margin-top: 18px; }
+    .battery-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .battery-label { font-size: 15px; color: var(--secondary); display: flex; align-items: center; gap: 6px; }
+    .battery-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .battery-track { height: 10px; border-radius: 6px; background: var(--card2); overflow: hidden; }
+    .battery-fill { height: 100%; border-radius: 6px; }
+
+    /* ── Status stat rows (Fatigue / Strain / Illness signal) ── */
+    .stat-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+    .stat-row:not(:last-child) { border-bottom: 1px solid var(--separator); }
+    .stat-row svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .stat-name { flex: 1; font-size: 15px; }
+    .stat-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat-of { font-size: 12px; color: var(--secondary); margin-left: 2px; }
+
+    /* ── Why rows ── */
+    .why { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
+    .why:first-of-type { padding-top: 0; }
+    .why:not(:last-child) { border-bottom: 1px solid var(--separator); }
+    .why svg { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; }
+    .why-title { font-size: 15px; font-weight: 500; }
+    .why-detail { font-size: 13px; color: var(--secondary); margin-top: 2px; line-height: 1.3; }
 
     /* ── Insight rows ── */
     .insight { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
@@ -152,24 +178,80 @@
   </div>
   <div class="scroll">
 
-    <!-- Recovery -->
+    <!-- Recovery / Body Battery -->
     <div class="card card-lg">
-      <div class="card-title">Recovery</div>
+      <div class="card-head-row">
+        <div class="card-title" style="margin:0">Recovery</div>
+        <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">High confidence</div>
+      </div>
       <div class="recovery-row">
         <div class="ring">
           <svg width="104" height="104" viewBox="0 0 104 104">
-            <circle cx="52" cy="52" r="47" fill="none" stroke="rgba(10,132,255,0.15)" stroke-width="10"/>
-            <circle cx="52" cy="52" r="47" fill="none" stroke="var(--blue)" stroke-width="10"
-              stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="65"/>
+            <circle cx="52" cy="52" r="47" fill="none" stroke="rgba(255,159,10,0.15)" stroke-width="10"/>
+            <circle cx="52" cy="52" r="47" fill="none" stroke="var(--orange)" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="206"/>
           </svg>
           <div class="ring-center">
-            <div class="ring-score">78</div>
+            <div class="ring-score">30</div>
             <div class="ring-of">of 100</div>
           </div>
         </div>
         <div>
-          <div class="recovery-status">Normal</div>
-          <div class="recovery-detail">Based on sleep, HRV, resting heart rate, and activity load</div>
+          <div class="recovery-status">Unusual strain</div>
+          <div class="recovery-detail">Your data is outside your usual baseline — resting heart rate and HRV both look off.</div>
+        </div>
+      </div>
+      <div class="battery">
+        <div class="battery-top">
+          <span class="battery-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="var(--teal)"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Body Battery</span>
+          <span class="battery-val">53</span>
+        </div>
+        <div class="battery-track"><div class="battery-fill" style="width:53%;background:var(--teal)"></div></div>
+      </div>
+    </div>
+
+    <!-- Today's Status -->
+    <div class="card">
+      <div class="card-title">Today's Status</div>
+      <div class="stat-row">
+        <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M15 3h-6a1 1 0 0 0-1 1v1H7a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1V4a1 1 0 0 0-1-1zm1 16H8v-6h8z"/></svg>
+        <span class="stat-name">Fatigue</span>
+        <span class="stat-val">83</span><span class="stat-of">/100</span>
+      </div>
+      <div class="stat-row">
+        <svg viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2z"/></svg>
+        <span class="stat-name">Strain</span>
+        <span class="stat-val">5</span><span class="stat-of">/100</span>
+      </div>
+      <div class="stat-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg>
+        <span class="stat-name">Possible illness signal</span>
+        <span class="stat-val">50</span><span class="stat-of">/100</span>
+      </div>
+    </div>
+
+    <!-- Why? -->
+    <div class="card">
+      <div class="card-title">Why?</div>
+      <div class="why">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg>
+        <div>
+          <div class="why-title">HRV below your average</div>
+          <div class="why-detail">HRV is 18% below your 14-day average.</div>
+        </div>
+      </div>
+      <div class="why">
+        <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M2 11V6a1 1 0 0 1 2 0v3h6V8.5A2.5 2.5 0 0 1 12.5 6H18a4 4 0 0 1 4 4v8a1 1 0 0 1-2 0v-2H4v2a1 1 0 0 1-2 0z"/></svg>
+        <div>
+          <div class="why-title">Shorter sleep than usual</div>
+          <div class="why-detail">Sleep was 46 minutes shorter than your baseline.</div>
+        </div>
+      </div>
+      <div class="why">
+        <svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg>
+        <div>
+          <div class="why-title">Resting heart rate elevated</div>
+          <div class="why-detail">Resting heart rate is 6 bpm above your 14-day baseline.</div>
         </div>
       </div>
     </div>
@@ -519,10 +601,28 @@
       <div class="row"><div class="row-label">Active Energy</div><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg></div>
     </div>
 
+    <div class="group-title">Health Status</div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--orange)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--orange)"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6zm0 6a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-3 0v-3A1.5 1.5 0 0 1 12 8zm0 9.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+        Not a medical diagnosis
+      </div>
+      <div style="font-size:13px;color:var(--secondary);line-height:1.4;margin-top:6px">
+        Recovery, Body Battery, and the status labels are personal trend estimates that compare today against your own baseline. They are not a medical diagnosis and not medical advice. Missing data lowers confidence.
+      </div>
+    </div>
+    <div class="group">
+      <div class="row">
+        <div class="row-icon"><svg viewBox="0 0 24 24" fill="var(--secondary)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2c0-3 3-2.7 3-5a2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 2.5-3 2.8-3 5z"/></svg></div>
+        <div class="row-label">How Your Status Is Estimated</div>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--tertiary)"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+
     <div class="group-title">How Recovery Works</div>
     <div class="card">
       <div style="font-size:15px;color:var(--secondary);line-height:1.4">
-        The Recovery score (0–100) estimates how recovered you are by combining sleep, sleep consistency, resting heart rate, HRV, activity load, and steps. Each input is weighted, then summed into a single readiness number.
+        The Recovery score (0–100) starts at 70 and adjusts using how far today's sleep, HRV, resting heart rate, and activity load sit from your personal 14-day baseline (a z-score). Every weight is tunable in the calculation layer.
       </div>
     </div>
 

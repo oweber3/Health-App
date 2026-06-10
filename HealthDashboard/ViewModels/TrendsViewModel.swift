@@ -65,7 +65,7 @@ final class TrendsViewModel: ObservableObject {
                 activeEnergyYesterday:          nil,
                 stepsToday:                     nil
             )
-            let score = RecoveryScoreCalculator.calculate(input: input)
+            let score = LegacyRecoveryScoreCalculator.calculate(input: input)
             points.append(RecoveryDataPoint(date: day, score: score.value))
         }
         return points.sorted { $0.date < $1.date }
