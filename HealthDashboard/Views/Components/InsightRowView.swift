@@ -45,7 +45,12 @@ struct InsightsCard: View {
                 .font(.headline)
             VStack(spacing: 12) {
                 ForEach(Array(insights.enumerated()), id: \.element.id) { index, insight in
-                    InsightRow(insight: insight, showsDivider: index < insights.count - 1)
+                    NavigationLink {
+                        MetricDetailView(content: .insight(insight))
+                    } label: {
+                        InsightRow(insight: insight, showsDivider: index < insights.count - 1)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }

@@ -35,6 +35,7 @@
 		A126 /* BaselineMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = A026 /* BaselineMath.swift */; };
 		A127 /* HealthStatusExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A027 /* HealthStatusExplanationView.swift */; };
 		A128 /* HealthStatusCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A028 /* HealthStatusCardsView.swift */; };
+		A129 /* MetricDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A029 /* MetricDetailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -66,6 +67,7 @@
 		A026 /* BaselineMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/BaselineMath.swift"; sourceTree = "<group>"; };
 		A027 /* HealthStatusExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/HealthStatusExplanationView.swift"; sourceTree = "<group>"; };
 		A028 /* HealthStatusCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/HealthStatusCardsView.swift"; sourceTree = "<group>"; };
+		A029 /* MetricDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/MetricDetailView.swift"; sourceTree = "<group>"; };
 		A030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Resources/Info.plist"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -117,6 +119,7 @@
 				A016 /* TrendsView.swift */,
 				A017 /* SettingsView.swift */,
 				A027 /* HealthStatusExplanationView.swift */,
+				A029 /* MetricDetailView.swift */,
 				A018 /* MetricCardView.swift */,
 				A019 /* RecoveryScoreCardView.swift */,
 				A020 /* InsightRowView.swift */,
@@ -234,6 +237,7 @@
 				A116 /* TrendsView.swift in Sources */,
 				A117 /* SettingsView.swift in Sources */,
 				A127 /* HealthStatusExplanationView.swift in Sources */,
+				A129 /* MetricDetailView.swift in Sources */,
 				A118 /* MetricCardView.swift in Sources */,
 				A119 /* RecoveryScoreCardView.swift in Sources */,
 				A120 /* InsightRowView.swift in Sources */,

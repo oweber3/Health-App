@@ -40,22 +40,32 @@ struct RecoveryStatusCard: View {
                 ConfidenceChip(confidence: result.confidence)
             }
 
-            HStack(spacing: 20) {
-                ring
+            NavigationLink {
+                MetricDetailView(content: .recovery(result))
+            } label: {
+                HStack(spacing: 20) {
+                    ring
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(result.statusLabel)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text(result.summary)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(result.statusLabel)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text(result.summary)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
             }
+            .buttonStyle(.plain)
 
-            BodyBatteryBar(value: result.bodyBattery)
+            NavigationLink {
+                MetricDetailView(content: .bodyBattery(result))
+            } label: {
+                BodyBatteryBar(value: result.bodyBattery)
+            }
+            .buttonStyle(.plain)
         }
         .cardSurface(cornerRadius: 22, padding: 20)
     }
@@ -156,14 +166,29 @@ struct TodayStatusCard: View {
             Text("Today's Status")
                 .font(.headline)
 
-            StatRow(title: "Fatigue", value: result.fatigueScore,
-                    symbol: "battery.25", scale: .higherIsWorse)
+            NavigationLink {
+                MetricDetailView(content: .fatigue(result))
+            } label: {
+                StatRow(title: "Fatigue", value: result.fatigueScore,
+                        symbol: "battery.25", scale: .higherIsWorse)
+            }
+            .buttonStyle(.plain)
             Divider()
-            StatRow(title: "Strain", value: result.strainScore,
-                    symbol: "flame.fill", scale: .higherIsWorse)
+            NavigationLink {
+                MetricDetailView(content: .strain(result))
+            } label: {
+                StatRow(title: "Strain", value: result.strainScore,
+                        symbol: "flame.fill", scale: .higherIsWorse)
+            }
+            .buttonStyle(.plain)
             Divider()
-            StatRow(title: "Possible illness signal", value: result.illnessSignalScore,
-                    symbol: "waveform.path.ecg", scale: .higherIsWorse)
+            NavigationLink {
+                MetricDetailView(content: .illnessSignal(result))
+            } label: {
+                StatRow(title: "Possible illness signal", value: result.illnessSignalScore,
+                        symbol: "waveform.path.ecg", scale: .higherIsWorse)
+            }
+            .buttonStyle(.plain)
         }
         .cardSurface(cornerRadius: 20)
     }
@@ -215,8 +240,13 @@ struct WhyFactorsCard: View {
                 .font(.headline)
             VStack(spacing: 12) {
                 ForEach(Array(insights.enumerated()), id: \.element.id) { index, insight in
-                    StatusInsightRow(insight: insight,
-                                     showsDivider: index < insights.count - 1)
+                    NavigationLink {
+                        MetricDetailView(content: .statusInsight(insight))
+                    } label: {
+                        StatusInsightRow(insight: insight,
+                                         showsDivider: index < insights.count - 1)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
