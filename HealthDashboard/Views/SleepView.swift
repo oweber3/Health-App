@@ -15,9 +15,7 @@ struct SleepView: View {
                             lastNightCard
                         }
                         sleepStagesCard
-                        TappableChartCard(detail: .sleep(vm.todayMetrics, avgHours: vm.averageDurationHours, trends: vm.trends)) {
-                            sleepTrendChart
-                        }
+                        sleepTrendChart
                         consistencyCard
                     }
                 }
@@ -124,36 +122,20 @@ struct SleepView: View {
 
     private var sleepTrendChart: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "7-Day Sleep")
+            // The header (not the chart) navigates to the detail page, so taps
+            // and drags inside the plot are free to scrub values instead.
+            ChartSectionHeader(
+                title: "7-Day Sleep",
+                detail: .sleep(vm.todayMetrics, avgHours: vm.averageDurationHours, trends: vm.trends))
             if vm.trends.isEmpty {
                 NoDataCard(message: "Not enough sleep history")
             } else {
-                Chart(vm.trends.suffix(7), id: \.date) { trend in
-                    BarMark(
-                        x: .value("Day",   trend.date.weekdayAbbreviation),
-                        y: .value("Hours", trend.durationHours)
-                    )
-                    .foregroundStyle(.indigo.gradient)
-                    .cornerRadius(4)
-
-                    if let avg = vm.averageDurationHours {
-                        RuleMark(y: .value("Avg", avg))
-                            .foregroundStyle(.secondary.opacity(0.5))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                            .annotation(position: .top, alignment: .trailing) {
-                                Text("Avg \(String(format: "%.1f", avg))h")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(values: .stride(by: 1)) { value in
-                        AxisValueLabel { Text("\(value.as(Int.self) ?? 0)h") }
-                        AxisGridLine()
-                    }
-                }
-                .frame(height: 180)
+                InteractiveTrendChart(
+                    trend: MetricTrend(
+                        points: vm.trends.suffix(7).map { .init(date: $0.date, value: $0.durationHours) },
+                        style: .bar, color: .indigo, baseline: vm.averageDurationHours,
+                        valueKind: .hours, title: "Sleep Trend", higherIsBetter: true),
+                    height: 180)
                 .padding(14)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }

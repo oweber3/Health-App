@@ -266,7 +266,22 @@ struct CompactTrendChartView: View {
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .frame(height: 56)
-        .accessibilityLabel("\(trend.title), last \(points.count) days")
+        // The sparkline is a preview only — the surrounding card already shows
+        // today / baseline / difference as text, and tapping the card opens
+        // the fully interactive chart. Give VoiceOver the same summary.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(trend.metricName) trend preview, last \(points.count) days")
+        .accessibilityValue(accessibilitySummary)
+        .accessibilityHint("Tap the card to open the full interactive chart.")
+    }
+
+    private var accessibilitySummary: String {
+        guard let latest = points.last else { return "No data." }
+        var parts = ["Latest \(trend.valueLabel(latest.value)) on \(latest.date.longDayString)."]
+        if let b = trend.baseline {
+            parts.append("Baseline \(trend.valueLabel(b)).")
+        }
+        return parts.joined(separator: " ")
     }
 }
 

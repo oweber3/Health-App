@@ -589,50 +589,45 @@ private struct DetailSection<Content: View>: View {
 // `MetricTrend` (a dated value series) it renders, in order:
 //   1. Trend title + the selected range
 //   2. A segmented range selector (7D / 14D / 30D / 90D, only those the data supports)
-//   3. A horizontally scrollable, tappable chart (bars or line/area + dots)
-//   4. Selected-day details (date, value, comparison to the average)
-//   5. A summary stats grid (average, best, lowest, change vs previous, days)
-//   6. A short, plain-language trend interpretation
+//   3. An interactive Swift Chart (`InteractiveTrendChart`): tap or drag to
+//      scrub, with a tooltip, highlighted marker, labeled axes, and a
+//      persistent selected-value row underneath
+//   4. A summary stats grid (average, best, lowest, change vs previous, days)
+//   5. A short, plain-language trend interpretation
 // A text summary is always present for accessibility / VoiceOver, so the card
 // is useful even when the chart itself can't be inspected visually.
-
-/// A simple horizontal line, used for the dashed average/baseline overlay.
-private struct HLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 0, y: rect.midY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        return p
-    }
-}
 
 struct MetricTrendChartView: View {
     let trend: MetricTrend
 
     @State private var rangeDays: Int
-    @State private var selectedID: UUID?
 
     init(trend: MetricTrend) {
         self.trend = trend
         _rangeDays = State(initialValue: 7)
     }
 
-    // Layout constants (kept consistent with the app's calm, spaced cards).
-    private let colWidth:   CGFloat = 48
-    private let plotHeight: CGFloat = 150
-    private let labelZone:  CGFloat = 20
-
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
             rangeSelector
-            chartScroller
+            // `.id(rangeDays)` resets the chart's selection whenever the
+            // visible window changes.
+            InteractiveTrendChart(trend: windowedTrend, height: 190)
+                .id(rangeDays)
             Divider()
-            selectedDetail
             summaryGrid
             interpretation
         }
         .cardSurface(cornerRadius: 18, padding: 18)
+    }
+
+    /// The trend restricted to the selected range, handed to the shared
+    /// interactive chart.
+    private var windowedTrend: MetricTrend {
+        var t = trend
+        t.points = visiblePoints
+        return t
     }
 
     // MARK: Derived data
@@ -651,11 +646,6 @@ struct MetricTrendChartView: View {
         return r
     }
 
-    private var selectedPoint: MetricTrend.Point? {
-        if let id = selectedID, let p = visiblePoints.first(where: { $0.id == id }) { return p }
-        return visiblePoints.last
-    }
-
     private var average: Double {
         let v = visiblePoints.map(\.value)
         return v.isEmpty ? 0 : v.reduce(0, +) / Double(v.count)
@@ -670,27 +660,6 @@ struct MetricTrendChartView: View {
         let prior = trend.points.dropLast(count).suffix(count)
         guard prior.count == count, count > 0 else { return nil }
         return prior.map(\.value).reduce(0, +) / Double(count)
-    }
-
-    private func domain(_ pts: [MetricTrend.Point]) -> (lo: Double, hi: Double) {
-        let values = pts.map(\.value)
-        var lo = values.min() ?? 0
-        var hi = values.max() ?? 1
-        switch trend.style {
-        case .bar:
-            lo = 0
-            hi = max(hi * 1.18, 1)
-        case .line, .area:
-            let span = max(hi - lo, abs(hi) * 0.1, 1)
-            lo = max(0, lo - span * 0.25)
-            hi = hi + span * 0.25
-        }
-        if hi <= lo { hi = lo + 1 }
-        return (lo, hi)
-    }
-
-    private func frac(_ v: Double, _ dom: (lo: Double, hi: Double)) -> CGFloat {
-        CGFloat((v - dom.lo) / (dom.hi - dom.lo))
     }
 
     // MARK: Header
@@ -717,7 +686,6 @@ struct MetricTrendChartView: View {
                 let on = r == rangeDays
                 Button {
                     rangeDays = r
-                    selectedID = nil   // re-anchor selection to the latest visible day
                 } label: {
                     Text("\(r)D")
                         .font(.caption.weight(.semibold))
@@ -731,193 +699,6 @@ struct MetricTrendChartView: View {
                 }
                 .buttonStyle(.plain)
             }
-        }
-    }
-
-    // MARK: Chart
-
-    private var chartScroller: some View {
-        let pts = visiblePoints
-        let dom = domain(pts)
-        let contentWidth = CGFloat(pts.count) * colWidth
-        return ScrollView(.horizontal, showsIndicators: false) {
-            VStack(spacing: 6) {
-                plot(pts, dom: dom)
-                    .frame(width: contentWidth, height: plotHeight + labelZone, alignment: .bottomLeading)
-                labelsRow(pts)
-                    .frame(width: contentWidth, alignment: .leading)
-            }
-            .padding(.vertical, 4)
-        }
-        .defaultScrollAnchor(.trailing)   // start on the most recent days
-        // One VoiceOver element summarizing the series, so the chart is usable
-        // without inspecting it visually.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilitySummary)
-    }
-
-    @ViewBuilder
-    private func plot(_ pts: [MetricTrend.Point], dom: (lo: Double, hi: Double)) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            // Average dashed line — drawn at the visible window's average so it
-            // always matches the "Average" summary stat and the selected-day delta.
-            if !pts.isEmpty {
-                ZStack(alignment: .leading) {
-                    HLine()
-                        .stroke(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                        .foregroundStyle(.secondary.opacity(0.5))
-                        .frame(width: CGFloat(pts.count) * colWidth, height: 1)
-                    Text("Avg")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 3)
-                        .background(Color(.secondarySystemBackground))
-                }
-                .frame(width: CGFloat(pts.count) * colWidth, height: 1)
-                .offset(y: -frac(average, dom) * plotHeight)
-            }
-
-            // Connecting line / area for line-style metrics.
-            if trend.style != .bar {
-                lineLayer(pts, dom: dom)
-            }
-
-            // Tappable columns (bars or dots).
-            HStack(spacing: 0) {
-                ForEach(pts) { p in column(p, dom: dom) }
-            }
-        }
-    }
-
-    private func lineLayer(_ pts: [MetricTrend.Point], dom: (lo: Double, hi: Double)) -> some View {
-        Canvas { ctx, size in
-            guard pts.count > 1 else { return }
-            func point(_ i: Int) -> CGPoint {
-                let x = CGFloat(i) * colWidth + colWidth / 2
-                let y = size.height - frac(pts[i].value, dom) * plotHeight
-                return CGPoint(x: x, y: y)
-            }
-            var line = Path()
-            line.move(to: point(0))
-            for i in 1..<pts.count { line.addLine(to: point(i)) }
-
-            if trend.style == .area {
-                var fill = line
-                fill.addLine(to: CGPoint(x: point(pts.count - 1).x, y: size.height))
-                fill.addLine(to: CGPoint(x: point(0).x, y: size.height))
-                fill.closeSubpath()
-                ctx.fill(fill, with: .color(trend.color.opacity(0.15)))
-            }
-            ctx.stroke(line, with: .color(trend.color),
-                       style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-        }
-        .frame(width: CGFloat(pts.count) * colWidth, height: plotHeight + labelZone)
-        .allowsHitTesting(false)
-    }
-
-    @ViewBuilder
-    private func column(_ p: MetricTrend.Point, dom: (lo: Double, hi: Double)) -> some View {
-        let isSelected = p.id == selectedPoint?.id
-        let h = max(frac(p.value, dom) * plotHeight, 3)
-        let showValue = visiblePoints.count <= 10 || isSelected
-
-        Button {
-            selectedID = p.id
-        } label: {
-            ZStack(alignment: .bottom) {
-                // Selection highlight column.
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(trend.color.opacity(0.10))
-                        .frame(width: colWidth - 6, height: plotHeight + labelZone)
-                }
-
-                // Bar or dot.
-                Group {
-                    if trend.style == .bar {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(trend.color.gradient)
-                            .frame(width: colWidth - 18, height: h)
-                            .opacity(isSelected ? 1 : 0.85)
-                    } else {
-                        Circle()
-                            .fill(trend.color)
-                            .frame(width: isSelected ? 11 : 7, height: isSelected ? 11 : 7)
-                            .offset(y: -(h - (isSelected ? 5.5 : 3.5)))
-                    }
-                }
-
-                // Optional value label above the mark.
-                if showValue {
-                    Text(trend.valueLabel(p.value))
-                        .font(.system(size: 9, weight: isSelected ? .bold : .regular))
-                        .foregroundStyle(isSelected ? trend.color : .secondary)
-                        .fixedSize()
-                        .offset(y: -(h + 6))
-                }
-            }
-            .frame(width: colWidth, height: plotHeight + labelZone, alignment: .bottom)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func labelsRow(_ pts: [MetricTrend.Point]) -> some View {
-        HStack(spacing: 0) {
-            ForEach(pts) { p in
-                let isSelected = p.id == selectedPoint?.id
-                VStack(spacing: 1) {
-                    Text(p.date.monthDayString)
-                        .font(.system(size: 10, weight: isSelected ? .semibold : .regular))
-                        .foregroundStyle(isSelected ? .primary : .secondary)
-                    Text(p.date.weekdayAbbreviation)
-                        .font(.system(size: 9))
-                        .foregroundStyle(.secondary.opacity(0.7))
-                }
-                .frame(width: colWidth)
-            }
-        }
-    }
-
-    // MARK: Selected day detail
-
-    @ViewBuilder
-    private var selectedDetail: some View {
-        if let p = selectedPoint {
-            let delta = p.value - average
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(p.date.longDayString)
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Text(trend.valueLabel(p.value))
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(trend.color)
-                }
-                Text(comparisonText(delta))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    private func comparisonText(_ delta: Double) -> String {
-        let avgLabel = trend.valueLabel(average)
-        if abs(delta) < average * 0.02 || abs(delta) < 0.001 {
-            return "Right around your \(rangeDays)-day average of \(avgLabel)."
-        }
-        let dir = delta > 0 ? "above" : "below"
-        return "\(magnitudeLabel(abs(delta))) \(dir) your \(rangeDays)-day average of \(avgLabel)."
-    }
-
-    /// Formats an absolute difference with the metric's units.
-    private func magnitudeLabel(_ v: Double) -> String {
-        switch trend.valueKind {
-        case .hours:   return (v * 3600).hoursAndMinutes
-        case .integer: return Int(v.rounded()).formatted() + trend.unit
-        case .decimal: return String(format: "%.1f", v) + trend.unit
-        case .score:   return String(Int(v.rounded())) + trend.unit
         }
     }
 
@@ -987,23 +768,6 @@ struct MetricTrendChartView: View {
             ? "That's a move in the right direction — keep it up."
             : "That's worth a closer look; small consistent habits help most."
         return phrase + " " + verdict
-    }
-
-    // MARK: Accessibility
-
-    private var accessibilitySummary: String {
-        guard !visiblePoints.isEmpty else { return "\(trend.title). No data." }
-        var parts = ["\(trend.title) over \(rangeDays) days.",
-                     "Average \(trend.valueLabel(average)).",
-                     "Highest \(trend.valueLabel(best)).",
-                     "Lowest \(trend.valueLabel(lowest))."]
-        if let p = selectedPoint {
-            parts.append("Selected \(p.date.longDayString): \(trend.valueLabel(p.value)).")
-        }
-        if let pct = changePercent, abs(pct) >= 1 {
-            parts.append("\(pct > 0 ? "Up" : "Down") \(abs(Int(pct.rounded()))) percent versus the previous period.")
-        }
-        return parts.joined(separator: " ")
     }
 }
 

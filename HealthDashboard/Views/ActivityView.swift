@@ -13,12 +13,8 @@ struct ActivityView: View {
                     } else {
                         todayGrid
                         workoutsSection
-                        TappableChartCard(detail: .steps(today: vm.todayMetrics?.steps, avg: vm.weeklyAvgSteps, trends: vm.trends)) {
-                            stepsTrendChart
-                        }
-                        TappableChartCard(detail: .activeEnergy(today: vm.todayMetrics?.activeEnergyBurned, avg: vm.weeklyAvgEnergy, trends: vm.trends)) {
-                            energyTrendChart
-                        }
+                        stepsTrendChart
+                        energyTrendChart
                     }
                 }
                 .padding()
@@ -119,25 +115,18 @@ struct ActivityView: View {
 
     private var stepsTrendChart: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Steps — 7 Days")
+            ChartSectionHeader(
+                title: "Steps — 7 Days",
+                detail: .steps(today: vm.todayMetrics?.steps, avg: vm.weeklyAvgSteps, trends: vm.trends))
             if vm.trends.isEmpty {
                 NoDataCard(message: "Not enough step history")
             } else {
-                Chart(vm.trends.suffix(7), id: \.date) { point in
-                    BarMark(
-                        x: .value("Day",   point.date.weekdayAbbreviation),
-                        y: .value("Steps", point.steps)
-                    )
-                    .foregroundStyle(.orange.gradient)
-                    .cornerRadius(4)
-
-                    if let avg = vm.weeklyAvgSteps {
-                        RuleMark(y: .value("Avg", avg))
-                            .foregroundStyle(.secondary.opacity(0.5))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    }
-                }
-                .frame(height: 160)
+                InteractiveTrendChart(
+                    trend: MetricTrend(
+                        points: vm.trends.suffix(7).map { .init(date: $0.date, value: Double($0.steps)) },
+                        style: .bar, color: .orange, baseline: vm.weeklyAvgSteps,
+                        valueKind: .integer, title: "Steps Trend", higherIsBetter: true),
+                    height: 160)
                 .padding(14)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
@@ -148,19 +137,18 @@ struct ActivityView: View {
 
     private var energyTrendChart: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Active Calories — 7 Days")
+            ChartSectionHeader(
+                title: "Active Calories — 7 Days",
+                detail: .activeEnergy(today: vm.todayMetrics?.activeEnergyBurned, avg: vm.weeklyAvgEnergy, trends: vm.trends))
             if vm.trends.isEmpty {
                 NoDataCard(message: "Not enough energy data")
             } else {
-                Chart(vm.trends.suffix(7), id: \.date) { point in
-                    BarMark(
-                        x: .value("Day",  point.date.weekdayAbbreviation),
-                        y: .value("kcal", point.activeEnergy)
-                    )
-                    .foregroundStyle(.pink.gradient)
-                    .cornerRadius(4)
-                }
-                .frame(height: 160)
+                InteractiveTrendChart(
+                    trend: MetricTrend(
+                        points: vm.trends.suffix(7).map { .init(date: $0.date, value: $0.activeEnergy) },
+                        unit: " kcal", style: .bar, color: .pink, baseline: vm.weeklyAvgEnergy,
+                        valueKind: .integer, title: "Active Energy Trend"),
+                    height: 160)
                 .padding(14)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }

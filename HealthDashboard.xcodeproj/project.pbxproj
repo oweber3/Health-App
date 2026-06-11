@@ -36,6 +36,7 @@
 		A127 /* HealthStatusExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A027 /* HealthStatusExplanationView.swift */; };
 		A128 /* HealthStatusCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A028 /* HealthStatusCardsView.swift */; };
 		A129 /* MetricDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A029 /* MetricDetailView.swift */; };
+		A131 /* InteractiveTrendChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = A031 /* InteractiveTrendChart.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -69,6 +70,7 @@
 		A028 /* HealthStatusCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/HealthStatusCardsView.swift"; sourceTree = "<group>"; };
 		A029 /* MetricDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/MetricDetailView.swift"; sourceTree = "<group>"; };
 		A030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Resources/Info.plist"; sourceTree = "<group>"; };
+		A031 /* InteractiveTrendChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/InteractiveTrendChart.swift"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -124,6 +126,7 @@
 				A019 /* RecoveryScoreCardView.swift */,
 				A020 /* InsightRowView.swift */,
 				A028 /* HealthStatusCardsView.swift */,
+				A031 /* InteractiveTrendChart.swift */,
 				A030 /* Info.plist */,
 			);
 			name = HealthDashboard;
@@ -242,6 +245,7 @@
 				A119 /* RecoveryScoreCardView.swift in Sources */,
 				A120 /* InsightRowView.swift in Sources */,
 				A128 /* HealthStatusCardsView.swift in Sources */,
+				A131 /* InteractiveTrendChart.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -12,12 +12,8 @@ struct HeartView: View {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
                         todayMetricsGrid
-                        TappableChartCard(detail: .restingHeartRate(value: vm.todayMetrics?.restingHeartRate, baseline: vm.rhrBaseline, trends: vm.trends)) {
-                            rhrTrendChart
-                        }
-                        TappableChartCard(detail: .hrv(value: vm.todayMetrics?.hrv, baseline: vm.hrvBaseline, trends: vm.trends)) {
-                            hrvTrendChart
-                        }
+                        rhrTrendChart
+                        hrvTrendChart
                     }
                 }
                 .padding()
@@ -114,31 +110,20 @@ struct HeartView: View {
 
     private var rhrTrendChart: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Resting HR — 7 Days")
+            ChartSectionHeader(
+                title: "Resting HR — 7 Days",
+                detail: .restingHeartRate(value: vm.todayMetrics?.restingHeartRate, baseline: vm.rhrBaseline, trends: vm.trends))
             if vm.trends.filter({ $0.restingHR != nil }).isEmpty {
                 NoDataCard(message: "Not enough resting HR data")
             } else {
-                Chart(vm.trends.suffix(7).filter { $0.restingHR != nil }, id: \.date) { point in
-                    LineMark(
-                        x: .value("Day",  point.date.weekdayAbbreviation),
-                        y: .value("BPM",  point.restingHR!)
-                    )
-                    .foregroundStyle(.red)
-                    .interpolationMethod(.catmullRom)
-
-                    PointMark(
-                        x: .value("Day",  point.date.weekdayAbbreviation),
-                        y: .value("BPM",  point.restingHR!)
-                    )
-                    .foregroundStyle(.red)
-
-                    if let base = vm.rhrBaseline {
-                        RuleMark(y: .value("Baseline", base))
-                            .foregroundStyle(.secondary.opacity(0.4))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    }
-                }
-                .frame(height: 160)
+                InteractiveTrendChart(
+                    trend: MetricTrend(
+                        points: vm.trends.suffix(7).compactMap { t in
+                            t.restingHR.map { .init(date: t.date, value: $0) }
+                        },
+                        unit: " bpm", style: .line, color: .red, baseline: vm.rhrBaseline,
+                        valueKind: .integer, title: "Resting HR Trend", higherIsBetter: false),
+                    height: 160)
                 .padding(14)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
@@ -149,32 +134,20 @@ struct HeartView: View {
 
     private var hrvTrendChart: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "HRV — 7 Days")
+            ChartSectionHeader(
+                title: "HRV — 7 Days",
+                detail: .hrv(value: vm.todayMetrics?.hrv, baseline: vm.hrvBaseline, trends: vm.trends))
             if vm.trends.filter({ $0.hrv != nil }).isEmpty {
                 NoDataCard(message: "Not enough HRV data")
             } else {
-                Chart(vm.trends.suffix(7).filter { $0.hrv != nil }, id: \.date) { point in
-                    AreaMark(
-                        x: .value("Day", point.date.weekdayAbbreviation),
-                        y: .value("ms",  point.hrv!)
-                    )
-                    .foregroundStyle(.green.opacity(0.15))
-                    .interpolationMethod(.catmullRom)
-
-                    LineMark(
-                        x: .value("Day", point.date.weekdayAbbreviation),
-                        y: .value("ms",  point.hrv!)
-                    )
-                    .foregroundStyle(.green)
-                    .interpolationMethod(.catmullRom)
-
-                    if let base = vm.hrvBaseline {
-                        RuleMark(y: .value("Baseline", base))
-                            .foregroundStyle(.secondary.opacity(0.4))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    }
-                }
-                .frame(height: 160)
+                InteractiveTrendChart(
+                    trend: MetricTrend(
+                        points: vm.trends.suffix(7).compactMap { t in
+                            t.hrv.map { .init(date: t.date, value: $0) }
+                        },
+                        unit: " ms", style: .area, color: .green, baseline: vm.hrvBaseline,
+                        valueKind: .integer, title: "HRV Trend", higherIsBetter: true),
+                    height: 160)
                 .padding(14)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }

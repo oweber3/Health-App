@@ -126,6 +126,36 @@
     .axis span { font-size: 11px; color: var(--secondary); flex: 1; text-align: center; }
     .line-chart svg { width: 100%; height: 150px; }
 
+    /* ── Interactive tab-chart mockups (hover/tap tooltips + labeled axes) ── */
+    .chart-head .more { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--tertiary); }
+    .pchart { display: flex; gap: 8px; }
+    .pchart .yax { display: flex; flex-direction: column; justify-content: space-between; height: 150px; min-width: 34px; font-size: 10px; color: var(--secondary); text-align: right; }
+    .pmain { flex: 1; min-width: 0; }
+    .pplot { position: relative; height: 150px; }
+    .pgrid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--separator); opacity: .6; pointer-events: none; }
+    .pavg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(152,152,159,.6); pointer-events: none; }
+    .pavg span { position: absolute; right: 0; top: -14px; font-size: 9px; font-weight: 600; color: var(--secondary); }
+    .pbars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px; }
+    .pbars .pbar { flex: 1; border-radius: 4px 4px 0 0; min-height: 4px; transition: opacity .12s ease; }
+    .pbars .pbar.dim { opacity: .4; }
+    .pline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .pdot { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, 50%); pointer-events: none; }
+    .pdot.sel { width: 13px; height: 13px; box-shadow: 0 0 0 2px var(--card); }
+    .phits { position: absolute; inset: 0; display: flex; }
+    .phits div { flex: 1; cursor: pointer; border-radius: 6px; }
+    .phits div.sel { background: rgba(255,255,255,0.06); }
+    .pxax { display: flex; margin-top: 6px; }
+    .pxax span { flex: 1; text-align: center; font-size: 11px; color: var(--secondary); }
+    .pxax span.sel { color: var(--primary); font-weight: 600; }
+    .ptip { position: absolute; bottom: calc(100% + 4px); z-index: 5; display: none; pointer-events: none;
+            background: var(--card2); border: 1px solid var(--separator); border-radius: 8px;
+            padding: 6px 10px; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+    .ptip b { display: block; font-size: 12px; font-weight: 600; }
+    .ptip span { font-size: 11px; color: var(--secondary); }
+    .chart-selrow { margin-top: 10px; font-size: 12px; color: var(--secondary); line-height: 1.35; }
+    .chart-selrow b { color: var(--primary); font-weight: 600; }
+    .trend-note { font-size: 11px; color: var(--tertiary); margin-top: 6px; }
+
     /* ── Stages bar ── */
     .stages { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; margin-top: 4px; }
     .stages div { border-radius: 3px; }
@@ -454,18 +484,10 @@
       </div>
     </div>
 
-    <div class="card tappable" onclick="openDetail('sleepTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">7-Day Sleep</span></div>
-      <div class="bars">
-        <div class="bar" style="height:69%;background:var(--indigo)"></div>
-        <div class="bar" style="height:74%;background:var(--indigo)"></div>
-        <div class="bar" style="height:66%;background:var(--indigo)"></div>
-        <div class="bar" style="height:78%;background:var(--indigo)"></div>
-        <div class="bar" style="height:71%;background:var(--indigo)"></div>
-        <div class="bar" style="height:76%;background:var(--indigo)"></div>
-        <div class="bar" style="height:74%;background:var(--indigo)"></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="card">
+      <div class="chart-head tappable" onclick="openDetail('sleepTrend')"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">7-Day Sleep</span><span class="more">Details ›</span></div>
+      <div id="pc-sleep"></div>
+      <div class="chart-selrow" id="pc-sleep-sel">Tap a point or bar to inspect exact values.</div>
     </div>
 
     <div class="grid" style="margin-bottom:0">
@@ -512,22 +534,16 @@
       </div>
     </div>
 
-    <div class="card line-chart tappable" onclick="openDetail('rhrTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting HR — 7 Days</span></div>
-      <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-        <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,40 58,55 106,70 154,55 202,85 250,70 290,85"/>
-        <line x1="0" y1="68" x2="300" y2="68" stroke="var(--separator)" stroke-width="1" stroke-dasharray="4"/>
-      </svg>
+    <div class="card">
+      <div class="chart-head tappable" onclick="openDetail('rhrTrend')"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting HR — 7 Days</span><span class="more">Details ›</span></div>
+      <div id="pc-rhr"></div>
+      <div class="chart-selrow" id="pc-rhr-sel">Tap a point or bar to inspect exact values.</div>
     </div>
 
-    <div class="card line-chart tappable" onclick="openDetail('hrvTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV — 7 Days</span></div>
-      <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-        <polygon fill="rgba(48,209,88,0.15)" points="10,90 58,75 106,80 154,65 202,50 250,55 290,40 290,150 10,150"/>
-        <polyline fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,90 58,75 106,80 154,65 202,50 250,55 290,40"/>
-      </svg>
+    <div class="card">
+      <div class="chart-head tappable" onclick="openDetail('hrvTrend')"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV — 7 Days</span><span class="more">Details ›</span></div>
+      <div id="pc-hrv"></div>
+      <div class="chart-selrow" id="pc-hrv-sel">Tap a point or bar to inspect exact values.</div>
     </div>
 
   </div>
@@ -574,32 +590,16 @@
       </div>
     </div>
 
-    <div class="card tappable" onclick="openDetail('stepsTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps — 7 Days</span></div>
-      <div class="bars">
-        <div class="bar" style="height:62%;background:var(--blue)"></div>
-        <div class="bar" style="height:84%;background:var(--blue)"></div>
-        <div class="bar" style="height:48%;background:var(--blue)"></div>
-        <div class="bar" style="height:94%;background:var(--blue)"></div>
-        <div class="bar" style="height:66%;background:var(--blue)"></div>
-        <div class="bar" style="height:100%;background:var(--blue)"></div>
-        <div class="bar" style="height:78%;background:var(--blue)"></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="card">
+      <div class="chart-head tappable" onclick="openDetail('stepsTrend')"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps — 7 Days</span><span class="more">Details ›</span></div>
+      <div id="pc-steps"></div>
+      <div class="chart-selrow" id="pc-steps-sel">Tap a point or bar to inspect exact values.</div>
     </div>
 
-    <div class="card tappable" onclick="openDetail('energyTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories — 7 Days</span></div>
-      <div class="bars">
-        <div class="bar" style="height:64%;background:var(--orange)"></div>
-        <div class="bar" style="height:82%;background:var(--orange)"></div>
-        <div class="bar" style="height:55%;background:var(--orange)"></div>
-        <div class="bar" style="height:90%;background:var(--orange)"></div>
-        <div class="bar" style="height:68%;background:var(--orange)"></div>
-        <div class="bar" style="height:97%;background:var(--orange)"></div>
-        <div class="bar" style="height:76%;background:var(--orange)"></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="card">
+      <div class="chart-head tappable" onclick="openDetail('energyTrend')"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories — 7 Days</span><span class="more">Details ›</span></div>
+      <div id="pc-energy"></div>
+      <div class="chart-selrow" id="pc-energy-sel">Tap a point or bar to inspect exact values.</div>
     </div>
 
   </div>
@@ -1311,7 +1311,7 @@
         const h = Math.max(frac(p.v) * TREND_PLOT, 3);
         const isSel = i === sel;
         const showVal = vis.length <= 10 || isSel;
-        return '<div class="tcol'+(isSel?' sel':'')+'" onclick="tPick('+i+')">'+
+        return '<div class="tcol'+(isSel?' sel':'')+'" onclick="tPick('+i+')" onmouseenter="tPick('+i+')">'+
           '<div class="tval"'+(isSel?' style="color:'+S.color+'"':'')+'>'+(showVal?fv(p.v):'')+'</div>'+
           '<div class="tbarwrap"><div class="tbar" style="height:'+h+'px;background:'+S.color+';opacity:'+(isSel?1:0.85)+'"></div></div>'+
         '</div>';
@@ -1334,7 +1334,7 @@
         if(!(vis.length <= 10 || i === sel)) return '';
         return '<text x="'+cx(i)+'" y="'+(cy(p.v)-9)+'" fill="'+(i===sel?S.color:'var(--secondary)')+'" font-size="9" font-weight="'+(i===sel?'700':'400')+'" text-anchor="middle">'+fv(p.v)+'</text>';
       }).join('');
-      const hits = vis.map((p,i)=>'<rect x="'+(i*TREND_COL)+'" y="0" width="'+TREND_COL+'" height="'+svgH+'" fill="transparent" style="cursor:pointer" onclick="tPick('+i+')"/>').join('');
+      const hits = vis.map((p,i)=>'<rect x="'+(i*TREND_COL)+'" y="0" width="'+TREND_COL+'" height="'+svgH+'" fill="transparent" style="cursor:pointer" onclick="tPick('+i+')" onmouseenter="tPick('+i+')"/>').join('');
       chart = '<svg width="'+width+'" height="'+svgH+'" style="display:block">'+selRect+avgSvg+area+
               '<polyline points="'+poly+'" fill="none" stroke="'+S.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
               dots+labels+hits+'</svg>';
@@ -1342,6 +1342,7 @@
     const axis = '<div class="trend-axis" style="width:'+width+'px">'+ vis.map((p,i)=>
       '<div class="tax'+(i===sel?' sel':'')+'"><span class="d">'+tDateShort(p.date)+'</span><span class="w">'+tWeekday(p.date)+'</span></div>').join('') +'</div>';
     html += '<div class="trend-scroll" role="img" aria-label="'+esc(trendA11y(vis, avg, best, low, sel))+'"><div style="width:'+width+'px">'+chart+axis+'</div></div>';
+    html += '<div class="trend-note">Tap or hover a point or bar to inspect exact values.</div>';
 
     // Selected day
     const p = vis[sel], delta = p.v - avg;
@@ -1411,7 +1412,11 @@
     if(sc) sc.scrollLeft = anchorTrailing ? sc.scrollWidth : prevLeft;
   }
   function tRange(r){ TSTATE.range = r; TSTATE.sel = null; tRerender(true); }
-  function tPick(i){ TSTATE.sel = i; tRerender(false); }
+  function tPick(i){
+    if(TSTATE.sel === i) return;   // guards the hover → re-render loop
+    TSTATE.sel = i;
+    tRerender(false);
+  }
 
   function renderDetail(d){
     let html = '';
@@ -1476,6 +1481,107 @@
   function closeDetail(){
     document.getElementById('detail-overlay').classList.remove('open');
   }
+  // ── Interactive tab-chart mockups ──
+  // Mirrors the native InteractiveTrendChart: labeled axes, a dashed average
+  // rule, desktop-hover / mobile-tap tooltips (day, metric name, exact value,
+  // comparison to the average), a highlighted selection, and a selected-value
+  // row under each chart. Navigation to the detail overlay lives on the card
+  // header ("Details ›") so taps inside the plot inspect values instead.
+  const PH = 150;
+  const PCHARTS = [
+    { id:'pc-sleep',  metric:'Sleep',         kind:'hours',   unit:'',      axis:'h',    style:'bar',  color:'var(--indigo)', values:SLEEP_VALS.slice(-7) },
+    { id:'pc-rhr',    metric:'Resting HR',    kind:'integer', unit:' bpm',  axis:'bpm',  style:'line', color:'var(--pink)',   values:RHR_VALS.slice(-7) },
+    { id:'pc-hrv',    metric:'HRV',           kind:'integer', unit:' ms',   axis:'ms',   style:'area', color:'var(--green)',  values:HRV_VALS.slice(-7) },
+    { id:'pc-steps',  metric:'Steps',         kind:'integer', unit:'',      axis:'',     style:'bar',  color:'var(--blue)',   values:STEP_VALS.slice(-7) },
+    { id:'pc-energy', metric:'Active Energy', kind:'integer', unit:' kcal', axis:'kcal', style:'bar',  color:'var(--orange)', values:ENERGY_VALS.slice(-7) },
+  ];
+
+  function pDates(n){
+    const today = new Date(); today.setHours(0,0,0,0);
+    return Array.from({length:n}, (_,i) => {
+      const d = new Date(today); d.setDate(today.getDate() - (n-1-i)); return d;
+    });
+  }
+  function pAxisFmt(v, cfg){
+    if(cfg.kind === 'hours') return Math.round(v) + 'h';
+    if(v >= 10000) return Math.round(v/1000) + 'k';
+    return Math.round(v).toLocaleString() + (cfg.axis ? ' ' + cfg.axis : '');
+  }
+  function pCompare(v, avg, cfg){
+    const d = v - avg;
+    if(Math.abs(d) < Math.max(Math.abs(avg)*0.02, 0.001)) return 'right at the 7-day average';
+    return tFmt(Math.abs(d), cfg.kind, cfg.unit) + (d > 0 ? ' above' : ' below') + ' the 7-day average';
+  }
+
+  function renderPChart(ci){
+    const cfg = PCHARTS[ci], host = document.getElementById(cfg.id);
+    if(!host) return;
+    const vals = cfg.values, n = vals.length;
+    cfg.dates = pDates(n);
+    cfg.avg = tMean(vals);
+    cfg.sel = null;
+    const max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+    let lo, hi;
+    if(cfg.style === 'bar'){ lo = 0; hi = Math.max(max * 1.18, 1); }
+    else {
+      const span = Math.max(max - min, Math.abs(max) * 0.1, 1);
+      lo = Math.max(0, min - span * 0.25); hi = max + span * 0.25;
+    }
+    const frac = v => (v - lo) / (hi - lo);
+
+    let plot = '<div class="pgrid" style="bottom:'+(PH/2)+'px"></div><div class="pgrid" style="bottom:'+PH+'px"></div>';
+    plot += '<div class="pavg" style="bottom:'+(frac(cfg.avg)*PH)+'px"><span>Avg '+esc(tFmt(cfg.avg, cfg.kind, cfg.unit))+'</span></div>';
+    if(cfg.style === 'bar'){
+      plot += '<div class="pbars">' + vals.map(v =>
+        '<div class="pbar" style="height:'+Math.max(frac(v)*PH,4)+'px;background:'+cfg.color+'"></div>').join('') + '</div>';
+    } else {
+      const pts = vals.map((v,i) => (((i+0.5)/n)*100) + ',' + (PH - frac(v)*PH));
+      const areaPts = ((0.5/n)*100)+','+PH+' '+pts.join(' ')+' '+(((n-0.5)/n)*100)+','+PH;
+      plot += '<svg class="pline" viewBox="0 0 100 '+PH+'" preserveAspectRatio="none">' +
+        (cfg.style === 'area' ? '<polygon points="'+areaPts+'" fill="'+cfg.color+'" opacity="0.15"/>' : '') +
+        '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+cfg.color+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+      plot += vals.map((v,i) =>
+        '<div class="pdot" style="left:'+(((i+0.5)/n)*100)+'%;bottom:'+(frac(v)*PH)+'px;background:'+cfg.color+'"></div>').join('');
+    }
+    plot += '<div class="phits">' + vals.map((v,i) =>
+      '<div onclick="pSelect('+ci+','+i+')" onmouseenter="pSelect('+ci+','+i+')"></div>').join('') + '</div>';
+    plot += '<div class="ptip" id="'+cfg.id+'-tip"></div>';
+
+    const xax = '<div class="pxax">' + cfg.dates.map(d => '<span>'+tWeekday(d)+'</span>').join('') + '</div>';
+    const yax = '<div class="yax"><span>'+pAxisFmt(hi,cfg)+'</span><span>'+pAxisFmt((lo+hi)/2,cfg)+'</span><span>'+pAxisFmt(lo,cfg)+'</span></div>';
+    host.innerHTML = '<div class="pchart">'+yax+'<div class="pmain"><div class="pplot">'+plot+'</div>'+xax+'</div></div>';
+    host.setAttribute('role','img');
+    host.setAttribute('aria-label', cfg.metric+' over '+n+' days. Average '+tFmt(cfg.avg,cfg.kind,cfg.unit)+
+      '. Latest '+tFmt(vals[n-1],cfg.kind,cfg.unit)+'. Tap a bar or point to inspect exact values.');
+  }
+
+  function pSelect(ci, i){
+    const cfg = PCHARTS[ci];
+    if(cfg.sel === i) return;
+    cfg.sel = i;
+    const host = document.getElementById(cfg.id);
+    if(!host) return;
+    const n = cfg.values.length, v = cfg.values[i], d = cfg.dates[i];
+    host.querySelectorAll('.pbar').forEach((b,j) => b.classList.toggle('dim', j !== i));
+    host.querySelectorAll('.pdot').forEach((p,j) => p.classList.toggle('sel', j === i));
+    host.querySelectorAll('.phits div').forEach((h,j) => h.classList.toggle('sel', j === i));
+    host.querySelectorAll('.pxax span').forEach((s,j) => s.classList.toggle('sel', j === i));
+    const today = new Date(); today.setHours(0,0,0,0);
+    const day = d.getTime() === today.getTime() ? 'Today' : tDateLong(d);
+    const valTxt = tFmt(v, cfg.kind, cfg.unit);
+    const tip = document.getElementById(cfg.id+'-tip');
+    if(tip){
+      tip.innerHTML = '<b>'+esc(day+' • '+cfg.metric+': '+valTxt)+'</b><span>'+esc(pCompare(v, cfg.avg, cfg))+'</span>';
+      tip.style.display = 'block';
+      tip.style.left = (((i+0.5)/n)*100)+'%';
+      tip.style.transform = 'translateX('+(i === 0 ? '-10%' : i === n-1 ? '-90%' : '-50%')+')';
+    }
+    const row = document.getElementById(cfg.id+'-sel');
+    if(row) row.innerHTML = 'Selected: <b>'+esc(day)+' — '+esc(cfg.metric)+': '+esc(valTxt)+'</b> · '+esc(pCompare(v, cfg.avg, cfg));
+  }
+
+  PCHARTS.forEach((c, i) => renderPChart(i));
+
   // Browser back button closes the detail overlay if it's open.
   window.addEventListener('keydown', e => { if(e.key === 'Escape') closeDetail(); });
 </script>
