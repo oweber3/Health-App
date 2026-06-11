@@ -249,6 +249,24 @@
     .trend-summary .s .k { font-size: 11px; color: var(--secondary); }
     .trend-summary .s .v { font-size: 14px; font-weight: 600; margin-top: 1px; }
     .trend-interp { font-size: 13px; color: var(--secondary); line-height: 1.4; margin-top: 14px; }
+
+    /* ── Baseline cards (Baseline tab) ── */
+    .bl-head { display: flex; align-items: center; gap: 8px; }
+    .bl-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+    .bl-title { font-size: 15px; font-weight: 600; flex: 1; }
+    .bl-status { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 20px; }
+    .bl-chevron { color: var(--tertiary); font-size: 17px; line-height: 1; }
+    .bl-stats { display: flex; gap: 12px; margin-top: 12px; }
+    .bl-stat { flex: 1; min-width: 0; }
+    .bl-stat .k { font-size: 11px; color: var(--secondary); }
+    .bl-stat .v { font-size: 14px; font-weight: 600; margin-top: 2px; line-height: 1.25; }
+    .bl-interp { font-size: 13px; color: var(--secondary); line-height: 1.35; margin-top: 10px; }
+    .bl-spark { margin-top: 10px; position: relative; }
+    .bl-spark svg { width: 100%; height: 56px; display: block; }
+    .bl-bars { display: flex; align-items: flex-end; gap: 4px; height: 56px; margin-top: 10px; position: relative; }
+    .bl-bars .bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 3px; }
+    .bl-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(152,152,159,.5); pointer-events: none; }
+    .bl-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--tertiary); }
   </style>
 </head>
 <body>
@@ -587,82 +605,210 @@
   </div>
 </div>
 
-<!-- ════════════ TRENDS ════════════ -->
-<div id="tab-trends" class="tab-panel">
+<!-- ════════════ BASELINE ════════════ -->
+<div id="tab-baseline" class="tab-panel">
   <div class="header">
-    <div class="title">Trends</div>
-    <div class="subtitle">Last 7 Days</div>
+    <div class="title">Baseline</div>
+    <div class="subtitle">Today vs normal</div>
   </div>
   <div class="scroll">
 
-    <div class="segmented">
-      <button class="on">7 Days</button>
-      <button>30 Days</button>
+    <!-- Today vs Normal -->
+    <div class="card card-lg">
+      <div class="card-head-row">
+        <div class="card-title" style="margin:0">Today vs Normal</div>
+        <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">High confidence</div>
+      </div>
+      <div style="font-size:15px;color:var(--secondary);line-height:1.4">
+        Recovery is lower mainly because HRV is below your 14-day baseline and resting heart rate is above your normal range. Sleep was also shorter than usual.
+      </div>
+      <div style="font-size:12px;color:var(--tertiary);margin-top:8px">Strong personal baseline</div>
     </div>
 
-    <div class="card line-chart tappable" onclick="openDetail('recoveryTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Recovery</span></div>
-      <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-        <polygon fill="rgba(10,132,255,0.15)" points="10,52 58,46 106,62 154,32 202,50 250,34 290,38 290,150 10,150"/>
-        <polyline fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,52 58,46 106,62 154,32 202,50 250,34 290,38"/>
-      </svg>
+    <!-- Today's Recommendation -->
+    <div class="card card-lg">
+      <div class="card-title" style="margin-bottom:8px">Today’s Recommendation</div>
+      <div style="font-size:20px;font-weight:600">Prioritize recovery</div>
+      <div style="font-size:15px;color:var(--secondary);line-height:1.4;margin-top:6px">
+        Today’s data sits well below your usual range. Rest, light movement, and an earlier night may help.
+      </div>
+      <div style="font-size:11px;color:var(--tertiary);margin-top:8px">This is based on personal trends, not a diagnosis.</div>
     </div>
 
+    <!-- Recovery baseline -->
+    <div class="card tappable" onclick="openDetail('recovery')">
+      <div class="bl-head">
+        <div class="bl-icon" style="background:rgba(10,132,255,0.15)">❤️</div>
+        <div class="bl-title">Recovery</div>
+        <div class="bl-status" style="color:var(--red);background:rgba(255,69,58,0.15)">Very low</div>
+        <span class="bl-chevron">›</span>
+      </div>
+      <div class="bl-stats">
+        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--blue)">30</div></div>
+        <div class="bl-stat"><div class="k">Baseline</div><div class="v">75</div></div>
+        <div class="bl-stat"><div class="k">Difference</div><div class="v">45 pts below normal</div><div class="k" style="margin-top:2px">60% below baseline</div></div>
+      </div>
+      <div class="bl-interp">Recovery is below your usual range. HRV, resting heart rate, and sleep all sit outside your usual baseline today.</div>
+      <div class="bl-spark">
+        <svg viewBox="0 0 300 56" preserveAspectRatio="none">
+          <line x1="0" y1="18" x2="300" y2="18" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>
+          <polygon fill="rgba(10,132,255,0.15)" points="6,20 28,14 50,24 72,10 94,18 116,12 138,16 160,22 182,12 204,18 226,10 248,16 270,24 294,48 294,56 6,56"/>
+          <polyline fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            points="6,20 28,14 50,24 72,10 94,18 116,12 138,16 160,22 182,12 204,18 226,10 248,16 270,24 294,48"/>
+        </svg>
+      </div>
+      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
+    </div>
+
+    <!-- Sleep baseline -->
     <div class="card tappable" onclick="openDetail('sleepTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">Sleep Duration</span></div>
-      <div class="bars" style="height:120px">
-        <div class="bar" style="height:69%;background:var(--indigo)"></div>
-        <div class="bar" style="height:74%;background:var(--indigo)"></div>
-        <div class="bar" style="height:66%;background:var(--indigo)"></div>
-        <div class="bar" style="height:78%;background:var(--indigo)"></div>
-        <div class="bar" style="height:71%;background:var(--indigo)"></div>
-        <div class="bar" style="height:76%;background:var(--indigo)"></div>
-        <div class="bar" style="height:74%;background:var(--indigo)"></div>
+      <div class="bl-head">
+        <div class="bl-icon" style="background:rgba(94,92,230,0.15)">🛌</div>
+        <div class="bl-title">Sleep</div>
+        <div class="bl-status" style="color:var(--orange);background:rgba(255,159,10,0.15)">Below baseline</div>
+        <span class="bl-chevron">›</span>
       </div>
+      <div class="bl-stats">
+        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--indigo)">6h 42m</div></div>
+        <div class="bl-stat"><div class="k">Baseline</div><div class="v">7h 28m</div></div>
+        <div class="bl-stat"><div class="k">Difference</div><div class="v">46m below normal</div><div class="k" style="margin-top:2px">10% below baseline</div></div>
+      </div>
+      <div class="bl-interp">Shorter than your usual sleep. This may lower recovery today.</div>
+      <div class="bl-bars">
+        <div class="bl-avg" style="bottom:42px"></div>
+        <div class="bar" style="height:46px;background:var(--indigo)"></div>
+        <div class="bar" style="height:48px;background:var(--indigo)"></div>
+        <div class="bar" style="height:39px;background:var(--indigo)"></div>
+        <div class="bar" style="height:46px;background:var(--indigo)"></div>
+        <div class="bar" style="height:43px;background:var(--indigo)"></div>
+        <div class="bar" style="height:41px;background:var(--indigo)"></div>
+        <div class="bar" style="height:47px;background:var(--indigo)"></div>
+        <div class="bar" style="height:44px;background:var(--indigo)"></div>
+        <div class="bar" style="height:40px;background:var(--indigo)"></div>
+        <div class="bar" style="height:45px;background:var(--indigo)"></div>
+        <div class="bar" style="height:42px;background:var(--indigo)"></div>
+        <div class="bar" style="height:41px;background:var(--indigo)"></div>
+        <div class="bar" style="height:46px;background:var(--indigo)"></div>
+        <div class="bar" style="height:34px;background:var(--indigo)"></div>
+      </div>
+      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
-    <div class="card line-chart tappable" onclick="openDetail('rhrTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting Heart Rate</span></div>
-      <svg viewBox="0 0 300 120" preserveAspectRatio="none">
-        <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,35 58,48 106,60 154,48 202,72 250,60 290,72"/>
-      </svg>
+    <!-- HRV baseline -->
+    <div class="card tappable" onclick="openDetail('hrvTrend')">
+      <div class="bl-head">
+        <div class="bl-icon" style="background:rgba(48,209,88,0.15)">〰️</div>
+        <div class="bl-title">HRV</div>
+        <div class="bl-status" style="color:var(--orange);background:rgba(255,159,10,0.15)">Below baseline</div>
+        <span class="bl-chevron">›</span>
+      </div>
+      <div class="bl-stats">
+        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--green)">37 ms</div></div>
+        <div class="bl-stat"><div class="k">Baseline</div><div class="v">45 ms</div></div>
+        <div class="bl-stat"><div class="k">Difference</div><div class="v">8 ms below normal</div><div class="k" style="margin-top:2px">18% below baseline</div></div>
+      </div>
+      <div class="bl-interp">Below your usual HRV range. This can reflect fatigue, stress, hard training, alcohol, illness, or poor sleep.</div>
+      <div class="bl-spark">
+        <svg viewBox="0 0 300 56" preserveAspectRatio="none">
+          <line x1="0" y1="22" x2="300" y2="22" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>
+          <polygon fill="rgba(48,209,88,0.15)" points="6,28 28,18 50,24 72,14 94,20 116,10 138,18 160,16 182,22 204,12 226,18 248,14 270,20 294,44 294,56 6,56"/>
+          <polyline fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            points="6,28 28,18 50,24 72,14 94,20 116,10 138,18 160,16 182,22 204,12 226,18 248,14 270,20 294,44"/>
+        </svg>
+      </div>
+      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
-    <div class="card line-chart tappable" onclick="openDetail('hrvTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV</span></div>
-      <svg viewBox="0 0 300 120" preserveAspectRatio="none">
-        <polygon fill="rgba(48,209,88,0.15)" points="10,72 58,60 106,64 154,52 202,40 250,44 290,32 290,120 10,120"/>
-        <polyline fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,72 58,60 106,64 154,52 202,40 250,44 290,32"/>
-      </svg>
+    <!-- Resting HR baseline -->
+    <div class="card tappable" onclick="openDetail('rhrTrend')">
+      <div class="bl-head">
+        <div class="bl-icon" style="background:rgba(255,100,130,0.15)">❤️</div>
+        <div class="bl-title">Resting Heart Rate</div>
+        <div class="bl-status" style="color:var(--orange);background:rgba(255,159,10,0.15)">Above baseline</div>
+        <span class="bl-chevron">›</span>
+      </div>
+      <div class="bl-stats">
+        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--pink)">62 bpm</div></div>
+        <div class="bl-stat"><div class="k">Baseline</div><div class="v">56 bpm</div></div>
+        <div class="bl-stat"><div class="k">Difference</div><div class="v">+6 bpm above normal</div></div>
+      </div>
+      <div class="bl-interp">Above your usual resting heart rate. This can reduce recovery confidence.</div>
+      <div class="bl-spark">
+        <svg viewBox="0 0 300 56" preserveAspectRatio="none">
+          <line x1="0" y1="32" x2="300" y2="32" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>
+          <polyline fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            points="6,26 28,34 50,30 72,38 94,32 116,36 138,28 160,34 182,30 204,36 226,32 248,34 270,28 294,10"/>
+        </svg>
+      </div>
+      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
+    <!-- Steps baseline -->
     <div class="card tappable" onclick="openDetail('stepsTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps</span></div>
-      <div class="bars" style="height:120px">
-        <div class="bar" style="height:62%;background:var(--blue)"></div>
-        <div class="bar" style="height:84%;background:var(--blue)"></div>
-        <div class="bar" style="height:48%;background:var(--blue)"></div>
-        <div class="bar" style="height:94%;background:var(--blue)"></div>
-        <div class="bar" style="height:66%;background:var(--blue)"></div>
-        <div class="bar" style="height:100%;background:var(--blue)"></div>
-        <div class="bar" style="height:78%;background:var(--blue)"></div>
+      <div class="bl-head">
+        <div class="bl-icon" style="background:rgba(255,159,10,0.15)">👟</div>
+        <div class="bl-title">Steps</div>
+        <div class="bl-status" style="color:var(--blue);background:rgba(10,132,255,0.15)">Typical</div>
+        <span class="bl-chevron">›</span>
       </div>
+      <div class="bl-stats">
+        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--orange)">8,241</div></div>
+        <div class="bl-stat"><div class="k">Baseline</div><div class="v">7,950</div></div>
+        <div class="bl-stat"><div class="k">Difference</div><div class="v">291 above normal</div><div class="k" style="margin-top:2px">4% above baseline</div></div>
+      </div>
+      <div class="bl-interp">Right around your usual daily movement.</div>
+      <div class="bl-bars">
+        <div class="bl-avg" style="bottom:38px"></div>
+        <div class="bar" style="height:34px;background:var(--orange)"></div>
+        <div class="bar" style="height:46px;background:var(--orange)"></div>
+        <div class="bar" style="height:28px;background:var(--orange)"></div>
+        <div class="bar" style="height:50px;background:var(--orange)"></div>
+        <div class="bar" style="height:36px;background:var(--orange)"></div>
+        <div class="bar" style="height:53px;background:var(--orange)"></div>
+        <div class="bar" style="height:42px;background:var(--orange)"></div>
+        <div class="bar" style="height:38px;background:var(--orange)"></div>
+        <div class="bar" style="height:25px;background:var(--orange)"></div>
+        <div class="bar" style="height:47px;background:var(--orange)"></div>
+        <div class="bar" style="height:43px;background:var(--orange)"></div>
+        <div class="bar" style="height:33px;background:var(--orange)"></div>
+        <div class="bar" style="height:55px;background:var(--orange)"></div>
+        <div class="bar" style="height:41px;background:var(--orange)"></div>
+      </div>
+      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
+    <!-- Active Energy baseline -->
     <div class="card tappable" onclick="openDetail('energyTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories</span></div>
-      <div class="bars" style="height:120px">
-        <div class="bar" style="height:64%;background:var(--orange)"></div>
-        <div class="bar" style="height:82%;background:var(--orange)"></div>
-        <div class="bar" style="height:55%;background:var(--orange)"></div>
-        <div class="bar" style="height:90%;background:var(--orange)"></div>
-        <div class="bar" style="height:68%;background:var(--orange)"></div>
-        <div class="bar" style="height:97%;background:var(--orange)"></div>
-        <div class="bar" style="height:76%;background:var(--orange)"></div>
+      <div class="bl-head">
+        <div class="bl-icon" style="background:rgba(255,100,130,0.15)">🔥</div>
+        <div class="bl-title">Active Energy</div>
+        <div class="bl-status" style="color:var(--blue);background:rgba(10,132,255,0.15)">Typical</div>
+        <span class="bl-chevron">›</span>
       </div>
+      <div class="bl-stats">
+        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--pink)">460 kcal</div></div>
+        <div class="bl-stat"><div class="k">Baseline</div><div class="v">482 kcal</div></div>
+        <div class="bl-stat"><div class="k">Difference</div><div class="v">22 kcal below normal</div><div class="k" style="margin-top:2px">5% below baseline</div></div>
+      </div>
+      <div class="bl-interp">A lighter day than usual — that can help recovery.</div>
+      <div class="bl-bars">
+        <div class="bl-avg" style="bottom:36px"></div>
+        <div class="bar" style="height:32px;background:var(--pink)"></div>
+        <div class="bar" style="height:44px;background:var(--pink)"></div>
+        <div class="bar" style="height:27px;background:var(--pink)"></div>
+        <div class="bar" style="height:48px;background:var(--pink)"></div>
+        <div class="bar" style="height:35px;background:var(--pink)"></div>
+        <div class="bar" style="height:52px;background:var(--pink)"></div>
+        <div class="bar" style="height:40px;background:var(--pink)"></div>
+        <div class="bar" style="height:37px;background:var(--pink)"></div>
+        <div class="bar" style="height:24px;background:var(--pink)"></div>
+        <div class="bar" style="height:46px;background:var(--pink)"></div>
+        <div class="bar" style="height:42px;background:var(--pink)"></div>
+        <div class="bar" style="height:30px;background:var(--pink)"></div>
+        <div class="bar" style="height:50px;background:var(--pink)"></div>
+        <div class="bar" style="height:34px;background:var(--pink)"></div>
+      </div>
+      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
   </div>
@@ -747,9 +893,9 @@
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg>
     <span>Activity</span>
   </button>
-  <button class="tab-btn" onclick="switchTab('trends',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-    <span>Trends</span>
+  <button class="tab-btn" onclick="switchTab('baseline',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M6 15l4-5 3 4 5-8"/><circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="14" r="1.4" fill="currentColor" stroke="none"/></svg>
+    <span>Baseline</span>
   </button>
   <button class="tab-btn" onclick="switchTab('settings',this)">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.49.49 0 0 0-.48-.41h-3.84a.49.49 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
@@ -1031,7 +1177,7 @@
       interpretation:"These scores are personal trend estimates only — they compare today against your own recent baseline. They do not diagnose any medical condition and are not medical advice. A “possible illness signal” means your data is outside your usual baseline, not that you are sick.",
       improve:["Keep wearing your device so the baseline stays accurate.","Treat low confidence as “still learning,” not a verdict.","If you feel unwell, talk to a qualified healthcare professional."]
     },
-    // Trends-page chart-led details (reuse metric copy, lead with the chart)
+    // Baseline-tab chart-led details (reuse metric copy, lead with the chart)
     recoveryTrend: {
       title:'Recovery', icon:'❤️', accent:C.blue, value:'78', unit:'of 100',
       explanation:"Recovery combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
