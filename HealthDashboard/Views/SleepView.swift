@@ -127,41 +127,13 @@ struct SleepView: View {
     // MARK: 7-Day Chart
 
     private var sleepTrendChart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "7-Day Sleep")
-            if vm.trends.isEmpty {
-                NoDataCard(message: "Not enough sleep history")
-            } else {
-                Chart(vm.trends.suffix(7), id: \.date) { trend in
-                    BarMark(
-                        x: .value("Day",   trend.date.weekdayAbbreviation),
-                        y: .value("Hours", trend.durationHours)
-                    )
-                    .foregroundStyle(.indigo.gradient)
-                    .cornerRadius(4)
-
-                    if let avg = vm.averageDurationHours {
-                        RuleMark(y: .value("Avg", avg))
-                            .foregroundStyle(.secondary.opacity(0.5))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                            .annotation(position: .top, alignment: .trailing) {
-                                Text("Avg \(String(format: "%.1f", avg))h")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(values: .stride(by: 1)) { value in
-                        AxisValueLabel { Text("\(value.as(Int.self) ?? 0)h") }
-                        AxisGridLine()
-                    }
-                }
-                .frame(height: 180)
-                .padding(14)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
+        let pts = vm.trends.suffix(7).map {
+            CompactTrendPoint(date: $0.date, value: $0.durationHours)
         }
+        return CompactTrendCard(title: "7-Day Sleep",
+                                systemImage: "bed.double.fill", color: .indigo,
+                                points: pts, format: .hours, style: .bar,
+                                noDataMessage: "Not enough sleep history")
     }
 
     // MARK: Sleep Debt

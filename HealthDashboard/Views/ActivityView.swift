@@ -118,53 +118,25 @@ struct ActivityView: View {
     // MARK: Steps Trend
 
     private var stepsTrendChart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Steps — 7 Days")
-            if vm.trends.isEmpty {
-                NoDataCard(message: "Not enough step history")
-            } else {
-                Chart(vm.trends.suffix(7), id: \.date) { point in
-                    BarMark(
-                        x: .value("Day",   point.date.weekdayAbbreviation),
-                        y: .value("Steps", point.steps)
-                    )
-                    .foregroundStyle(.orange.gradient)
-                    .cornerRadius(4)
-
-                    if let avg = vm.weeklyAvgSteps {
-                        RuleMark(y: .value("Avg", avg))
-                            .foregroundStyle(.secondary.opacity(0.5))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    }
-                }
-                .frame(height: 160)
-                .padding(14)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
+        let pts = vm.trends.suffix(7).map {
+            CompactTrendPoint(date: $0.date, value: Double($0.steps))
         }
+        return CompactTrendCard(title: "Steps — 7 Days",
+                                systemImage: "figure.walk", color: .orange,
+                                points: pts, format: .steps, style: .bar,
+                                noDataMessage: "Not enough step history")
     }
 
     // MARK: Energy Trend
 
     private var energyTrendChart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Active Calories — 7 Days")
-            if vm.trends.isEmpty {
-                NoDataCard(message: "Not enough energy data")
-            } else {
-                Chart(vm.trends.suffix(7), id: \.date) { point in
-                    BarMark(
-                        x: .value("Day",  point.date.weekdayAbbreviation),
-                        y: .value("kcal", point.activeEnergy)
-                    )
-                    .foregroundStyle(.pink.gradient)
-                    .cornerRadius(4)
-                }
-                .frame(height: 160)
-                .padding(14)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
+        let pts = vm.trends.suffix(7).map {
+            CompactTrendPoint(date: $0.date, value: $0.activeEnergy)
         }
+        return CompactTrendCard(title: "Active Calories — 7 Days",
+                                systemImage: "flame.fill", color: .pink,
+                                points: pts, format: .calories, style: .bar,
+                                noDataMessage: "Not enough energy data")
     }
 }
 

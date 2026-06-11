@@ -213,60 +213,104 @@ struct BaselineCardView: View {
 
 /// A small, non-interactive chart for baseline cards. It reuses the same
 /// `MetricTrend` model as the full `MetricTrendChartView` but renders only the
-/// last 14 days plus a dashed personal-baseline line. Tapping the surrounding
-/// card opens the full interactive chart on the detail screen.
+/// last 14 days plus a dashed personal-baseline line, light grid lines, and
+/// right-aligned y-axis reference labels. A compact Avg / Range line underneath
+/// keeps the numbers readable without tapping. Tapping the surrounding card
+/// opens the full interactive chart on the detail screen.
 struct CompactTrendChartView: View {
     let trend: MetricTrend
 
     private var points: [MetricTrend.Point] { Array(trend.points.suffix(14)) }
 
+    private var values: [Double] { points.map(\.value) }
+    private var minValue: Double? { values.min() }
+    private var maxValue: Double? { values.max() }
+    private var average: Double? {
+        values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
     private var yDomain: ClosedRange<Double> {
-        var values = points.map(\.value)
-        if let b = trend.baseline { values.append(b) }
-        guard let lo = values.min(), let hi = values.max() else { return 0...1 }
+        var vals = values
+        if let b = trend.baseline { vals.append(b) }
+        guard let lo = vals.min(), let hi = vals.max() else { return 0...1 }
         if trend.style == .bar { return 0...max(hi * 1.15, 1) }
         let span = max(hi - lo, abs(hi) * 0.1, 1)
         return (max(0, lo - span * 0.2))...(hi + span * 0.2)
     }
 
+    /// Three reference labels: min / midpoint / max (0 / mid / max for bars).
+    private var yAxisValues: [Double] {
+        guard let lo = minValue, let hi = maxValue else { return [] }
+        if trend.style == .bar {
+            let top = max(hi, 1)
+            return [0, top / 2, top]
+        }
+        if lo == hi {
+            let pad = max(abs(lo) * 0.1, 1)
+            return [lo - pad, lo, lo + pad]
+        }
+        return [lo, (lo + hi) / 2, hi]
+    }
+
     var body: some View {
-        Chart {
-            ForEach(points) { p in
-                if trend.style == .bar {
-                    BarMark(
-                        x: .value("Day", p.date, unit: .day),
-                        y: .value("Value", p.value)
-                    )
-                    .foregroundStyle(trend.color.gradient)
-                    .cornerRadius(2)
-                } else {
-                    if trend.style == .area {
-                        AreaMark(
+        VStack(alignment: .leading, spacing: 6) {
+            Chart {
+                ForEach(points) { p in
+                    if trend.style == .bar {
+                        BarMark(
                             x: .value("Day", p.date, unit: .day),
                             y: .value("Value", p.value)
                         )
-                        .foregroundStyle(trend.color.opacity(0.15))
+                        .foregroundStyle(trend.color.gradient)
+                        .cornerRadius(2)
+                    } else {
+                        if trend.style == .area {
+                            AreaMark(
+                                x: .value("Day", p.date, unit: .day),
+                                y: .value("Value", p.value)
+                            )
+                            .foregroundStyle(trend.color.opacity(0.15))
+                            .interpolationMethod(.catmullRom)
+                        }
+                        LineMark(
+                            x: .value("Day", p.date, unit: .day),
+                            y: .value("Value", p.value)
+                        )
+                        .foregroundStyle(trend.color)
                         .interpolationMethod(.catmullRom)
                     }
-                    LineMark(
-                        x: .value("Day", p.date, unit: .day),
-                        y: .value("Value", p.value)
-                    )
-                    .foregroundStyle(trend.color)
-                    .interpolationMethod(.catmullRom)
+                }
+                if let baseline = trend.baseline {
+                    RuleMark(y: .value("Baseline", baseline))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        .foregroundStyle(.secondary.opacity(0.5))
                 }
             }
-            if let baseline = trend.baseline {
-                RuleMark(y: .value("Baseline", baseline))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    .foregroundStyle(.secondary.opacity(0.5))
+            .chartYScale(domain: yDomain)
+            .chartXAxis(.hidden)
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: yAxisValues) { value in
+                    AxisGridLine().foregroundStyle(.secondary.opacity(0.18))
+                    AxisValueLabel {
+                        if let v = value.as(Double.self) {
+                            Text(trend.axisLabel(v))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            .frame(height: 64)
+            .accessibilityLabel("\(trend.title), last \(points.count) days")
+
+            if let avg = average, let lo = minValue, let hi = maxValue, points.count >= 2 {
+                Text("Avg \(trend.valueLabel(avg))  ·  Range \(trend.valueLabel(lo))–\(trend.valueLabel(hi))")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
         }
-        .chartYScale(domain: yDomain)
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .frame(height: 56)
-        .accessibilityLabel("\(trend.title), last \(points.count) days")
     }
 }
 

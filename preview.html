@@ -165,6 +165,26 @@
     .axis span { font-size: 11px; color: var(--secondary); flex: 1; text-align: center; }
     .line-chart svg { width: 100%; height: 150px; }
 
+    /* ── Compact trend numeric references (Latest / Avg / Range + y-axis) ── */
+    .ctrend-stats { display: flex; gap: 8px 18px; flex-wrap: wrap; margin: 2px 0 12px; }
+    .ctrend-stats .s { min-width: 0; }
+    .ctrend-stats .s .k { font-size: 11px; color: var(--secondary); }
+    .ctrend-stats .s .v { font-size: 14px; font-weight: 600; color: var(--secondary); margin-top: 1px; }
+    .ctrend-stats .s.main .v {
+      font-size: 22px; font-weight: 600; color: var(--primary);
+      font-family: -apple-system, "SF Pro Rounded", sans-serif; letter-spacing: -0.3px;
+    }
+    .ctrend-plot { position: relative; padding-right: 36px; }
+    .ctrend-plot .bars { height: 150px; }
+    .ctrend-plot + .axis { display: flex; justify-content: space-between; margin-top: 8px; padding-right: 36px; }
+    .ctrend-plot + .axis span { font-size: 11px; color: var(--secondary); flex: 1; text-align: center; }
+    .ctrend-levels { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+    .ctrend-levels .lvl { display: flex; align-items: center; gap: 6px; }
+    .ctrend-levels .lvl::before { content: ""; flex: 1; border-top: 1px solid var(--separator); opacity: .45; }
+    .ctrend-levels .lvl span { font-size: 10px; color: var(--secondary); min-width: 30px; text-align: right; }
+    .ctrend-foot { font-size: 12px; color: var(--secondary); margin-top: 10px; }
+    .bl-meta { font-size: 11px; color: var(--secondary); margin-top: 8px; }
+
     /* ── Stages bar ── */
     .stages { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; margin-top: 4px; }
     .stages div { border-radius: 3px; }
@@ -300,9 +320,12 @@
     .bl-stat .k { font-size: 11px; color: var(--secondary); }
     .bl-stat .v { font-size: 14px; font-weight: 600; margin-top: 2px; line-height: 1.25; }
     .bl-interp { font-size: 13px; color: var(--secondary); line-height: 1.35; margin-top: 10px; }
-    .bl-spark { margin-top: 10px; position: relative; }
+    .bl-spark { margin-top: 10px; position: relative; padding-right: 32px; }
     .bl-spark svg { width: 100%; height: 56px; display: block; }
-    .bl-bars { display: flex; align-items: flex-end; gap: 4px; height: 56px; margin-top: 10px; position: relative; }
+    .bl-yaxis { position: absolute; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+    .bl-yaxis span { font-size: 9px; color: var(--secondary); text-align: right; line-height: 1; min-width: 28px; }
+    .bl-meta { font-size: 11px; color: var(--secondary); margin-top: 8px; }
+    .bl-bars { display: flex; align-items: flex-end; gap: 4px; height: 56px; margin-top: 10px; position: relative; padding-right: 32px; }
     .bl-bars .bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 3px; }
     .bl-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(152,152,159,.5); pointer-events: none; }
     .bl-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--tertiary); }
@@ -553,16 +576,25 @@
 
     <div class="card tappable" onclick="openDetail('sleepTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">7-Day Sleep</span></div>
-      <div class="bars">
-        <div class="bar" style="height:69%;background:var(--indigo)"></div>
-        <div class="bar" style="height:74%;background:var(--indigo)"></div>
-        <div class="bar" style="height:66%;background:var(--indigo)"></div>
-        <div class="bar" style="height:78%;background:var(--indigo)"></div>
-        <div class="bar" style="height:71%;background:var(--indigo)"></div>
-        <div class="bar" style="height:76%;background:var(--indigo)"></div>
-        <div class="bar" style="height:74%;background:var(--indigo)"></div>
+      <div class="ctrend-stats">
+        <div class="s main"><div class="k">Latest</div><div class="v">7h 42m</div></div>
+        <div class="s"><div class="k">Avg</div><div class="v">7h 18m</div></div>
+        <div class="s"><div class="k">Range</div><div class="v">6h 12m–8h 05m</div></div>
+      </div>
+      <div class="ctrend-plot">
+        <div class="bars">
+          <div class="bar" style="height:69%;background:var(--indigo)"></div>
+          <div class="bar" style="height:74%;background:var(--indigo)"></div>
+          <div class="bar" style="height:66%;background:var(--indigo)"></div>
+          <div class="bar" style="height:78%;background:var(--indigo)"></div>
+          <div class="bar" style="height:71%;background:var(--indigo)"></div>
+          <div class="bar" style="height:76%;background:var(--indigo)"></div>
+          <div class="bar" style="height:74%;background:var(--indigo)"></div>
+        </div>
+        <div class="ctrend-levels"><div class="lvl"><span>8h</span></div><div class="lvl"><span>4h</span></div><div class="lvl"><span>0</span></div></div>
       </div>
       <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="ctrend-foot">Change +28m over 7 days</div>
     </div>
 
     <!-- Sleep Consistency -->
@@ -626,20 +658,41 @@
 
     <div class="card line-chart tappable" onclick="openDetail('rhrTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting HR — 7 Days</span></div>
-      <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-        <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,40 58,55 106,70 154,55 202,85 250,70 290,85"/>
-        <line x1="0" y1="68" x2="300" y2="68" stroke="var(--separator)" stroke-width="1" stroke-dasharray="4"/>
-      </svg>
+      <div class="ctrend-stats">
+        <div class="s main"><div class="k">Latest</div><div class="v">56 bpm</div></div>
+        <div class="s"><div class="k">Avg</div><div class="v">58 bpm</div></div>
+        <div class="s"><div class="k">Range</div><div class="v">54–62</div></div>
+      </div>
+      <div class="ctrend-plot">
+        <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+          <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+            points="10,61 58,34 106,20 154,75 202,130 250,89 290,102"/>
+          <line x1="0" y1="75" x2="300" y2="75" stroke="var(--separator)" stroke-width="1" stroke-dasharray="4"/>
+        </svg>
+        <div class="ctrend-levels"><div class="lvl"><span>62</span></div><div class="lvl"><span>58</span></div><div class="lvl"><span>54</span></div></div>
+      </div>
+      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="ctrend-foot">Change −3 bpm over 7 days</div>
     </div>
 
     <div class="card line-chart tappable" onclick="openDetail('hrvTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV — 7 Days</span></div>
-      <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-        <polygon fill="rgba(48,209,88,0.15)" points="10,90 58,75 106,80 154,65 202,50 250,55 290,40 290,150 10,150"/>
-        <polyline fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="10,90 58,75 106,80 154,65 202,50 250,55 290,40"/>
-      </svg>
+      <div class="ctrend-stats">
+        <div class="s main"><div class="k">Latest</div><div class="v">44 ms</div></div>
+        <div class="s"><div class="k">Avg</div><div class="v">41 ms</div></div>
+        <div class="s"><div class="k">Range</div><div class="v">38–44</div></div>
+      </div>
+      <div class="ctrend-plot">
+        <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+          <polygon fill="rgba(48,209,88,0.15)" points="10,130 58,93 106,112 154,57 202,75 250,38 290,20 290,150 10,150"/>
+          <polyline fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+            points="10,130 58,93 106,112 154,57 202,75 250,38 290,20"/>
+          <line x1="0" y1="75" x2="300" y2="75" stroke="var(--separator)" stroke-width="1" stroke-dasharray="4"/>
+        </svg>
+        <div class="ctrend-levels"><div class="lvl"><span>44</span></div><div class="lvl"><span>41</span></div><div class="lvl"><span>38</span></div></div>
+      </div>
+      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="ctrend-foot">Change +6 ms over 7 days</div>
     </div>
 
   </div>
@@ -688,30 +741,48 @@
 
     <div class="card tappable" onclick="openDetail('stepsTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps — 7 Days</span></div>
-      <div class="bars">
-        <div class="bar" style="height:62%;background:var(--blue)"></div>
-        <div class="bar" style="height:84%;background:var(--blue)"></div>
-        <div class="bar" style="height:48%;background:var(--blue)"></div>
-        <div class="bar" style="height:94%;background:var(--blue)"></div>
-        <div class="bar" style="height:66%;background:var(--blue)"></div>
-        <div class="bar" style="height:100%;background:var(--blue)"></div>
-        <div class="bar" style="height:78%;background:var(--blue)"></div>
+      <div class="ctrend-stats">
+        <div class="s main"><div class="k">Latest</div><div class="v">8,241</div></div>
+        <div class="s"><div class="k">Avg</div><div class="v">7,350</div></div>
+        <div class="s"><div class="k">Range</div><div class="v">4,900–11,200</div></div>
+      </div>
+      <div class="ctrend-plot">
+        <div class="bars">
+          <div class="bar" style="height:62%;background:var(--blue)"></div>
+          <div class="bar" style="height:84%;background:var(--blue)"></div>
+          <div class="bar" style="height:48%;background:var(--blue)"></div>
+          <div class="bar" style="height:94%;background:var(--blue)"></div>
+          <div class="bar" style="height:66%;background:var(--blue)"></div>
+          <div class="bar" style="height:100%;background:var(--blue)"></div>
+          <div class="bar" style="height:78%;background:var(--blue)"></div>
+        </div>
+        <div class="ctrend-levels"><div class="lvl"><span>11.2k</span></div><div class="lvl"><span>5.6k</span></div><div class="lvl"><span>0</span></div></div>
       </div>
       <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="ctrend-foot">Change +1,080 over 7 days</div>
     </div>
 
     <div class="card tappable" onclick="openDetail('energyTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories — 7 Days</span></div>
-      <div class="bars">
-        <div class="bar" style="height:64%;background:var(--orange)"></div>
-        <div class="bar" style="height:82%;background:var(--orange)"></div>
-        <div class="bar" style="height:55%;background:var(--orange)"></div>
-        <div class="bar" style="height:90%;background:var(--orange)"></div>
-        <div class="bar" style="height:68%;background:var(--orange)"></div>
-        <div class="bar" style="height:97%;background:var(--orange)"></div>
-        <div class="bar" style="height:76%;background:var(--orange)"></div>
+      <div class="ctrend-stats">
+        <div class="s main"><div class="k">Latest</div><div class="v">480 kcal</div></div>
+        <div class="s"><div class="k">Avg</div><div class="v">430 kcal</div></div>
+        <div class="s"><div class="k">Range</div><div class="v">300–520</div></div>
+      </div>
+      <div class="ctrend-plot">
+        <div class="bars">
+          <div class="bar" style="height:64%;background:var(--orange)"></div>
+          <div class="bar" style="height:82%;background:var(--orange)"></div>
+          <div class="bar" style="height:55%;background:var(--orange)"></div>
+          <div class="bar" style="height:90%;background:var(--orange)"></div>
+          <div class="bar" style="height:68%;background:var(--orange)"></div>
+          <div class="bar" style="height:97%;background:var(--orange)"></div>
+          <div class="bar" style="height:76%;background:var(--orange)"></div>
+        </div>
+        <div class="ctrend-levels"><div class="lvl"><span>520</span></div><div class="lvl"><span>260</span></div><div class="lvl"><span>0</span></div></div>
       </div>
       <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="ctrend-foot">Change +35 kcal over 7 days</div>
     </div>
 
   </div>
@@ -768,7 +839,9 @@
           <polyline fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             points="6,20 28,14 50,24 72,10 94,18 116,12 138,16 160,22 182,12 204,18 226,10 248,16 270,24 294,48"/>
         </svg>
+        <div class="bl-yaxis"><span>82</span><span>30</span></div>
       </div>
+      <div class="bl-meta">Avg 68  ·  Range 30–82</div>
       <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
@@ -802,7 +875,9 @@
         <div class="bar" style="height:41px;background:var(--indigo)"></div>
         <div class="bar" style="height:46px;background:var(--indigo)"></div>
         <div class="bar" style="height:34px;background:var(--indigo)"></div>
+        <div class="bl-yaxis"><span>8h</span><span>0</span></div>
       </div>
+      <div class="bl-meta">Avg 7h 12m  ·  Range 6h 05m–7h 48m</div>
       <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
@@ -827,7 +902,9 @@
           <polyline fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             points="6,28 28,18 50,24 72,14 94,20 116,10 138,18 160,16 182,22 204,12 226,18 248,14 270,20 294,44"/>
         </svg>
+        <div class="bl-yaxis"><span>52</span><span>36</span></div>
       </div>
+      <div class="bl-meta">Avg 44 ms  ·  Range 36–52 ms</div>
       <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
@@ -851,7 +928,9 @@
           <polyline fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             points="6,26 28,34 50,30 72,38 94,32 116,36 138,28 160,34 182,30 204,36 226,32 248,34 270,28 294,10"/>
         </svg>
+        <div class="bl-yaxis"><span>62</span><span>52</span></div>
       </div>
+      <div class="bl-meta">Avg 56 bpm  ·  Range 52–62 bpm</div>
       <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
@@ -885,7 +964,9 @@
         <div class="bar" style="height:33px;background:var(--orange)"></div>
         <div class="bar" style="height:55px;background:var(--orange)"></div>
         <div class="bar" style="height:41px;background:var(--orange)"></div>
+        <div class="bl-yaxis"><span>12k</span><span>0</span></div>
       </div>
+      <div class="bl-meta">Avg 7,900  ·  Range 3,200–12,400</div>
       <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 
@@ -919,7 +1000,9 @@
         <div class="bar" style="height:30px;background:var(--pink)"></div>
         <div class="bar" style="height:50px;background:var(--pink)"></div>
         <div class="bar" style="height:34px;background:var(--pink)"></div>
+        <div class="bl-yaxis"><span>640</span><span>0</span></div>
       </div>
+      <div class="bl-meta">Avg 478 kcal  ·  Range 240–640</div>
       <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
     </div>
 

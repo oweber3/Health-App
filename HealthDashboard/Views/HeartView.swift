@@ -112,73 +112,32 @@ struct HeartView: View {
 
     // MARK: RHR Trend Chart
 
-    private var rhrTrendChart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Resting HR — 7 Days")
-            if vm.trends.filter({ $0.restingHR != nil }).isEmpty {
-                NoDataCard(message: "Not enough resting HR data")
-            } else {
-                Chart(vm.trends.suffix(7).filter { $0.restingHR != nil }, id: \.date) { point in
-                    LineMark(
-                        x: .value("Day",  point.date.weekdayAbbreviation),
-                        y: .value("BPM",  point.restingHR!)
-                    )
-                    .foregroundStyle(.red)
-                    .interpolationMethod(.catmullRom)
-
-                    PointMark(
-                        x: .value("Day",  point.date.weekdayAbbreviation),
-                        y: .value("BPM",  point.restingHR!)
-                    )
-                    .foregroundStyle(.red)
-
-                    if let base = vm.rhrBaseline {
-                        RuleMark(y: .value("Baseline", base))
-                            .foregroundStyle(.secondary.opacity(0.4))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    }
-                }
-                .frame(height: 160)
-                .padding(14)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
+    private var rhrPoints: [CompactTrendPoint] {
+        vm.trends.suffix(7).compactMap { t in
+            t.restingHR.map { CompactTrendPoint(date: t.date, value: $0) }
         }
+    }
+
+    private var rhrTrendChart: some View {
+        CompactTrendCard(title: "Resting HR — 7 Days",
+                         systemImage: "heart.fill", color: .red,
+                         points: rhrPoints, format: .bpm, style: .line,
+                         noDataMessage: "Not enough resting HR data")
     }
 
     // MARK: HRV Trend Chart
 
-    private var hrvTrendChart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "HRV — 7 Days")
-            if vm.trends.filter({ $0.hrv != nil }).isEmpty {
-                NoDataCard(message: "Not enough HRV data")
-            } else {
-                Chart(vm.trends.suffix(7).filter { $0.hrv != nil }, id: \.date) { point in
-                    AreaMark(
-                        x: .value("Day", point.date.weekdayAbbreviation),
-                        y: .value("ms",  point.hrv!)
-                    )
-                    .foregroundStyle(.green.opacity(0.15))
-                    .interpolationMethod(.catmullRom)
-
-                    LineMark(
-                        x: .value("Day", point.date.weekdayAbbreviation),
-                        y: .value("ms",  point.hrv!)
-                    )
-                    .foregroundStyle(.green)
-                    .interpolationMethod(.catmullRom)
-
-                    if let base = vm.hrvBaseline {
-                        RuleMark(y: .value("Baseline", base))
-                            .foregroundStyle(.secondary.opacity(0.4))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    }
-                }
-                .frame(height: 160)
-                .padding(14)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
+    private var hrvPoints: [CompactTrendPoint] {
+        vm.trends.suffix(7).compactMap { t in
+            t.hrv.map { CompactTrendPoint(date: t.date, value: $0) }
         }
+    }
+
+    private var hrvTrendChart: some View {
+        CompactTrendCard(title: "HRV — 7 Days",
+                         systemImage: "waveform.path.ecg", color: .green,
+                         points: hrvPoints, format: .milliseconds, style: .area,
+                         noDataMessage: "Not enough HRV data")
     }
 }
 
