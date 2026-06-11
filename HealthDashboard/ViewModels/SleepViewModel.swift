@@ -6,6 +6,8 @@ final class SleepViewModel: ObservableObject {
     @Published var todayMetrics: SleepMetrics?
     @Published var trends: [SleepTrend] = []
     @Published var averageDurationHours: Double?
+    @Published var sleepDebtSummary: SleepDebtSummary?
+    @Published var consistencySummary: SleepConsistencySummary?
     @Published var isLoading = false
 
     private let hk = HealthKitManager.shared
@@ -15,6 +17,7 @@ final class SleepViewModel: ObservableObject {
         todayMetrics = MockHealthData.sleepMetrics
         trends = MockHealthData.sleepTrends(days: 30)
         averageDurationHours = MockHealthData.sleepAverageHours
+        updateAnalysis()
         #else
         isLoading = true
         defer { isLoading = false }
@@ -29,6 +32,13 @@ final class SleepViewModel: ObservableObject {
         if !recent.isEmpty {
             averageDurationHours = recent.map(\.durationHours).reduce(0, +) / Double(recent.count)
         }
+        updateAnalysis()
         #endif
+    }
+
+    /// Derive sleep-debt and consistency summaries from the loaded trends.
+    private func updateAnalysis() {
+        sleepDebtSummary = SleepAnalysisService.makeSleepDebtSummary(trends: trends)
+        consistencySummary = SleepAnalysisService.makeConsistencySummary(trends: trends)
     }
 }

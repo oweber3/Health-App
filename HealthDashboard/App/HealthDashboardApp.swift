@@ -15,9 +15,22 @@ import SwiftUI
 
 @main
 struct HealthDashboardApp: App {
+    @StateObject private var journalStore = HealthDashboardApp.makeJournalStore()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(journalStore)
         }
+    }
+
+    /// Seeds sample journal entries in the Simulator so the new tag/check-in
+    /// features have realistic content; on device it starts empty and persists.
+    private static func makeJournalStore() -> HealthJournalStore {
+        #if targetEnvironment(simulator)
+        return HealthJournalStore(seed: MockHealthData.journalEntries)
+        #else
+        return HealthJournalStore()
+        #endif
     }
 }

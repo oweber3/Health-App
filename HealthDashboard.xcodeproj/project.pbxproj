@@ -36,6 +36,10 @@
 		A127 /* HealthStatusExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A027 /* HealthStatusExplanationView.swift */; };
 		A128 /* HealthStatusCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A028 /* HealthStatusCardsView.swift */; };
 		A129 /* MetricDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A029 /* MetricDetailView.swift */; };
+		A131 /* SleepAnalysisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A031 /* SleepAnalysisService.swift */; };
+		A132 /* HealthJournalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A032 /* HealthJournalStore.swift */; };
+		A133 /* CorrelationInsightService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A033 /* CorrelationInsightService.swift */; };
+		A134 /* CheckInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A034 /* CheckInView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -69,6 +73,10 @@
 		A028 /* HealthStatusCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/HealthStatusCardsView.swift"; sourceTree = "<group>"; };
 		A029 /* MetricDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/MetricDetailView.swift"; sourceTree = "<group>"; };
 		A030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Resources/Info.plist"; sourceTree = "<group>"; };
+		A031 /* SleepAnalysisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/SleepAnalysisService.swift"; sourceTree = "<group>"; };
+		A032 /* HealthJournalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/HealthJournalStore.swift"; sourceTree = "<group>"; };
+		A033 /* CorrelationInsightService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/CorrelationInsightService.swift"; sourceTree = "<group>"; };
+		A034 /* CheckInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/CheckInView.swift"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -104,6 +112,9 @@
 				A005 /* LegacyRecoveryScoreCalculator.swift */,
 				A025 /* RecoveryScoreCalculator.swift (Services) */,
 				A024 /* HealthStatusEngine.swift */,
+				A031 /* SleepAnalysisService.swift */,
+				A032 /* HealthJournalStore.swift */,
+				A033 /* CorrelationInsightService.swift */,
 				A006 /* DateHelpers.swift */,
 				A026 /* BaselineMath.swift */,
 				A022 /* MockHealthData.swift */,
@@ -118,6 +129,7 @@
 				A015 /* ActivityView.swift */,
 				A016 /* BaselineView.swift */,
 				A017 /* SettingsView.swift */,
+				A034 /* CheckInView.swift */,
 				A027 /* HealthStatusExplanationView.swift */,
 				A029 /* MetricDetailView.swift */,
 				A018 /* MetricCardView.swift */,
@@ -222,6 +234,9 @@
 				A105 /* LegacyRecoveryScoreCalculator.swift in Sources */,
 				A125 /* RecoveryScoreCalculator.swift in Sources */,
 				A124 /* HealthStatusEngine.swift in Sources */,
+				A131 /* SleepAnalysisService.swift in Sources */,
+				A132 /* HealthJournalStore.swift in Sources */,
+				A133 /* CorrelationInsightService.swift in Sources */,
 				A106 /* DateHelpers.swift in Sources */,
 				A126 /* BaselineMath.swift in Sources */,
 				A122 /* MockHealthData.swift in Sources */,
@@ -236,6 +251,7 @@
 				A115 /* ActivityView.swift in Sources */,
 				A116 /* BaselineView.swift in Sources */,
 				A117 /* SettingsView.swift in Sources */,
+				A134 /* CheckInView.swift in Sources */,
 				A127 /* HealthStatusExplanationView.swift in Sources */,
 				A129 /* MetricDetailView.swift in Sources */,
 				A118 /* MetricCardView.swift in Sources */,
