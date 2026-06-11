@@ -118,7 +118,7 @@ struct HeartView: View {
             if vm.trends.filter({ $0.restingHR != nil }).isEmpty {
                 NoDataCard(message: "Not enough resting HR data")
             } else {
-                Chart(vm.trends.filter { $0.restingHR != nil }, id: \.date) { point in
+                Chart(vm.trends.suffix(7).filter { $0.restingHR != nil }, id: \.date) { point in
                     LineMark(
                         x: .value("Day",  point.date.weekdayAbbreviation),
                         y: .value("BPM",  point.restingHR!)
@@ -153,7 +153,7 @@ struct HeartView: View {
             if vm.trends.filter({ $0.hrv != nil }).isEmpty {
                 NoDataCard(message: "Not enough HRV data")
             } else {
-                Chart(vm.trends.filter { $0.hrv != nil }, id: \.date) { point in
+                Chart(vm.trends.suffix(7).filter { $0.hrv != nil }, id: \.date) { point in
                     AreaMark(
                         x: .value("Day", point.date.weekdayAbbreviation),
                         y: .value("ms",  point.hrv!)

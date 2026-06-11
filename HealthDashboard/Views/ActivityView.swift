@@ -123,7 +123,7 @@ struct ActivityView: View {
             if vm.trends.isEmpty {
                 NoDataCard(message: "Not enough step history")
             } else {
-                Chart(vm.trends, id: \.date) { point in
+                Chart(vm.trends.suffix(7), id: \.date) { point in
                     BarMark(
                         x: .value("Day",   point.date.weekdayAbbreviation),
                         y: .value("Steps", point.steps)
@@ -152,7 +152,7 @@ struct ActivityView: View {
             if vm.trends.isEmpty {
                 NoDataCard(message: "Not enough energy data")
             } else {
-                Chart(vm.trends, id: \.date) { point in
+                Chart(vm.trends.suffix(7), id: \.date) { point in
                     BarMark(
                         x: .value("Day",  point.date.weekdayAbbreviation),
                         y: .value("kcal", point.activeEnergy)

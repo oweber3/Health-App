@@ -210,6 +210,45 @@
     .improve-item:first-child { margin-top: 0; }
     .improve-item .chk { flex-shrink: 0; margin-top: 1px; }
     .not-enough { font-size: 15px; color: var(--secondary); line-height: 1.4; }
+
+    /* ── Improved interactive trend card (reusable) ── */
+    .trend-head { display: flex; align-items: baseline; justify-content: space-between; }
+    .trend-head .t { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; }
+    .trend-head .t .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .trend-head .r { font-size: 12px; font-weight: 600; color: var(--secondary); }
+    .trend-ranges { display: flex; gap: 6px; margin: 12px 0 10px; }
+    .trend-ranges button {
+      flex: 1; padding: 7px 0; border: none; border-radius: 20px; cursor: pointer;
+      font-size: 12px; font-weight: 600; background: var(--card2); color: var(--secondary);
+      font-family: inherit;
+    }
+    .trend-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+    .trend-scroll::-webkit-scrollbar { height: 0; }
+    .trend-plot { position: relative; height: 172px; display: flex; align-items: flex-end; }
+    .tcol {
+      flex: 0 0 44px; width: 44px; height: 172px; cursor: pointer; border-radius: 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    }
+    .tcol.sel { background: rgba(255,255,255,0.06); }
+    .tcol .tval { font-size: 9px; height: 14px; line-height: 14px; color: var(--secondary); white-space: nowrap; }
+    .tcol.sel .tval { font-weight: 700; }
+    .tbarwrap { height: 150px; display: flex; align-items: flex-end; }
+    .tbar { width: 18px; border-radius: 4px 4px 0 0; min-height: 3px; }
+    .trend-axis { display: flex; margin-top: 6px; }
+    .tax { flex: 0 0 44px; width: 44px; text-align: center; }
+    .tax .d { font-size: 10px; color: var(--secondary); display: block; }
+    .tax .w { font-size: 9px; color: var(--secondary); opacity: .7; display: block; }
+    .tax.sel .d { color: var(--primary); font-weight: 600; }
+    .tavg { position: absolute; left: 0; height: 0; border-top: 1px dashed rgba(152,152,159,.5); pointer-events: none; }
+    .tavg .lbl { position: absolute; left: 0; top: -7px; font-size: 9px; font-weight: 600; color: var(--secondary); background: var(--card); padding: 0 3px; }
+    .trend-sel { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--separator); }
+    .trend-sel .d { font-size: 15px; font-weight: 600; }
+    .trend-sel .v { font-size: 15px; font-weight: 700; }
+    .trend-cmp { font-size: 13px; color: var(--secondary); margin-top: 4px; line-height: 1.35; }
+    .trend-summary { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; }
+    .trend-summary .s .k { font-size: 11px; color: var(--secondary); }
+    .trend-summary .s .v { font-size: 14px; font-weight: 600; margin-top: 1px; }
+    .trend-interp { font-size: 13px; color: var(--secondary); line-height: 1.4; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -737,17 +776,58 @@
   // ── Reusable metric-detail data ──
   // Mirrors the native HealthMetricType + MetricDetailContent system. Each entry
   // is rendered by renderDetail() into the same six-card layout the app uses.
-  const NOT_ENOUGH = "Not enough baseline data yet. Keep wearing your device for a couple of weeks so the app can learn your usual range.";
+  const NOT_ENOUGH = "Not enough trend data yet. Keep wearing your device so the app can build a longer history.";
   const C = { blue:'var(--blue)', green:'var(--green)', indigo:'var(--indigo)', pink:'var(--pink)',
               orange:'var(--orange)', teal:'var(--teal)', red:'var(--red)', purple:'var(--purple)',
               yellow:'var(--yellow)', secondary:'var(--secondary)' };
 
-  const SLEEP_PTS  = [{l:'M',v:6.9},{l:'T',v:7.4},{l:'W',v:6.6},{l:'T',v:7.8},{l:'F',v:7.1},{l:'S',v:7.6},{l:'S',v:7.4}];
-  const RHR_PTS    = [{l:'M',v:59},{l:'T',v:58},{l:'W',v:57},{l:'T',v:58},{l:'F',v:56},{l:'S',v:57},{l:'S',v:56}];
-  const HRV_PTS    = [{l:'M',v:40},{l:'T',v:42},{l:'W',v:41},{l:'T',v:43},{l:'F',v:45},{l:'S',v:44},{l:'S',v:46}];
-  const STEP_PTS   = [{l:'M',v:6900},{l:'T',v:8800},{l:'W',v:5400},{l:'T',v:9600},{l:'F',v:7100},{l:'S',v:10200},{l:'S',v:8241}];
-  const ENERGY_PTS = [{l:'M',v:410},{l:'T',v:520},{l:'W',v:360},{l:'T',v:560},{l:'F',v:430},{l:'S',v:600},{l:'S',v:480}];
-  const REC_PTS    = [{l:'M',v:71},{l:'T',v:74},{l:'W',v:68},{l:'T',v:80},{l:'F',v:73},{l:'S',v:79},{l:'S',v:78}];
+  // ── Shared demo trend data ──
+  // ~30 days of mildly-trending sample values (mirrors the native MockHealthData
+  // series), turned into dated points ending today. Preview/demo only.
+  function datedSeries(values){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const n = values.length;
+    return values.map((v,i) => {
+      const dt = new Date(today); dt.setDate(today.getDate() - (n - 1 - i));
+      return { date: dt, v: v };
+    });
+  }
+  const SLEEP_VALS  = [7.2,6.6,7.8,7.1,6.4,7.9,7.3,6.8,8.1,7.0,6.9,7.5,6.3,7.7,7.2,6.7,7.4,8.0,6.5,7.6,7.1,6.9,7.8,7.3,6.6,7.5,7.0,6.8,7.6,7.4];
+  const RHR_VALS    = [60,59,61,58,57,59,56,58,55,57,59,56,58,57,55,56,58,54,57,56,55,57,56,58,55,56,54,57,56,55];
+  const HRV_VALS    = [38,41,39,43,42,40,44,41,46,43,40,45,42,44,47,43,41,48,44,45,46,43,45,42,47,44,49,45,46,47];
+  const STEP_VALS   = [6900,8800,5400,9600,7100,10200,8241,7600,4900,9100,8300,6500,11200,7800,5900,9400,8000,7200,10500,6800,8600,7400,9900,5600,8900,7700,10100,6300,9200,8400];
+  const ENERGY_VALS = [410,520,360,560,430,600,480,450,330,540,500,390,640,470,350,560,480,440,610,400,510,430,590,340,530,460,600,380,550,500];
+  const REC_VALS    = [71,74,68,80,73,79,78,66,82,75,70,77,64,81,76,69,78,83,67,80,74,72,79,65,77,73,84,68,81,76];
+  const SCORE_VALS  = [82,79,85,77,88,80,84,76,90,83,81,87,74,86,82,78,85,89,75,84,80,83,88,73,86,81,90,77,85,84];
+  const BATT_VALS   = [62,55,70,58,48,72,60,52,75,57,53,68,45,71,59,50,66,73,47,64,56,60,69,44,67,58,74,49,65,61];
+  const FATIGUE_VALS= [38,46,30,52,60,28,40,55,22,44,49,32,64,26,42,57,34,20,62,36,48,45,29,66,33,47,18,58,31,39];
+  const STRAIN_VALS = [42,55,28,60,35,68,48,40,22,58,52,30,72,46,26,62,50,38,70,33,54,44,64,24,56,47,66,29,59,51];
+  const ILLNESS_VALS= [30,28,45,26,55,32,40,50,22,35,38,29,60,25,42,48,33,20,58,31,44,36,27,62,34,41,18,52,28,37];
+
+  const SLEEP_PTS  = datedSeries(SLEEP_VALS);
+  const RHR_PTS    = datedSeries(RHR_VALS);
+  const HRV_PTS    = datedSeries(HRV_VALS);
+  const STEP_PTS   = datedSeries(STEP_VALS);
+  const ENERGY_PTS = datedSeries(ENERGY_VALS);
+  const REC_PTS    = datedSeries(REC_VALS);
+
+  // Reusable trend configs. `kind` controls value formatting/units; `higher`
+  // marks direction for the plain-language interpretation (null = neutral).
+  const TREND = {
+    recovery: { points:REC_PTS,    color:C.blue,   kind:'score',   title:'Recovery Trend',      higher:true,  style:'area' },
+    sleep:    { points:SLEEP_PTS,  color:C.indigo, kind:'hours',   title:'Sleep Trend',         higher:true,  style:'bar'  },
+    sleepC:   { points:SLEEP_PTS,  color:C.teal,   kind:'hours',   title:'Sleep Trend',         higher:true,  style:'bar'  },
+    rhr:      { points:RHR_PTS,    color:C.pink,   kind:'integer', title:'Resting HR Trend',    higher:false, style:'line', unit:' bpm' },
+    hrv:      { points:HRV_PTS,    color:C.green,  kind:'integer', title:'HRV Trend',           higher:true,  style:'area', unit:' ms'  },
+    steps:    { points:STEP_PTS,   color:C.orange, kind:'integer', title:'Steps Trend',         higher:true,  style:'bar'  },
+    energy:   { points:ENERGY_PTS, color:C.pink,   kind:'integer', title:'Active Energy Trend', higher:null,  style:'bar', unit:' kcal' },
+    energyT:  { points:ENERGY_PTS, color:C.orange, kind:'integer', title:'Active Energy Trend', higher:null,  style:'bar', unit:' kcal' },
+    sleepScore:{points:datedSeries(SCORE_VALS),   color:C.indigo, kind:'score', title:'Sleep Score Trend',  higher:true,  style:'bar'  },
+    battery:  { points:datedSeries(BATT_VALS),    color:C.teal,   kind:'score', title:'Body Battery Trend', higher:true,  style:'line' },
+    fatigue:  { points:datedSeries(FATIGUE_VALS), color:C.orange, kind:'score', title:'Fatigue Trend',      higher:false, style:'bar'  },
+    strain:   { points:datedSeries(STRAIN_VALS),  color:C.orange, kind:'score', title:'Strain Trend',       higher:false, style:'bar'  },
+    illness:  { points:datedSeries(ILLNESS_VALS), color:C.red,    kind:'score', title:'Illness Signal Trend',higher:false, style:'line' },
+  };
 
   const METRIC_DETAILS = {
     recovery: {
@@ -755,7 +835,7 @@
       status:'Unusual strain', statusColor:C.red,
       rows:[['Status','Unusual strain'],['Confidence','High'],['Readiness','Very low']],
       explanation:"Recovery is an overall estimate of how recovered and ready your body looks today. It combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
-      trend:{points:REC_PTS, color:C.blue},
+      trend:TREND.recovery,
       interpretation:"Today's data sits outside your usual baseline. Higher recovery means your body looks more ready for strain; lower recovery suggests prioritizing rest, easier training, and good sleep tonight.",
       improve:["Protect 7–9 hours of sleep on a consistent schedule.","Balance hard training days with easier recovery days.","Limit alcohol and late caffeine; stay hydrated."],
       source:'Apple Health'
@@ -764,7 +844,7 @@
       title:'Body Battery', icon:'⚡️', accent:C.teal, value:'53', unit:'of 100',
       status:'Moderate', statusColor:C.teal, rows:[['Confidence','High']],
       explanation:"Body Battery estimates how much energy you have available right now. It goes up with good sleep and recovery (higher HRV) and goes down with strain and activity. Think of it as a rough fuel gauge for the day.",
-      trend:null,
+      trend:TREND.battery,
       interpretation:"A higher value means more energy available; a lower value suggests pacing yourself and recharging with rest and sleep.",
       improve:["Bank good sleep — it's the biggest recharge.","Take short breaks and walks instead of long pushes.","Avoid heavy strain when the battery is already low."],
       source:'Apple Health'
@@ -773,7 +853,7 @@
       title:'Fatigue', icon:'🪫', accent:C.orange, value:'83', unit:'of 100',
       status:'High', statusColor:C.red,
       explanation:"Fatigue estimates how tired your data looks today. It rises when sleep is short, HRV is low, resting heart rate is elevated, or recent activity load has been high relative to your usual baseline.",
-      trend:null,
+      trend:TREND.fatigue,
       interpretation:"Lower fatigue is better. A high reading suggests your body is carrying load — consider an easier day.",
       improve:["Prioritize an early, consistent bedtime.","Keep an easy or rest day when fatigue is high.","Manage stress with light movement and downtime."]
     },
@@ -781,7 +861,7 @@
       title:'Strain', icon:'🔥', accent:C.orange, value:'5', unit:'of 100',
       status:'Low', statusColor:C.green,
       explanation:"Strain estimates the physical load placed on your body today from activity — steps, active energy, exercise minutes, and workouts — compared with your typical day.",
-      trend:null,
+      trend:TREND.strain,
       interpretation:"Moderate strain is healthy. Very high strain repeated day after day without recovery can hold back your progress.",
       improve:["Follow harder days with lighter ones.","Fuel and hydrate around demanding sessions.","Let recovery guide how hard you go."]
     },
@@ -789,7 +869,7 @@
       title:'Possible Illness Signal', icon:'🩺', accent:C.red, value:'50', unit:'of 100',
       status:'Moderate', statusColor:C.orange, rows:[['Confidence','High']],
       explanation:"A possible illness signal appears when several metrics drift outside your usual baseline at the same time (for example resting heart rate up while HRV is down). It is a wellness signal only — not a diagnosis.",
-      trend:null,
+      trend:TREND.illness,
       interpretation:"A higher signal simply means today's data sits further from your usual baseline. It is not a diagnosis. If you feel unwell, rest and consider speaking with a healthcare professional.",
       improve:["Rest and keep activity easy until you feel normal.","Hydrate, eat well, and sleep extra if you can.","If symptoms appear, contact a healthcare professional."]
     },
@@ -798,7 +878,7 @@
       status:'Normal', statusColor:C.blue,
       rows:[['Time in bed','7h 48m'],['Efficiency','94%'],['Bedtime','10:48 PM'],['Wake','6:10 AM'],['Sleep score','84']],
       explanation:"Sleep shows how long you actually slept last night, how long you were in bed, your sleep efficiency, and the breakdown of your sleep stages. Consistent, sufficient sleep is the single biggest driver of recovery.",
-      trend:{points:SLEEP_PTS, color:C.indigo, unit:'h'},
+      trend:TREND.sleep,
       interpretation:"Most adults do best with about 7–9 hours. Sleeping well below your own average is a good reason to wind down earlier tonight.",
       improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
       source:'Apple Health'
@@ -807,7 +887,7 @@
       title:'Sleep Score', icon:'🌙', accent:C.indigo, value:'84', unit:'of 100',
       status:'Excellent', statusColor:C.green, rows:[['Sleep duration','7h 22m'],['Awake','12m']],
       explanation:"Sleep Score (0–100) summarizes the quality of last night's sleep. It is based on total sleep duration, bedtime consistency, time spent awake, and the balance of your deep, REM, and core sleep stages.",
-      trend:null,
+      trend:TREND.sleepScore,
       interpretation:"A higher score reflects longer, more consistent, less interrupted sleep with a healthy stage balance.",
       improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
       source:'Apple Health'
@@ -816,7 +896,7 @@
       title:'Sleep Consistency', icon:'🕰️', accent:C.teal, value:'7.3h', unit:'avg',
       status:'Consistent', statusColor:C.green, rows:[['Last night','7h 22m'],['vs 7-day avg','+0.1h']],
       explanation:"Sleep consistency compares last night's duration and timing against your recent 7-day average. Going to bed and waking at similar times each day helps stabilize your recovery.",
-      trend:{points:SLEEP_PTS, color:C.teal, unit:'h'},
+      trend:TREND.sleepC,
       interpretation:"Staying close to your average duration and bedtime supports steadier recovery. Large swings can leave you feeling off.",
       improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed."]
     },
@@ -860,7 +940,7 @@
       title:'Resting Heart Rate', icon:'❤️', accent:C.pink, value:'56', unit:'bpm',
       status:'Normal', statusColor:C.blue, rows:[['7-day baseline','58 bpm']],
       explanation:"Resting heart rate is your heart rate at complete rest, usually measured overnight. A lower resting heart rate generally reflects good fitness and recovery.",
-      trend:{points:RHR_PTS, color:C.pink, unit:' bpm', baseline:58},
+      trend:TREND.rhr,
       interpretation:"A resting heart rate elevated above your baseline can reflect poor recovery, stress, illness, alcohol, dehydration, or hard training. Lower than usual is generally a good sign.",
       improve:["Prioritize sleep and hydration.","Limit alcohol and late caffeine.","Build easy aerobic fitness over time."],
       source:'Apple Health'
@@ -869,7 +949,7 @@
       title:'Heart Rate Variability', icon:'〰️', accent:C.green, value:'44', unit:'ms',
       status:'Normal', statusColor:C.blue, rows:[['7-day baseline','41 ms']],
       explanation:"Heart rate variability (HRV) measures the small beat-to-beat variation in your heart rhythm. Higher HRV usually suggests better recovery and a relaxed nervous system, while lower HRV can suggest stress or fatigue.",
-      trend:{points:HRV_PTS, color:C.green, unit:' ms', baseline:41},
+      trend:TREND.hrv,
       interpretation:"HRV above your baseline usually reflects good recovery. HRV well below baseline can reflect stress, fatigue, illness, alcohol, or insufficient sleep.",
       improve:["Protect consistent, sufficient sleep.","Manage stress with breathing or light movement.","Limit alcohol and overtraining."],
       source:'Apple Health'
@@ -894,7 +974,7 @@
       title:'Steps', icon:'👟', accent:C.orange, value:'8,241', unit:'',
       status:'On track', statusColor:C.green, rows:[['7-day avg','7,813'],['vs 7-day avg','105%']],
       explanation:"Steps count how much you've moved on foot today. Regular steps support cardiovascular health, recovery, and a stable mood.",
-      trend:{points:STEP_PTS, color:C.orange, baseline:7813},
+      trend:TREND.steps,
       interpretation:"More steps generally support recovery and mood. Very high steps on top of hard training adds to your load.",
       improve:["Take short walks through the day.","Use stairs and walking meetings when you can.","Set a realistic daily target and build up."],
       source:'Apple Health'
@@ -903,7 +983,7 @@
       title:'Active Energy', icon:'🔥', accent:C.pink, value:'480', unit:'kcal',
       rows:[['7-day avg','471 kcal'],['vs 7-day avg','102%']],
       explanation:"Active energy is the calories you've burned through movement and exercise today, on top of your baseline resting metabolism.",
-      trend:{points:ENERGY_PTS, color:C.pink, unit:' kcal', baseline:471},
+      trend:TREND.energy,
       interpretation:"Higher active energy means a more demanding day, which adds to strain and lowers tomorrow's recovery if you don't rest.",
       improve:["Add movement you enjoy and can sustain.","Mix easy and harder days.","Recover well after demanding days."],
       source:'Apple Health'
@@ -955,7 +1035,7 @@
     recoveryTrend: {
       title:'Recovery', icon:'❤️', accent:C.blue, value:'78', unit:'of 100',
       explanation:"Recovery combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
-      trend:{points:REC_PTS, color:C.blue},
+      trend:TREND.recovery,
       interpretation:"Watch the multi-day trend rather than any single day. A steady or rising line means you're recovering well; a falling line suggests accumulating fatigue.",
       improve:["Protect 7–9 hours of sleep on a consistent schedule.","Balance hard training days with easier recovery days.","Limit alcohol and late caffeine; stay hydrated."],
       source:'Apple Health'
@@ -963,7 +1043,7 @@
     sleepTrend: {
       title:'Sleep', icon:'🛌', accent:C.indigo, value:'7h 18m', unit:'avg',
       explanation:"Your sleep duration over the last several days. Consistent, sufficient sleep is the single biggest driver of recovery.",
-      trend:{points:SLEEP_PTS, color:C.indigo, unit:'h'},
+      trend:TREND.sleep,
       interpretation:"Look for a steady line near your target. Repeated short nights are the most common cause of low recovery.",
       improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
       source:'Apple Health'
@@ -971,7 +1051,7 @@
     rhrTrend: {
       title:'Resting Heart Rate', icon:'❤️', accent:C.pink, value:'57', unit:'avg bpm',
       explanation:"Your resting heart rate over the last several days. A lower, stable resting heart rate generally reflects good fitness and recovery.",
-      trend:{points:RHR_PTS, color:C.pink, unit:' bpm'},
+      trend:TREND.rhr,
       interpretation:"A rising multi-day trend can reflect poor recovery, stress, illness, alcohol, dehydration, or hard training.",
       improve:["Prioritize sleep and hydration.","Limit alcohol and late caffeine.","Build easy aerobic fitness over time."],
       source:'Apple Health'
@@ -979,7 +1059,7 @@
     hrvTrend: {
       title:'Heart Rate Variability', icon:'〰️', accent:C.green, value:'43', unit:'avg ms',
       explanation:"Your HRV over the last several days. Higher HRV usually suggests better recovery; lower HRV can suggest stress or fatigue.",
-      trend:{points:HRV_PTS, color:C.green, unit:' ms'},
+      trend:TREND.hrv,
       interpretation:"A rising trend usually reflects improving recovery; a sustained drop can signal stress, fatigue, illness, or overtraining.",
       improve:["Protect consistent, sufficient sleep.","Manage stress with breathing or light movement.","Limit alcohol and overtraining."],
       source:'Apple Health'
@@ -987,7 +1067,7 @@
     stepsTrend: {
       title:'Steps', icon:'👟', accent:C.orange, value:'8,034', unit:'avg',
       explanation:"Your daily steps over the last several days. Regular steps support cardiovascular health, recovery, and a stable mood.",
-      trend:{points:STEP_PTS, color:C.orange},
+      trend:TREND.steps,
       interpretation:"Aim for a consistent base of daily movement. Big spikes on top of hard training add to your load.",
       improve:["Take short walks through the day.","Use stairs and walking meetings when you can.","Set a realistic daily target and build up."],
       source:'Apple Health'
@@ -995,7 +1075,7 @@
     energyTrend: {
       title:'Active Energy', icon:'🔥', accent:C.orange, value:'480', unit:'avg kcal',
       explanation:"Your active calories over the last several days, burned through movement and exercise on top of your resting metabolism.",
-      trend:{points:ENERGY_PTS, color:C.orange, unit:' kcal'},
+      trend:TREND.energyT,
       interpretation:"Consistently high energy expenditure without recovery days adds to strain and lowers recovery.",
       improve:["Add movement you enjoy and can sustain.","Mix easy and harder days.","Recover well after demanding days."],
       source:'Apple Health'
@@ -1005,17 +1085,187 @@
   // ── Detail rendering ──
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-  function renderTrend(t){
-    if(!t || !t.points || !t.points.length){
-      return '<div class="not-enough">'+NOT_ENOUGH+'</div>';
+  // ── Reusable interactive trend chart ──
+  // A single renderer used by every detail page: range selector, horizontally
+  // scrollable chart (bars or line/area), tap-to-select day, selected-day
+  // details, summary stats, an average line, and a plain-language read-out.
+  const TREND_COL = 44, TREND_PLOT = 150, TREND_TOP = 16;
+  const MIN_TREND_POINTS = 3;
+  let TSTATE = null;
+
+  function tFmt(v, kind, unit){
+    unit = unit || '';
+    if(kind === 'hours'){
+      let h = Math.floor(v), m = Math.round((v - h) * 60);
+      if(m === 60){ h++; m = 0; }
+      if(h === 0) return m + 'm';
+      if(m === 0) return h + 'h';
+      return h + 'h ' + m + 'm';
     }
-    const max = Math.max.apply(null, t.points.map(p=>p.v));
-    const bars = t.points.map(p =>
-      '<div class="bar" style="height:'+Math.max(6, Math.round(p.v/max*100))+'%;background:'+t.accentColor+'"></div>'
-    ).join('');
-    const axis = t.points.map(p => '<span>'+esc(p.l)+'</span>').join('');
-    return '<div class="bars" style="height:180px">'+bars+'</div><div class="axis">'+axis+'</div>';
+    if(kind === 'decimal') return v.toFixed(1) + unit;
+    return Math.round(v).toLocaleString() + unit;   // integer / score
   }
+  function tDateShort(d){ return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+  function tWeekday(d){ return d.toLocaleDateString('en-US', {weekday:'short'}); }
+  function tDateLong(d){ return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }
+  function tMean(a){ return a.reduce((x,y)=>x+y, 0) / a.length; }
+
+  // Builds the Trend card. Returns the not-enough message when data is short.
+  function renderTrendCard(trend, accent){
+    if(!trend || !trend.points || trend.points.length < MIN_TREND_POINTS){
+      return section('Trend', '<div class="not-enough">'+NOT_ENOUGH+'</div>');
+    }
+    TSTATE = {
+      points: trend.points,
+      color:  trend.color || accent,
+      kind:   trend.kind || 'integer',
+      unit:   trend.unit || '',
+      title:  trend.title || 'Trend',
+      higher: (trend.higher === undefined ? null : trend.higher),
+      style:  trend.style || 'bar',
+      range:  7,
+      sel:    null
+    };
+    return '<div class="card" id="trend-card">'+trendBody()+'</div>';
+  }
+
+  function trendBody(){
+    const S = TSTATE, pts = S.points, n = pts.length;
+    const ranges = [7];
+    if(n >= 10) ranges.push(14);
+    if(n >= 16) ranges.push(30);
+    if(n >= 45) ranges.push(90);
+    if(!ranges.includes(S.range)) S.range = 7;
+
+    const vis  = pts.slice(-S.range);
+    let sel = S.sel;
+    if(sel == null || sel < 0 || sel >= vis.length) sel = vis.length - 1;
+    const vals = vis.map(p => p.v);
+    const avg = tMean(vals), best = Math.max.apply(null, vals), low = Math.min.apply(null, vals);
+
+    let lo, hi;
+    if(S.style === 'bar'){ lo = 0; hi = Math.max(best * 1.18, 1); }
+    else { const span = Math.max(best - low, Math.abs(best) * 0.1, 1); lo = Math.max(0, low - span*0.25); hi = best + span*0.25; }
+    if(hi <= lo) hi = lo + 1;
+    const frac = v => (v - lo) / (hi - lo);
+    const width = vis.length * TREND_COL;
+    const fv = v => tFmt(v, S.kind, S.unit);
+
+    // Header + range selector
+    let html = '<div class="trend-head"><div class="t"><span class="dot" style="background:'+S.color+'"></span>'+esc(S.title)+'</div><div class="r">'+S.range+'D</div></div>';
+    html += '<div class="trend-ranges">' + ranges.map(r =>
+      '<button class="'+(r===S.range?'on':'')+'"'+
+      (r===S.range?' style="background:'+hexShade(S.color)+';color:'+S.color+'"':'')+
+      ' onclick="tRange('+r+')">'+r+'D</button>').join('') + '</div>';
+
+    // Chart
+    let chart;
+    if(S.style === 'bar'){
+      const cols = vis.map((p,i) => {
+        const h = Math.max(frac(p.v) * TREND_PLOT, 3);
+        const isSel = i === sel;
+        const showVal = vis.length <= 10 || isSel;
+        return '<div class="tcol'+(isSel?' sel':'')+'" onclick="tPick('+i+')">'+
+          '<div class="tval"'+(isSel?' style="color:'+S.color+'"':'')+'>'+(showVal?fv(p.v):'')+'</div>'+
+          '<div class="tbarwrap"><div class="tbar" style="height:'+h+'px;background:'+S.color+';opacity:'+(isSel?1:0.85)+'"></div></div>'+
+        '</div>';
+      }).join('');
+      const avgLine = '<div class="tavg" style="width:'+width+'px;bottom:'+(frac(avg)*TREND_PLOT)+'px"><span class="lbl">Avg</span></div>';
+      chart = '<div class="trend-plot" style="width:'+width+'px">'+avgLine+cols+'</div>';
+    } else {
+      const svgH = TREND_PLOT + TREND_TOP;
+      const cx = i => i*TREND_COL + TREND_COL/2;
+      const cy = v => TREND_TOP + (TREND_PLOT - frac(v)*TREND_PLOT);
+      const poly = vis.map((p,i)=>cx(i)+','+cy(p.v)).join(' ');
+      const area = S.style === 'area'
+        ? '<polygon points="'+cx(0)+','+(svgH)+' '+poly+' '+cx(vis.length-1)+','+(svgH)+'" fill="'+S.color+'" opacity="0.15"/>' : '';
+      const avgY = cy(avg);
+      const avgSvg = '<line x1="0" y1="'+avgY+'" x2="'+width+'" y2="'+avgY+'" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>'+
+                     '<text x="2" y="'+(avgY-3)+'" fill="var(--secondary)" font-size="9" font-weight="600">Avg</text>';
+      const selRect = '<rect x="'+(sel*TREND_COL)+'" y="0" width="'+TREND_COL+'" height="'+svgH+'" rx="6" fill="rgba(255,255,255,0.06)"/>';
+      const dots = vis.map((p,i)=>'<circle cx="'+cx(i)+'" cy="'+cy(p.v)+'" r="'+(i===sel?5:3)+'" fill="'+S.color+'"/>').join('');
+      const labels = vis.map((p,i)=>{
+        if(!(vis.length <= 10 || i === sel)) return '';
+        return '<text x="'+cx(i)+'" y="'+(cy(p.v)-9)+'" fill="'+(i===sel?S.color:'var(--secondary)')+'" font-size="9" font-weight="'+(i===sel?'700':'400')+'" text-anchor="middle">'+fv(p.v)+'</text>';
+      }).join('');
+      const hits = vis.map((p,i)=>'<rect x="'+(i*TREND_COL)+'" y="0" width="'+TREND_COL+'" height="'+svgH+'" fill="transparent" style="cursor:pointer" onclick="tPick('+i+')"/>').join('');
+      chart = '<svg width="'+width+'" height="'+svgH+'" style="display:block">'+selRect+avgSvg+area+
+              '<polyline points="'+poly+'" fill="none" stroke="'+S.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
+              dots+labels+hits+'</svg>';
+    }
+    const axis = '<div class="trend-axis" style="width:'+width+'px">'+ vis.map((p,i)=>
+      '<div class="tax'+(i===sel?' sel':'')+'"><span class="d">'+tDateShort(p.date)+'</span><span class="w">'+tWeekday(p.date)+'</span></div>').join('') +'</div>';
+    html += '<div class="trend-scroll" role="img" aria-label="'+esc(trendA11y(vis, avg, best, low, sel))+'"><div style="width:'+width+'px">'+chart+axis+'</div></div>';
+
+    // Selected day
+    const p = vis[sel], delta = p.v - avg;
+    html += '<div class="trend-sel"><span class="d">'+tDateLong(p.date)+'</span><span class="v" style="color:'+S.color+'">'+fv(p.v)+'</span></div>';
+    html += '<div class="trend-cmp">'+esc(tCompare(delta, avg))+'</div>';
+
+    // Summary stats
+    let prev = null;
+    if(n >= 2*S.range){ prev = tMean(pts.slice(-2*S.range, -S.range).map(x=>x.v)); }
+    let changeCell = '', changePct = null;
+    if(prev && prev !== 0){
+      changePct = Math.round((avg - prev) / Math.abs(prev) * 100);
+      if(changePct !== 0){
+        const up = changePct > 0;
+        const good = S.higher == null ? null : ((S.higher && up) || (!S.higher && !up));
+        const col = good == null ? 'var(--secondary)' : (good ? 'var(--green)' : 'var(--orange)');
+        changeCell = tStat('vs previous', '<span style="color:'+col+'">'+(up?'↑':'↓')+' '+Math.abs(changePct)+'%</span>');
+      }
+    }
+    html += '<div class="trend-summary">'+ tStat('Average', fv(avg)) + tStat('Best', fv(best)) +
+            tStat('Lowest', fv(low)) + tStat('Days', vis.length) + changeCell + '</div>';
+
+    // Interpretation
+    html += '<div class="trend-interp">'+ esc(tInterpret(avg, best, low, changePct)) +'</div>';
+    return html;
+  }
+
+  function tStat(k, v){ return '<div class="s"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
+
+  function tMag(v){
+    const S = TSTATE;
+    if(S.kind === 'hours') return tFmt(v, 'hours', '');
+    if(S.kind === 'decimal') return v.toFixed(1) + S.unit;
+    return Math.round(v).toLocaleString() + S.unit;
+  }
+  function tCompare(delta, avg){
+    const S = TSTATE, a = tFmt(avg, S.kind, S.unit);
+    if(Math.abs(delta) < avg*0.02 || Math.abs(delta) < 0.001) return 'Right around your '+S.range+'-day average of '+a+'.';
+    return tMag(Math.abs(delta)) + ' ' + (delta > 0 ? 'above' : 'below') + ' your '+S.range+'-day average of '+a+'.';
+  }
+  function tInterpret(avg, best, low, pct){
+    const S = TSTATE, fv = v => tFmt(v, S.kind, S.unit);
+    if(pct == null || Math.abs(pct) < 1)
+      return 'Your '+S.title.toLowerCase().replace(' trend','')+' has held steady over the last '+S.range+' days, near '+fv(avg)+'.';
+    const up = pct > 0, phrase = 'Trend: '+(up?'up':'down')+' '+Math.abs(pct)+'% vs the previous '+S.range+' days.';
+    if(S.higher == null) return phrase + ' ' + fv(best) + ' high, ' + fv(low) + ' low across the window.';
+    const improving = (S.higher && up) || (!S.higher && !up);
+    return phrase + (improving ? " That's a move in the right direction — keep it up."
+                               : " That's worth a closer look; small consistent habits help most.");
+  }
+  function trendA11y(vis, avg, best, low, sel){
+    const S = TSTATE, fv = v => tFmt(v, S.kind, S.unit);
+    let s = S.title+' over '+S.range+' days. Average '+fv(avg)+'. Highest '+fv(best)+'. Lowest '+fv(low)+'.';
+    const p = vis[sel]; if(p) s += ' Selected '+tDateLong(p.date)+': '+fv(p.v)+'.';
+    return s;
+  }
+
+  // Re-render the trend card in place. `anchorTrailing` scrolls to the most
+  // recent days (used on range change); otherwise the scroll position is kept.
+  function tRerender(anchorTrailing){
+    const card = document.getElementById('trend-card');
+    if(!card) return;
+    const old = card.querySelector('.trend-scroll');
+    const prevLeft = old ? old.scrollLeft : 0;
+    card.innerHTML = trendBody();
+    const sc = card.querySelector('.trend-scroll');
+    if(sc) sc.scrollLeft = anchorTrailing ? sc.scrollWidth : prevLeft;
+  }
+  function tRange(r){ TSTATE.range = r; TSTATE.sel = null; tRerender(true); }
+  function tPick(i){ TSTATE.sel = i; tRerender(false); }
 
   function renderDetail(d){
     let html = '';
@@ -1035,9 +1285,8 @@
     html += '</div>';
     // Explanation
     html += section('What it means', '<div class="section-body">'+esc(d.explanation)+'</div>');
-    // Trend
-    const t = d.trend ? Object.assign({}, d.trend, {accentColor: d.trend.color || d.accent}) : null;
-    html += section('Trend', renderTrend(t));
+    // Trend (reusable interactive trend card)
+    html += renderTrendCard(d.trend, d.accent);
     // Interpretation
     html += section('Why this reading', '<div class="section-body">'+esc(d.interpretation)+'</div>');
     // How to improve
@@ -1073,6 +1322,9 @@
     if(!d){ return; }
     document.getElementById('detail-scroll').innerHTML = renderDetail(d);
     document.getElementById('detail-scroll').scrollTo(0,0);
+    // Start the trend chart scrolled to the most recent days.
+    const sc = document.querySelector('#trend-card .trend-scroll');
+    if(sc) sc.scrollLeft = sc.scrollWidth;
     document.getElementById('detail-overlay').classList.add('open');
   }
   function closeDetail(){

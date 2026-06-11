@@ -128,7 +128,7 @@ struct SleepView: View {
             if vm.trends.isEmpty {
                 NoDataCard(message: "Not enough sleep history")
             } else {
-                Chart(vm.trends, id: \.date) { trend in
+                Chart(vm.trends.suffix(7), id: \.date) { trend in
                     BarMark(
                         x: .value("Day",   trend.date.weekdayAbbreviation),
                         y: .value("Hours", trend.durationHours)

@@ -19,7 +19,7 @@ struct TrendsView: View {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
                         TappableChartCard(detail: .recoveryTrend(
-                            labels: vm.recoverySeries.map { $0.date.weekdayAbbreviation },
+                            dates: vm.recoverySeries.map { $0.date },
                             scores: vm.recoverySeries.map { $0.score })) {
                             recoveryChart
                         }
