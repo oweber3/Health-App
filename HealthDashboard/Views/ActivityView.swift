@@ -13,8 +13,12 @@ struct ActivityView: View {
                     } else {
                         todayGrid
                         workoutsSection
-                        stepsTrendChart
-                        energyTrendChart
+                        TappableChartCard(detail: .steps(today: vm.todayMetrics?.steps, avg: vm.weeklyAvgSteps, trends: vm.trends)) {
+                            stepsTrendChart
+                        }
+                        TappableChartCard(detail: .activeEnergy(today: vm.todayMetrics?.activeEnergyBurned, avg: vm.weeklyAvgEnergy, trends: vm.trends)) {
+                            energyTrendChart
+                        }
                     }
                 }
                 .padding()
@@ -36,10 +40,18 @@ struct ActivityView: View {
 
     private var todayGrid: some View {
         MetricGrid {
-            stepsCard
-            energyCard
-            exerciseCard
-            standCard
+            TappableChartCard(detail: .steps(today: vm.todayMetrics?.steps, avg: vm.weeklyAvgSteps, trends: vm.trends)) {
+                stepsCard
+            }
+            TappableChartCard(detail: .activeEnergy(today: vm.todayMetrics?.activeEnergyBurned, avg: vm.weeklyAvgEnergy, trends: vm.trends)) {
+                energyCard
+            }
+            TappableChartCard(detail: .exerciseMinutes(today: vm.todayMetrics?.exerciseMinutes)) {
+                exerciseCard
+            }
+            TappableChartCard(detail: .standHours(today: vm.todayMetrics?.standHours)) {
+                standCard
+            }
         }
     }
 
@@ -91,7 +103,12 @@ struct ActivityView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     SectionHeader(title: "Workouts")
                     ForEach(workouts) { w in
-                        WorkoutRow(workout: w)
+                        NavigationLink {
+                            MetricDetailView(content: .workout(w))
+                        } label: {
+                            WorkoutRow(workout: w)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }

@@ -24,6 +24,8 @@
       --orange: #FF9F0A;
       --teal:   #64D2FF;
       --red:    #FF453A;
+      --purple: #BF5AF2;
+      --yellow: #FFD60A;
       --tab-h:  82px;
     }
 
@@ -54,6 +56,10 @@
     }
     .card-lg { border-radius: 22px; padding: 20px; }
     .card-title { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+
+    /* ── Tappable affordance (kept subtle — cards must not look like links) ── */
+    .tappable { cursor: pointer; transition: opacity .15s ease, transform .15s ease; }
+    .tappable:active { opacity: 0.6; transform: scale(0.985); }
 
     /* ── Two-column grid ── */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
@@ -166,6 +172,44 @@
     .tab-btn.active { color: var(--blue); }
     .tab-btn svg { width: 25px; height: 25px; }
     .tab-btn span { font-size: 10px; font-weight: 500; }
+
+    /* ── Detail overlay (reusable metric detail screen) ── */
+    .detail-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .28s cubic-bezier(.32,.72,0,1);
+      visibility: hidden;
+    }
+    .detail-overlay.open { transform: translateX(0); visibility: visible; }
+    .detail-nav {
+      display: flex; align-items: center; gap: 2px;
+      padding: 14px 12px 6px; padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .detail-back {
+      display: flex; align-items: center; gap: 2px;
+      background: none; border: none; color: var(--blue);
+      font-size: 17px; cursor: pointer; padding: 4px 8px;
+    }
+    .detail-back svg { width: 18px; height: 18px; }
+    .detail-scroll { flex: 1; overflow-y: auto; padding: 4px 16px 40px; }
+    .detail-header-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .detail-badge { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+    .detail-htitle { font-size: 17px; font-weight: 600; flex: 1; }
+    .detail-status { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; }
+    .detail-value { font-size: 40px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; letter-spacing: -0.6px; }
+    .detail-value .u { font-size: 20px; font-weight: 500; color: var(--secondary); margin-left: 4px; }
+    .detail-rows { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--separator); display: flex; flex-direction: column; gap: 8px; }
+    .detail-rows .dr { display: flex; justify-content: space-between; font-size: 15px; }
+    .detail-rows .dr .k { color: var(--secondary); }
+    .detail-rows .dr .v { font-weight: 500; }
+    .section-title { font-size: 15px; font-weight: 600; color: var(--secondary); margin-bottom: 10px; }
+    .section-body { font-size: 15px; color: var(--secondary); line-height: 1.4; }
+    .improve-item { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; color: var(--secondary); line-height: 1.35; margin-top: 8px; }
+    .improve-item:first-child { margin-top: 0; }
+    .improve-item .chk { flex-shrink: 0; margin-top: 1px; }
+    .not-enough { font-size: 15px; color: var(--secondary); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -184,7 +228,7 @@
         <div class="card-title" style="margin:0">Recovery</div>
         <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">High confidence</div>
       </div>
-      <div class="recovery-row">
+      <div class="recovery-row tappable" onclick="openDetail('recovery')">
         <div class="ring">
           <svg width="104" height="104" viewBox="0 0 104 104">
             <circle cx="52" cy="52" r="47" fill="none" stroke="rgba(255,159,10,0.15)" stroke-width="10"/>
@@ -201,7 +245,7 @@
           <div class="recovery-detail">Your data is outside your usual baseline — resting heart rate and HRV both look off.</div>
         </div>
       </div>
-      <div class="battery">
+      <div class="battery tappable" onclick="openDetail('bodyBattery')">
         <div class="battery-top">
           <span class="battery-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="var(--teal)"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Body Battery</span>
           <span class="battery-val">53</span>
@@ -213,17 +257,17 @@
     <!-- Today's Status -->
     <div class="card">
       <div class="card-title">Today's Status</div>
-      <div class="stat-row">
+      <div class="stat-row tappable" onclick="openDetail('fatigue')">
         <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M15 3h-6a1 1 0 0 0-1 1v1H7a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1V4a1 1 0 0 0-1-1zm1 16H8v-6h8z"/></svg>
         <span class="stat-name">Fatigue</span>
         <span class="stat-val">83</span><span class="stat-of">/100</span>
       </div>
-      <div class="stat-row">
+      <div class="stat-row tappable" onclick="openDetail('strain')">
         <svg viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2z"/></svg>
         <span class="stat-name">Strain</span>
         <span class="stat-val">5</span><span class="stat-of">/100</span>
       </div>
-      <div class="stat-row">
+      <div class="stat-row tappable" onclick="openDetail('illness')">
         <svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg>
         <span class="stat-name">Possible illness signal</span>
         <span class="stat-val">50</span><span class="stat-of">/100</span>
@@ -233,21 +277,21 @@
     <!-- Why? -->
     <div class="card">
       <div class="card-title">Why?</div>
-      <div class="why">
+      <div class="why tappable" onclick="openDetail('hrv')">
         <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg>
         <div>
           <div class="why-title">HRV below your average</div>
           <div class="why-detail">HRV is 18% below your 14-day average.</div>
         </div>
       </div>
-      <div class="why">
+      <div class="why tappable" onclick="openDetail('sleep')">
         <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M2 11V6a1 1 0 0 1 2 0v3h6V8.5A2.5 2.5 0 0 1 12.5 6H18a4 4 0 0 1 4 4v8a1 1 0 0 1-2 0v-2H4v2a1 1 0 0 1-2 0z"/></svg>
         <div>
           <div class="why-title">Shorter sleep than usual</div>
           <div class="why-detail">Sleep was 46 minutes shorter than your baseline.</div>
         </div>
       </div>
-      <div class="why">
+      <div class="why tappable" onclick="openDetail('rhr')">
         <svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg>
         <div>
           <div class="why-title">Resting heart rate elevated</div>
@@ -258,35 +302,35 @@
 
     <!-- Metric grid -->
     <div class="grid">
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('sleep')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--indigo)"><path d="M2 11V6a1 1 0 0 1 2 0v3h6V8.5A2.5 2.5 0 0 1 12.5 6H18a4 4 0 0 1 4 4v8a1 1 0 0 1-2 0v-2H4v2a1 1 0 0 1-2 0z"/></svg><span class="tile-name">Sleep</span></div>
         <div class="tile-value">7h 22m</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('sleepScore')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--indigo)"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9zm6.5-1l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6L16.3 4l1.6-.6z"/></svg><span class="tile-name">Sleep Score</span></div>
         <div class="tile-value">84</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('rhr')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--pink)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg><span class="tile-name">Resting Heart Rate</span></div>
         <div class="tile-value">56<span class="tile-unit">bpm</span></div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('hrv')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg><span class="tile-name">HRV</span></div>
         <div class="tile-value">44<span class="tile-unit">ms</span></div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('steps')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--blue)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg><span class="tile-name">Steps</span></div>
         <div class="tile-value">8,241</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('activeEnergy')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2zm0 16a2.5 2.5 0 0 1-2.5-2.5c0-1.5 2.5-3 2.5-3s2.5 1.5 2.5 3A2.5 2.5 0 0 1 12 18z"/></svg><span class="tile-name">Active Energy</span></div>
         <div class="tile-value">480<span class="tile-unit">kcal</span></div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('exercise')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--green)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zm2.9 6.6-2.1-1.1-.9-1.5a2 2 0 0 0-1.7-1c-.3 0-.5.1-.8.2L7 9.3v4.2h1.8v-3l1.6-.6-1.4 3.8 3.2 2.3 1 5.2 1.8-.3-1.1-5.8-2.3-1.7.7-2.7 1 1.7 3.4 1.9z"/></svg><span class="tile-name">Exercise Minutes</span></div>
         <div class="tile-value">24<span class="tile-unit">min</span></div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('activityLoad')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l4-3"/></svg><span class="tile-name">Activity Load</span></div>
         <div class="tile-value">Moderate</div>
       </div>
@@ -295,15 +339,15 @@
     <!-- Readiness Insights -->
     <div class="card">
       <div class="card-title">Readiness Insights</div>
-      <div class="insight">
+      <div class="insight tappable" onclick="openDetail('sleep')">
         <svg viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg>
         <span>Sleep was close to your baseline.</span>
       </div>
-      <div class="insight">
+      <div class="insight tappable" onclick="openDetail('hrv')">
         <svg viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg>
         <span>HRV is slightly above your 7-day average.</span>
       </div>
-      <div class="insight">
+      <div class="insight tappable" onclick="openDetail('activityLoad')">
         <svg viewBox="0 0 24 24" fill="var(--secondary)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
         <span>Activity load is moderate today.</span>
       </div>
@@ -320,7 +364,7 @@
   </div>
   <div class="scroll">
 
-    <div class="card card-lg">
+    <div class="card card-lg tappable" onclick="openDetail('sleep')">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <div>
           <div class="tile-value" style="font-size:40px">7h 22m</div>
@@ -346,14 +390,14 @@
         <div style="flex:2;background:#636366"></div>
       </div>
       <div class="legend">
-        <div class="legend-item"><span class="legend-dot" style="background:var(--indigo)"></span>Deep 1h 47m</div>
-        <div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Core 3h 50m</div>
-        <div class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span>REM 1h 45m</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#636366"></span>Awake 12m</div>
+        <div class="legend-item tappable" onclick="openDetail('deep')"><span class="legend-dot" style="background:var(--indigo)"></span>Deep 1h 47m</div>
+        <div class="legend-item tappable" onclick="openDetail('core')"><span class="legend-dot" style="background:var(--blue)"></span>Core 3h 50m</div>
+        <div class="legend-item tappable" onclick="openDetail('rem')"><span class="legend-dot" style="background:var(--teal)"></span>REM 1h 45m</div>
+        <div class="legend-item tappable" onclick="openDetail('awake')"><span class="legend-dot" style="background:#636366"></span>Awake 12m</div>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('sleepTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">7-Day Sleep</span></div>
       <div class="bars">
         <div class="bar" style="height:69%;background:var(--indigo)"></div>
@@ -368,12 +412,12 @@
     </div>
 
     <div class="grid" style="margin-bottom:0">
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('sleepConsistency')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-5 6 4 4-6h4"/></svg><span class="tile-name">7-Day Average</span></div>
         <div class="tile-value">7.3<span class="tile-unit">h</span></div>
         <div class="tile-sub">+0.1h vs avg</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('sleepScore')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--indigo)"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg><span class="tile-name">Sleep Score</span></div>
         <div class="tile-value">84</div>
       </div>
@@ -391,27 +435,27 @@
   <div class="scroll">
 
     <div class="grid">
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('rhr')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--pink)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg><span class="tile-name">Resting HR</span></div>
         <div class="tile-value">56<span class="tile-unit">bpm</span></div>
         <div class="tile-sub">-2 bpm vs avg</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('hrv')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg><span class="tile-name">HRV</span></div>
         <div class="tile-value">44<span class="tile-unit">ms</span></div>
         <div class="tile-sub">+3 ms vs avg</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('avgHR')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-4 3 8 2-4h8"/></svg><span class="tile-name">Avg HR</span></div>
         <div class="tile-value">68<span class="tile-unit">bpm</span></div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('walkingHR')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--teal)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg><span class="tile-name">Walking HR</span></div>
         <div class="tile-value">102<span class="tile-unit">bpm</span></div>
       </div>
     </div>
 
-    <div class="card line-chart">
+    <div class="card line-chart tappable" onclick="openDetail('rhrTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting HR — 7 Days</span></div>
       <svg viewBox="0 0 300 150" preserveAspectRatio="none">
         <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
@@ -420,7 +464,7 @@
       </svg>
     </div>
 
-    <div class="card line-chart">
+    <div class="card line-chart tappable" onclick="openDetail('hrvTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV — 7 Days</span></div>
       <svg viewBox="0 0 300 150" preserveAspectRatio="none">
         <polygon fill="rgba(48,209,88,0.15)" points="10,90 58,75 106,80 154,65 202,50 250,55 290,40 290,150 10,150"/>
@@ -441,21 +485,21 @@
   <div class="scroll">
 
     <div class="grid">
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('steps')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--blue)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg><span class="tile-name">Steps</span></div>
         <div class="tile-value">8,241</div>
         <div class="tile-sub">+428 vs avg</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('activeEnergy')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2z"/></svg><span class="tile-name">Active Energy</span></div>
         <div class="tile-value">480<span class="tile-unit">kcal</span></div>
         <div class="tile-sub">+9 kcal vs avg</div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('exercise')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--green)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zm2.9 6.6-2.1-1.1-.9-1.5a2 2 0 0 0-1.7-1c-.3 0-.5.1-.8.2L7 9.3v4.2h1.8v-3l1.6-.6-1.4 3.8 3.2 2.3 1 5.2 1.8-.3-1.1-5.8-2.3-1.7.7-2.7 1 1.7 3.4 1.9z"/></svg><span class="tile-name">Exercise</span></div>
         <div class="tile-value">24<span class="tile-unit">min</span></div>
       </div>
-      <div class="tile">
+      <div class="tile tappable" onclick="openDetail('stand')">
         <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--teal)"><path d="M12 2a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm-1 5h2v15h-2zM7 9l-3 2 1 2 3-2zm10 0l3 2-1 2-3-2z"/></svg><span class="tile-name">Stand</span></div>
         <div class="tile-value">10<span class="tile-unit">hrs</span></div>
       </div>
@@ -463,7 +507,7 @@
 
     <div class="card">
       <div class="card-title">Workouts</div>
-      <div class="workout">
+      <div class="workout tappable" onclick="openDetail('workout')">
         <div class="workout-badge"><svg viewBox="0 0 24 24" fill="var(--green)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg></div>
         <div class="workout-main">
           <div class="workout-name">Running</div>
@@ -473,7 +517,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('stepsTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps — 7 Days</span></div>
       <div class="bars">
         <div class="bar" style="height:62%;background:var(--blue)"></div>
@@ -487,7 +531,7 @@
       <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
     </div>
 
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('energyTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories — 7 Days</span></div>
       <div class="bars">
         <div class="bar" style="height:64%;background:var(--orange)"></div>
@@ -517,7 +561,7 @@
       <button>30 Days</button>
     </div>
 
-    <div class="card line-chart">
+    <div class="card line-chart tappable" onclick="openDetail('recoveryTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Recovery</span></div>
       <svg viewBox="0 0 300 150" preserveAspectRatio="none">
         <polygon fill="rgba(10,132,255,0.15)" points="10,52 58,46 106,62 154,32 202,50 250,34 290,38 290,150 10,150"/>
@@ -526,7 +570,7 @@
       </svg>
     </div>
 
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('sleepTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">Sleep Duration</span></div>
       <div class="bars" style="height:120px">
         <div class="bar" style="height:69%;background:var(--indigo)"></div>
@@ -539,7 +583,7 @@
       </div>
     </div>
 
-    <div class="card line-chart">
+    <div class="card line-chart tappable" onclick="openDetail('rhrTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting Heart Rate</span></div>
       <svg viewBox="0 0 300 120" preserveAspectRatio="none">
         <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
@@ -547,7 +591,7 @@
       </svg>
     </div>
 
-    <div class="card line-chart">
+    <div class="card line-chart tappable" onclick="openDetail('hrvTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV</span></div>
       <svg viewBox="0 0 300 120" preserveAspectRatio="none">
         <polygon fill="rgba(48,209,88,0.15)" points="10,72 58,60 106,64 154,52 202,40 250,44 290,32 290,120 10,120"/>
@@ -556,7 +600,7 @@
       </svg>
     </div>
 
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('stepsTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps</span></div>
       <div class="bars" style="height:120px">
         <div class="bar" style="height:62%;background:var(--blue)"></div>
@@ -569,7 +613,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('energyTrend')">
       <div class="chart-head"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories</span></div>
       <div class="bars" style="height:120px">
         <div class="bar" style="height:64%;background:var(--orange)"></div>
@@ -602,7 +646,7 @@
     </div>
 
     <div class="group-title">Health Status</div>
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('aboutStatus')">
       <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--orange)">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--orange)"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6zm0 6a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-3 0v-3A1.5 1.5 0 0 1 12 8zm0 9.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
         Not a medical diagnosis
@@ -612,7 +656,7 @@
       </div>
     </div>
     <div class="group">
-      <div class="row">
+      <div class="row tappable" onclick="openDetail('aboutStatus')">
         <div class="row-icon"><svg viewBox="0 0 24 24" fill="var(--secondary)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2c0-3 3-2.7 3-5a2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 2.5-3 2.8-3 5z"/></svg></div>
         <div class="row-label">How Your Status Is Estimated</div>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--tertiary)"><path d="M9 6l6 6-6 6"/></svg>
@@ -620,7 +664,7 @@
     </div>
 
     <div class="group-title">How Recovery Works</div>
-    <div class="card">
+    <div class="card tappable" onclick="openDetail('recovery')">
       <div style="font-size:15px;color:var(--secondary);line-height:1.4">
         The Recovery score (0–100) starts at 70 and adjusts using how far today's sleep, HRV, resting heart rate, and activity load sit from your personal 14-day baseline (a z-score). Every weight is tunable in the calculation layer.
       </div>
@@ -633,6 +677,17 @@
     </div>
 
   </div>
+</div>
+
+<!-- ════════════ REUSABLE DETAIL OVERLAY ════════════ -->
+<div id="detail-overlay" class="detail-overlay">
+  <div class="detail-nav">
+    <button class="detail-back" onclick="closeDetail()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      Back
+    </button>
+  </div>
+  <div id="detail-scroll" class="detail-scroll"></div>
 </div>
 
 <!-- ════════════ TAB BAR ════════════ -->
@@ -664,6 +719,7 @@
 </nav>
 
 <script>
+  // ── Tab switching ──
   function switchTab(name, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -677,6 +733,353 @@
       b.classList.add('on');
     });
   });
+
+  // ── Reusable metric-detail data ──
+  // Mirrors the native HealthMetricType + MetricDetailContent system. Each entry
+  // is rendered by renderDetail() into the same six-card layout the app uses.
+  const NOT_ENOUGH = "Not enough baseline data yet. Keep wearing your device for a couple of weeks so the app can learn your usual range.";
+  const C = { blue:'var(--blue)', green:'var(--green)', indigo:'var(--indigo)', pink:'var(--pink)',
+              orange:'var(--orange)', teal:'var(--teal)', red:'var(--red)', purple:'var(--purple)',
+              yellow:'var(--yellow)', secondary:'var(--secondary)' };
+
+  const SLEEP_PTS  = [{l:'M',v:6.9},{l:'T',v:7.4},{l:'W',v:6.6},{l:'T',v:7.8},{l:'F',v:7.1},{l:'S',v:7.6},{l:'S',v:7.4}];
+  const RHR_PTS    = [{l:'M',v:59},{l:'T',v:58},{l:'W',v:57},{l:'T',v:58},{l:'F',v:56},{l:'S',v:57},{l:'S',v:56}];
+  const HRV_PTS    = [{l:'M',v:40},{l:'T',v:42},{l:'W',v:41},{l:'T',v:43},{l:'F',v:45},{l:'S',v:44},{l:'S',v:46}];
+  const STEP_PTS   = [{l:'M',v:6900},{l:'T',v:8800},{l:'W',v:5400},{l:'T',v:9600},{l:'F',v:7100},{l:'S',v:10200},{l:'S',v:8241}];
+  const ENERGY_PTS = [{l:'M',v:410},{l:'T',v:520},{l:'W',v:360},{l:'T',v:560},{l:'F',v:430},{l:'S',v:600},{l:'S',v:480}];
+  const REC_PTS    = [{l:'M',v:71},{l:'T',v:74},{l:'W',v:68},{l:'T',v:80},{l:'F',v:73},{l:'S',v:79},{l:'S',v:78}];
+
+  const METRIC_DETAILS = {
+    recovery: {
+      title:'Recovery', icon:'❤️', accent:C.green, value:'30', unit:'of 100',
+      status:'Unusual strain', statusColor:C.red,
+      rows:[['Status','Unusual strain'],['Confidence','High'],['Readiness','Very low']],
+      explanation:"Recovery is an overall estimate of how recovered and ready your body looks today. It combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
+      trend:{points:REC_PTS, color:C.blue},
+      interpretation:"Today's data sits outside your usual baseline. Higher recovery means your body looks more ready for strain; lower recovery suggests prioritizing rest, easier training, and good sleep tonight.",
+      improve:["Protect 7–9 hours of sleep on a consistent schedule.","Balance hard training days with easier recovery days.","Limit alcohol and late caffeine; stay hydrated."],
+      source:'Apple Health'
+    },
+    bodyBattery: {
+      title:'Body Battery', icon:'⚡️', accent:C.teal, value:'53', unit:'of 100',
+      status:'Moderate', statusColor:C.teal, rows:[['Confidence','High']],
+      explanation:"Body Battery estimates how much energy you have available right now. It goes up with good sleep and recovery (higher HRV) and goes down with strain and activity. Think of it as a rough fuel gauge for the day.",
+      trend:null,
+      interpretation:"A higher value means more energy available; a lower value suggests pacing yourself and recharging with rest and sleep.",
+      improve:["Bank good sleep — it's the biggest recharge.","Take short breaks and walks instead of long pushes.","Avoid heavy strain when the battery is already low."],
+      source:'Apple Health'
+    },
+    fatigue: {
+      title:'Fatigue', icon:'🪫', accent:C.orange, value:'83', unit:'of 100',
+      status:'High', statusColor:C.red,
+      explanation:"Fatigue estimates how tired your data looks today. It rises when sleep is short, HRV is low, resting heart rate is elevated, or recent activity load has been high relative to your usual baseline.",
+      trend:null,
+      interpretation:"Lower fatigue is better. A high reading suggests your body is carrying load — consider an easier day.",
+      improve:["Prioritize an early, consistent bedtime.","Keep an easy or rest day when fatigue is high.","Manage stress with light movement and downtime."]
+    },
+    strain: {
+      title:'Strain', icon:'🔥', accent:C.orange, value:'5', unit:'of 100',
+      status:'Low', statusColor:C.green,
+      explanation:"Strain estimates the physical load placed on your body today from activity — steps, active energy, exercise minutes, and workouts — compared with your typical day.",
+      trend:null,
+      interpretation:"Moderate strain is healthy. Very high strain repeated day after day without recovery can hold back your progress.",
+      improve:["Follow harder days with lighter ones.","Fuel and hydrate around demanding sessions.","Let recovery guide how hard you go."]
+    },
+    illness: {
+      title:'Possible Illness Signal', icon:'🩺', accent:C.red, value:'50', unit:'of 100',
+      status:'Moderate', statusColor:C.orange, rows:[['Confidence','High']],
+      explanation:"A possible illness signal appears when several metrics drift outside your usual baseline at the same time (for example resting heart rate up while HRV is down). It is a wellness signal only — not a diagnosis.",
+      trend:null,
+      interpretation:"A higher signal simply means today's data sits further from your usual baseline. It is not a diagnosis. If you feel unwell, rest and consider speaking with a healthcare professional.",
+      improve:["Rest and keep activity easy until you feel normal.","Hydrate, eat well, and sleep extra if you can.","If symptoms appear, contact a healthcare professional."]
+    },
+    sleep: {
+      title:'Sleep', icon:'🛌', accent:C.indigo, value:'7h 22m', unit:'',
+      status:'Normal', statusColor:C.blue,
+      rows:[['Time in bed','7h 48m'],['Efficiency','94%'],['Bedtime','10:48 PM'],['Wake','6:10 AM'],['Sleep score','84']],
+      explanation:"Sleep shows how long you actually slept last night, how long you were in bed, your sleep efficiency, and the breakdown of your sleep stages. Consistent, sufficient sleep is the single biggest driver of recovery.",
+      trend:{points:SLEEP_PTS, color:C.indigo, unit:'h'},
+      interpretation:"Most adults do best with about 7–9 hours. Sleeping well below your own average is a good reason to wind down earlier tonight.",
+      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
+      source:'Apple Health'
+    },
+    sleepScore: {
+      title:'Sleep Score', icon:'🌙', accent:C.indigo, value:'84', unit:'of 100',
+      status:'Excellent', statusColor:C.green, rows:[['Sleep duration','7h 22m'],['Awake','12m']],
+      explanation:"Sleep Score (0–100) summarizes the quality of last night's sleep. It is based on total sleep duration, bedtime consistency, time spent awake, and the balance of your deep, REM, and core sleep stages.",
+      trend:null,
+      interpretation:"A higher score reflects longer, more consistent, less interrupted sleep with a healthy stage balance.",
+      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
+      source:'Apple Health'
+    },
+    sleepConsistency: {
+      title:'Sleep Consistency', icon:'🕰️', accent:C.teal, value:'7.3h', unit:'avg',
+      status:'Consistent', statusColor:C.green, rows:[['Last night','7h 22m'],['vs 7-day avg','+0.1h']],
+      explanation:"Sleep consistency compares last night's duration and timing against your recent 7-day average. Going to bed and waking at similar times each day helps stabilize your recovery.",
+      trend:{points:SLEEP_PTS, color:C.teal, unit:'h'},
+      interpretation:"Staying close to your average duration and bedtime supports steadier recovery. Large swings can leave you feeling off.",
+      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed."]
+    },
+    deep: {
+      title:'Deep Sleep', icon:'💤', accent:C.indigo, value:'1h 47m', unit:'',
+      status:'24% of night', statusColor:C.indigo, rows:[['Percent of sleep','24%']],
+      explanation:"Deep sleep (slow-wave sleep) is when the body does most of its physical repair — muscle recovery, immune support, and hormone regulation. It usually makes up roughly 13–23% of a night.",
+      trend:null,
+      interpretation:"Last night this stage was 1h 47m, about 24% of your total sleep. Stage amounts vary night to night — look at the trend over time rather than any single night.",
+      improve:["Keep the room cool and dark.","Get daytime movement and sunlight.","Avoid alcohol, which suppresses deep sleep."],
+      source:'Apple Health'
+    },
+    rem: {
+      title:'REM Sleep', icon:'👁️', accent:C.teal, value:'1h 45m', unit:'',
+      status:'24% of night', statusColor:C.teal, rows:[['Percent of sleep','24%']],
+      explanation:"REM sleep supports memory, learning, and mood regulation. It usually makes up roughly 20–25% of a night and tends to increase toward morning.",
+      trend:null,
+      interpretation:"Last night this stage was 1h 45m, about 24% of your total sleep. Stage amounts vary night to night — look at the trend over time rather than any single night.",
+      improve:["Allow enough total sleep — REM is heaviest near morning.","Keep a steady wake time.","Limit alcohol, which reduces REM."],
+      source:'Apple Health'
+    },
+    core: {
+      title:'Core Sleep', icon:'🌑', accent:C.blue, value:'3h 50m', unit:'',
+      status:'52% of night', statusColor:C.blue, rows:[['Percent of sleep','52%']],
+      explanation:"Core (light) sleep is the largest portion of the night and acts as the bridge between deeper stages. It still plays an important role in recovery and memory.",
+      trend:null,
+      interpretation:"Last night this stage was 3h 50m, about 52% of your total sleep. Stage amounts vary night to night — look at the trend over time rather than any single night.",
+      improve:["Aim for sufficient total time in bed.","Reduce nighttime disruptions and noise."],
+      source:'Apple Health'
+    },
+    awake: {
+      title:'Awake Time', icon:'☀️', accent:C.yellow, value:'12m', unit:'',
+      status:'3% of night', statusColor:C.yellow, rows:[['Percent of sleep','3%']],
+      explanation:"Awake time is the time you spent awake after first falling asleep. A small amount is completely normal; a lot of awake time can lower sleep efficiency and your sleep score.",
+      trend:null,
+      interpretation:"Last night this was 12m, about 3% of your total sleep. A little awake time is normal — caffeine, alcohol, late screens, or a warm room can all add to it.",
+      improve:["Keep the bedroom cool, dark, and quiet.","Avoid late caffeine and alcohol.","Get up at a consistent time each morning."],
+      source:'Apple Health'
+    },
+    rhr: {
+      title:'Resting Heart Rate', icon:'❤️', accent:C.pink, value:'56', unit:'bpm',
+      status:'Normal', statusColor:C.blue, rows:[['7-day baseline','58 bpm']],
+      explanation:"Resting heart rate is your heart rate at complete rest, usually measured overnight. A lower resting heart rate generally reflects good fitness and recovery.",
+      trend:{points:RHR_PTS, color:C.pink, unit:' bpm', baseline:58},
+      interpretation:"A resting heart rate elevated above your baseline can reflect poor recovery, stress, illness, alcohol, dehydration, or hard training. Lower than usual is generally a good sign.",
+      improve:["Prioritize sleep and hydration.","Limit alcohol and late caffeine.","Build easy aerobic fitness over time."],
+      source:'Apple Health'
+    },
+    hrv: {
+      title:'Heart Rate Variability', icon:'〰️', accent:C.green, value:'44', unit:'ms',
+      status:'Normal', statusColor:C.blue, rows:[['7-day baseline','41 ms']],
+      explanation:"Heart rate variability (HRV) measures the small beat-to-beat variation in your heart rhythm. Higher HRV usually suggests better recovery and a relaxed nervous system, while lower HRV can suggest stress or fatigue.",
+      trend:{points:HRV_PTS, color:C.green, unit:' ms', baseline:41},
+      interpretation:"HRV above your baseline usually reflects good recovery. HRV well below baseline can reflect stress, fatigue, illness, alcohol, or insufficient sleep.",
+      improve:["Protect consistent, sufficient sleep.","Manage stress with breathing or light movement.","Limit alcohol and overtraining."],
+      source:'Apple Health'
+    },
+    avgHR: {
+      title:'Average Heart Rate', icon:'💗', accent:C.pink, value:'68', unit:'bpm',
+      explanation:"Average heart rate is your mean heart rate across the day, including movement and activity. It naturally rises with exertion, stress, and caffeine.",
+      trend:null,
+      interpretation:"A higher average can reflect a more active or more stressful day. Compare it with how hard you actually worked.",
+      improve:["Build aerobic base with easy cardio.","Manage stress and caffeine intake.","Stay hydrated."],
+      source:'Apple Health'
+    },
+    walkingHR: {
+      title:'Walking Heart Rate', icon:'🚶', accent:C.teal, value:'102', unit:'bpm',
+      explanation:"Walking heart rate is your average heart rate while walking at a normal pace. Over time, a lower walking heart rate at the same effort can indicate improving fitness.",
+      trend:null,
+      interpretation:"At a steady pace, a lower walking heart rate over time often signals improving fitness.",
+      improve:["Keep up regular easy-paced walks.","Build aerobic fitness gradually.","Stay hydrated and well-rested."],
+      source:'Apple Health'
+    },
+    steps: {
+      title:'Steps', icon:'👟', accent:C.orange, value:'8,241', unit:'',
+      status:'On track', statusColor:C.green, rows:[['7-day avg','7,813'],['vs 7-day avg','105%']],
+      explanation:"Steps count how much you've moved on foot today. Regular steps support cardiovascular health, recovery, and a stable mood.",
+      trend:{points:STEP_PTS, color:C.orange, baseline:7813},
+      interpretation:"More steps generally support recovery and mood. Very high steps on top of hard training adds to your load.",
+      improve:["Take short walks through the day.","Use stairs and walking meetings when you can.","Set a realistic daily target and build up."],
+      source:'Apple Health'
+    },
+    activeEnergy: {
+      title:'Active Energy', icon:'🔥', accent:C.pink, value:'480', unit:'kcal',
+      rows:[['7-day avg','471 kcal'],['vs 7-day avg','102%']],
+      explanation:"Active energy is the calories you've burned through movement and exercise today, on top of your baseline resting metabolism.",
+      trend:{points:ENERGY_PTS, color:C.pink, unit:' kcal', baseline:471},
+      interpretation:"Higher active energy means a more demanding day, which adds to strain and lowers tomorrow's recovery if you don't rest.",
+      improve:["Add movement you enjoy and can sustain.","Mix easy and harder days.","Recover well after demanding days."],
+      source:'Apple Health'
+    },
+    exercise: {
+      title:'Exercise Minutes', icon:'🏃', accent:C.green, value:'24', unit:'min',
+      status:'Moderate', statusColor:C.blue,
+      explanation:"Exercise minutes count the time spent at a brisk-walk intensity or above. They contribute to your activity load and overall fitness.",
+      trend:null,
+      interpretation:"Regular exercise minutes build fitness. Balance hard days with easier ones so you keep recovering.",
+      improve:["Aim for regular brisk activity most days.","Increase gradually to avoid overload.","Pair effort with good recovery."],
+      source:'Apple Health'
+    },
+    stand: {
+      title:'Stand Hours', icon:'🧍', accent:C.teal, value:'10', unit:'hrs',
+      status:'On track', statusColor:C.green,
+      explanation:"Stand hours count how many hours today you stood up and moved for at least a minute. Breaking up long sitting periods supports circulation and energy.",
+      trend:null,
+      interpretation:"Aim to stand and move most hours of the day. Long unbroken sitting can leave you feeling sluggish.",
+      improve:["Stand and move for a minute each hour.","Take walking breaks during long sitting.","Set hourly stand reminders."],
+      source:'Apple Health'
+    },
+    activityLoad: {
+      title:'Activity Load', icon:'📊', accent:C.teal, value:'Moderate', unit:'',
+      status:'Moderate', statusColor:C.teal, rows:[['Active energy today','480 kcal']],
+      explanation:"Activity load is a qualitative estimate of how demanding your recent movement has been, drawn from active energy, exercise minutes, and steps. High load is factored into recovery and strain.",
+      trend:null,
+      interpretation:"Light to moderate load is sustainable. Sustained high load without recovery can lower readiness.",
+      improve:["Alternate higher and lower load days.","Let recovery scores guide intensity.","Refuel and hydrate after hard days."]
+    },
+    workout: {
+      title:'Workout', icon:'🏃', accent:C.orange, value:'Running', unit:'',
+      status:'28 min', statusColor:C.orange, rows:[['Duration','28 min'],['Active energy','310 kcal'],['Started','7:02 AM']],
+      explanation:"A summary of a single workout — its type, duration, and the active energy burned during the session.",
+      trend:null,
+      interpretation:"Running for 28 min, burning about 310 kcal. Use your workouts alongside recovery — stacking hard sessions on low-recovery days increases fatigue.",
+      improve:["Schedule hard sessions on higher-recovery days.","Warm up, cool down, and refuel.","Build volume gradually."],
+      source:'Apple Health'
+    },
+    aboutStatus: {
+      title:'How Your Status Is Estimated', icon:'🛡️', accent:C.orange, value:'Personal trend', unit:'',
+      status:'Not a diagnosis', statusColor:C.orange,
+      explanation:"Instead of generic “normal” numbers, the app learns your personal baseline over the last 14 days and measures how far today sits from it using a z-score (today minus your average, divided by your variation). Resting heart rate, HRV, sleep duration, sleep consistency, and activity load are each compared this way, then combined into Recovery, Body Battery, Fatigue, Strain, and the illness signal.",
+      trend:null,
+      interpretation:"These scores are personal trend estimates only — they compare today against your own recent baseline. They do not diagnose any medical condition and are not medical advice. A “possible illness signal” means your data is outside your usual baseline, not that you are sick.",
+      improve:["Keep wearing your device so the baseline stays accurate.","Treat low confidence as “still learning,” not a verdict.","If you feel unwell, talk to a qualified healthcare professional."]
+    },
+    // Trends-page chart-led details (reuse metric copy, lead with the chart)
+    recoveryTrend: {
+      title:'Recovery', icon:'❤️', accent:C.blue, value:'78', unit:'of 100',
+      explanation:"Recovery combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
+      trend:{points:REC_PTS, color:C.blue},
+      interpretation:"Watch the multi-day trend rather than any single day. A steady or rising line means you're recovering well; a falling line suggests accumulating fatigue.",
+      improve:["Protect 7–9 hours of sleep on a consistent schedule.","Balance hard training days with easier recovery days.","Limit alcohol and late caffeine; stay hydrated."],
+      source:'Apple Health'
+    },
+    sleepTrend: {
+      title:'Sleep', icon:'🛌', accent:C.indigo, value:'7h 18m', unit:'avg',
+      explanation:"Your sleep duration over the last several days. Consistent, sufficient sleep is the single biggest driver of recovery.",
+      trend:{points:SLEEP_PTS, color:C.indigo, unit:'h'},
+      interpretation:"Look for a steady line near your target. Repeated short nights are the most common cause of low recovery.",
+      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
+      source:'Apple Health'
+    },
+    rhrTrend: {
+      title:'Resting Heart Rate', icon:'❤️', accent:C.pink, value:'57', unit:'avg bpm',
+      explanation:"Your resting heart rate over the last several days. A lower, stable resting heart rate generally reflects good fitness and recovery.",
+      trend:{points:RHR_PTS, color:C.pink, unit:' bpm'},
+      interpretation:"A rising multi-day trend can reflect poor recovery, stress, illness, alcohol, dehydration, or hard training.",
+      improve:["Prioritize sleep and hydration.","Limit alcohol and late caffeine.","Build easy aerobic fitness over time."],
+      source:'Apple Health'
+    },
+    hrvTrend: {
+      title:'Heart Rate Variability', icon:'〰️', accent:C.green, value:'43', unit:'avg ms',
+      explanation:"Your HRV over the last several days. Higher HRV usually suggests better recovery; lower HRV can suggest stress or fatigue.",
+      trend:{points:HRV_PTS, color:C.green, unit:' ms'},
+      interpretation:"A rising trend usually reflects improving recovery; a sustained drop can signal stress, fatigue, illness, or overtraining.",
+      improve:["Protect consistent, sufficient sleep.","Manage stress with breathing or light movement.","Limit alcohol and overtraining."],
+      source:'Apple Health'
+    },
+    stepsTrend: {
+      title:'Steps', icon:'👟', accent:C.orange, value:'8,034', unit:'avg',
+      explanation:"Your daily steps over the last several days. Regular steps support cardiovascular health, recovery, and a stable mood.",
+      trend:{points:STEP_PTS, color:C.orange},
+      interpretation:"Aim for a consistent base of daily movement. Big spikes on top of hard training add to your load.",
+      improve:["Take short walks through the day.","Use stairs and walking meetings when you can.","Set a realistic daily target and build up."],
+      source:'Apple Health'
+    },
+    energyTrend: {
+      title:'Active Energy', icon:'🔥', accent:C.orange, value:'480', unit:'avg kcal',
+      explanation:"Your active calories over the last several days, burned through movement and exercise on top of your resting metabolism.",
+      trend:{points:ENERGY_PTS, color:C.orange, unit:' kcal'},
+      interpretation:"Consistently high energy expenditure without recovery days adds to strain and lowers recovery.",
+      improve:["Add movement you enjoy and can sustain.","Mix easy and harder days.","Recover well after demanding days."],
+      source:'Apple Health'
+    }
+  };
+
+  // ── Detail rendering ──
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function renderTrend(t){
+    if(!t || !t.points || !t.points.length){
+      return '<div class="not-enough">'+NOT_ENOUGH+'</div>';
+    }
+    const max = Math.max.apply(null, t.points.map(p=>p.v));
+    const bars = t.points.map(p =>
+      '<div class="bar" style="height:'+Math.max(6, Math.round(p.v/max*100))+'%;background:'+t.accentColor+'"></div>'
+    ).join('');
+    const axis = t.points.map(p => '<span>'+esc(p.l)+'</span>').join('');
+    return '<div class="bars" style="height:180px">'+bars+'</div><div class="axis">'+axis+'</div>';
+  }
+
+  function renderDetail(d){
+    let html = '';
+    // Header card
+    html += '<div class="card card-lg">';
+    html += '<div class="detail-header-row">';
+    html += '<div class="detail-badge" style="background:'+hexShade(d.accent)+';">'+ (d.icon||'•') +'</div>';
+    html += '<div class="detail-htitle">'+esc(d.title)+'</div>';
+    if(d.status){ html += '<div class="detail-status" style="color:'+(d.statusColor||C.secondary)+';background:'+hexShade(d.statusColor||C.secondary)+';">'+esc(d.status)+'</div>'; }
+    html += '</div>';
+    html += '<div class="detail-value">'+esc(d.value)+ (d.unit ? '<span class="u">'+esc(d.unit)+'</span>' : '') +'</div>';
+    if(d.rows && d.rows.length){
+      html += '<div class="detail-rows">';
+      d.rows.forEach(r => { html += '<div class="dr"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>'; });
+      html += '</div>';
+    }
+    html += '</div>';
+    // Explanation
+    html += section('What it means', '<div class="section-body">'+esc(d.explanation)+'</div>');
+    // Trend
+    const t = d.trend ? Object.assign({}, d.trend, {accentColor: d.trend.color || d.accent}) : null;
+    html += section('Trend', renderTrend(t));
+    // Interpretation
+    html += section('Why this reading', '<div class="section-body">'+esc(d.interpretation)+'</div>');
+    // How to improve
+    let imp = (d.improve||[]).map(x =>
+      '<div class="improve-item"><span class="chk" style="color:'+d.accent+'">✓</span><span>'+esc(x)+'</span></div>'
+    ).join('');
+    html += section('How to improve', imp);
+    // Source
+    if(d.source){
+      html += section('Source', '<div class="detail-rows" style="border-top:none;margin-top:0;padding-top:0"><div class="dr"><span class="k">From</span><span class="v">'+esc(d.source)+'</span></div></div>');
+    }
+    return html;
+  }
+
+  function section(title, body){
+    return '<div class="card"><div class="section-title">'+esc(title)+'</div>'+body+'</div>';
+  }
+
+  // Builds a translucent background tint from a CSS var() color reference.
+  function hexShade(varRef){
+    const map = {
+      'var(--blue)':'rgba(10,132,255,0.15)','var(--green)':'rgba(48,209,88,0.15)',
+      'var(--indigo)':'rgba(94,92,230,0.15)','var(--pink)':'rgba(255,100,130,0.15)',
+      'var(--orange)':'rgba(255,159,10,0.15)','var(--teal)':'rgba(100,210,255,0.15)',
+      'var(--red)':'rgba(255,69,58,0.15)','var(--purple)':'rgba(191,90,242,0.15)',
+      'var(--yellow)':'rgba(255,214,10,0.15)','var(--secondary)':'rgba(152,152,159,0.15)'
+    };
+    return map[varRef] || 'rgba(152,152,159,0.15)';
+  }
+
+  function openDetail(key){
+    const d = METRIC_DETAILS[key];
+    if(!d){ return; }
+    document.getElementById('detail-scroll').innerHTML = renderDetail(d);
+    document.getElementById('detail-scroll').scrollTo(0,0);
+    document.getElementById('detail-overlay').classList.add('open');
+  }
+  function closeDetail(){
+    document.getElementById('detail-overlay').classList.remove('open');
+  }
+  // Browser back button closes the detail overlay if it's open.
+  window.addEventListener('keydown', e => { if(e.key === 'Escape') closeDetail(); });
 </script>
 </body>
 </html>

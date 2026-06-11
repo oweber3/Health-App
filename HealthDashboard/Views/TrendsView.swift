@@ -18,12 +18,26 @@ struct TrendsView: View {
                     if vm.isLoading {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
-                        recoveryChart
-                        sleepChart
-                        rhrChart
-                        hrvChart
-                        stepsChart
-                        energyChart
+                        TappableChartCard(detail: .recoveryTrend(
+                            labels: vm.recoverySeries.map { $0.date.weekdayAbbreviation },
+                            scores: vm.recoverySeries.map { $0.score })) {
+                            recoveryChart
+                        }
+                        TappableChartCard(detail: .sleepTrend(vm.sleepTrends)) {
+                            sleepChart
+                        }
+                        TappableChartCard(detail: .rhrTrend(vm.heartTrends)) {
+                            rhrChart
+                        }
+                        TappableChartCard(detail: .hrvTrend(vm.heartTrends)) {
+                            hrvChart
+                        }
+                        TappableChartCard(detail: .stepsTrend(vm.activityTrends)) {
+                            stepsChart
+                        }
+                        TappableChartCard(detail: .energyTrend(vm.activityTrends)) {
+                            energyChart
+                        }
                     }
                 }
                 .padding()

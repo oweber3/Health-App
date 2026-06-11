@@ -40,7 +40,12 @@ struct DashboardView: View {
                 TodayStatusCard(result: status)
                 WhyFactorsCard(insights: status.insights)
             } else if let score = vm.recoveryScore {
-                RecoveryScoreCard(score: score)
+                NavigationLink {
+                    MetricDetailView(content: .recovery(score: score))
+                } label: {
+                    RecoveryScoreCard(score: score)
+                }
+                .buttonStyle(.plain)
             } else {
                 NoDataCard(message: "Recovery score unavailable")
             }
@@ -73,51 +78,59 @@ struct DashboardView: View {
     // MARK: - Metric cards
 
     private var sleepCard: some View {
-        MetricCard(title: "Sleep",
+        TappableMetricCard(title: "Sleep",
                    value: vm.sleepMetrics?.totalSleepDuration.hoursAndMinutes ?? "--",
-                   symbol: "bed.double.fill", color: .indigo)
+                   symbol: "bed.double.fill", color: .indigo,
+                   detail: .sleep(vm.sleepMetrics, avgHours: nil, trends: []))
     }
 
     private var sleepScoreCard: some View {
-        MetricCard(title: "Sleep Score",
+        TappableMetricCard(title: "Sleep Score",
                    value: vm.sleepMetrics.map { "\($0.score)" } ?? "--",
-                   symbol: "moon.stars.fill", color: .indigo)
+                   symbol: "moon.stars.fill", color: .indigo,
+                   detail: .sleepScore(vm.sleepMetrics))
     }
 
     private var restingHRCard: some View {
-        MetricCard(title: "Resting Heart Rate",
+        TappableMetricCard(title: "Resting Heart Rate",
                    value: vm.heartMetrics?.restingHeartRate.map { "\(Int($0))" } ?? "--",
-                   unit: "bpm", symbol: "heart.fill", color: .pink)
+                   unit: "bpm", symbol: "heart.fill", color: .pink,
+                   detail: .restingHeartRate(value: vm.heartMetrics?.restingHeartRate, baseline: nil, trends: []))
     }
 
     private var hrvCard: some View {
-        MetricCard(title: "HRV",
+        TappableMetricCard(title: "HRV",
                    value: vm.heartMetrics?.hrv.map { "\(Int($0))" } ?? "--",
-                   unit: "ms", symbol: "waveform.path.ecg", color: .green)
+                   unit: "ms", symbol: "waveform.path.ecg", color: .green,
+                   detail: .hrv(value: vm.heartMetrics?.hrv, baseline: nil, trends: []))
     }
 
     private var stepsCard: some View {
-        MetricCard(title: "Steps",
+        TappableMetricCard(title: "Steps",
                    value: vm.activityMetrics?.steps.formatted() ?? "--",
-                   symbol: "figure.walk", color: .blue)
+                   symbol: "figure.walk", color: .blue,
+                   detail: .steps(today: vm.activityMetrics?.steps, avg: nil, trends: []))
     }
 
     private var activeEnergyCard: some View {
-        MetricCard(title: "Active Energy",
+        TappableMetricCard(title: "Active Energy",
                    value: vm.activityMetrics.map { "\(Int($0.activeEnergyBurned))" } ?? "--",
-                   unit: "kcal", symbol: "flame.fill", color: .orange)
+                   unit: "kcal", symbol: "flame.fill", color: .orange,
+                   detail: .activeEnergy(today: vm.activityMetrics?.activeEnergyBurned, avg: nil, trends: []))
     }
 
     private var exerciseCard: some View {
-        MetricCard(title: "Exercise Minutes",
+        TappableMetricCard(title: "Exercise Minutes",
                    value: vm.activityMetrics.map { "\($0.exerciseMinutes)" } ?? "--",
-                   unit: "min", symbol: "figure.run", color: .green)
+                   unit: "min", symbol: "figure.run", color: .green,
+                   detail: .exerciseMinutes(today: vm.activityMetrics?.exerciseMinutes))
     }
 
     private var activityLoadCard: some View {
-        MetricCard(title: "Activity Load",
+        TappableMetricCard(title: "Activity Load",
                    value: vm.activityLoadLabel,
-                   symbol: "gauge.medium", color: .teal)
+                   symbol: "gauge.medium", color: .teal,
+                   detail: .activityLoad(label: vm.activityLoadLabel, kcal: vm.activityMetrics?.activeEnergyBurned))
     }
 }
 

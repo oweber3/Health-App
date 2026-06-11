@@ -12,8 +12,12 @@ struct HeartView: View {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
                         todayMetricsGrid
-                        rhrTrendChart
-                        hrvTrendChart
+                        TappableChartCard(detail: .restingHeartRate(value: vm.todayMetrics?.restingHeartRate, baseline: vm.rhrBaseline, trends: vm.trends)) {
+                            rhrTrendChart
+                        }
+                        TappableChartCard(detail: .hrv(value: vm.todayMetrics?.hrv, baseline: vm.hrvBaseline, trends: vm.trends)) {
+                            hrvTrendChart
+                        }
                     }
                 }
                 .padding()
@@ -35,10 +39,18 @@ struct HeartView: View {
 
     private var todayMetricsGrid: some View {
         MetricGrid {
-            rhrCard
-            hrvCard
-            avgHRCard
-            walkingHRCard
+            TappableChartCard(detail: .restingHeartRate(value: vm.todayMetrics?.restingHeartRate, baseline: vm.rhrBaseline, trends: vm.trends)) {
+                rhrCard
+            }
+            TappableChartCard(detail: .hrv(value: vm.todayMetrics?.hrv, baseline: vm.hrvBaseline, trends: vm.trends)) {
+                hrvCard
+            }
+            TappableChartCard(detail: .averageHeartRate(value: vm.todayMetrics?.averageHeartRate)) {
+                avgHRCard
+            }
+            TappableChartCard(detail: .walkingHeartRate(value: vm.todayMetrics?.walkingHeartRateAverage)) {
+                walkingHRCard
+            }
         }
     }
 

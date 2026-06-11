@@ -11,9 +11,13 @@ struct SleepView: View {
                     if vm.isLoading && vm.todayMetrics == nil {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
-                        lastNightCard
+                        TappableChartCard(detail: .sleep(vm.todayMetrics, avgHours: vm.averageDurationHours, trends: vm.trends)) {
+                            lastNightCard
+                        }
                         sleepStagesCard
-                        sleepTrendChart
+                        TappableChartCard(detail: .sleep(vm.todayMetrics, avgHours: vm.averageDurationHours, trends: vm.trends)) {
+                            sleepTrendChart
+                        }
                         consistencyCard
                     }
                 }
@@ -98,14 +102,18 @@ struct SleepView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     SectionHeader(title: "Sleep Stages")
                     MetricGrid {
-                        MetricCard(title: "Deep", value: stages.deep.hoursAndMinutes,
-                                   unit: "", symbol: "zzz", color: .indigo)
-                        MetricCard(title: "REM", value: stages.rem.hoursAndMinutes,
-                                   unit: "", symbol: "eye.fill", color: .purple)
-                        MetricCard(title: "Core", value: stages.core.hoursAndMinutes,
-                                   unit: "", symbol: "moon.fill", color: .blue)
-                        MetricCard(title: "Awake", value: stages.awake.hoursAndMinutes,
-                                   unit: "", symbol: "sun.max.fill", color: .yellow)
+                        TappableMetricCard(title: "Deep", value: stages.deep.hoursAndMinutes,
+                                   symbol: "zzz", color: .indigo,
+                                   detail: .sleepStage(.deepSleep, duration: stages.deep, total: stages.total, date: vm.todayMetrics?.date))
+                        TappableMetricCard(title: "REM", value: stages.rem.hoursAndMinutes,
+                                   symbol: "eye.fill", color: .purple,
+                                   detail: .sleepStage(.remSleep, duration: stages.rem, total: stages.total, date: vm.todayMetrics?.date))
+                        TappableMetricCard(title: "Core", value: stages.core.hoursAndMinutes,
+                                   symbol: "moon.fill", color: .blue,
+                                   detail: .sleepStage(.coreSleep, duration: stages.core, total: stages.total, date: vm.todayMetrics?.date))
+                        TappableMetricCard(title: "Awake", value: stages.awake.hoursAndMinutes,
+                                   symbol: "sun.max.fill", color: .yellow,
+                                   detail: .sleepStage(.awakeTime, duration: stages.awake, total: stages.total, date: vm.todayMetrics?.date))
                     }
                 }
             }
@@ -161,9 +169,10 @@ struct SleepView: View {
                 let diffText = diff >= 0
                     ? "+\(String(format: "%.1f", diff))h vs. avg"
                     : "\(String(format: "%.1f", diff))h vs. avg"
-                MetricCard(title: "7-Day Average", value: "\(String(format: "%.1f", avg))h",
+                TappableMetricCard(title: "7-Day Average", value: "\(String(format: "%.1f", avg))h",
                            unit: "sleep", symbol: "chart.xyaxis.line", color: .teal,
-                           subtitle: diffText)
+                           subtitle: diffText,
+                           detail: .sleepConsistency(avgHours: avg, today: today))
             }
         }
     }
