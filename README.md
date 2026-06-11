@@ -14,7 +14,7 @@ All data is read locally from HealthKit and never leaves your device. There is n
 | **Sleep** | Last night's sleep breakdown, stages (deep/REM/core/awake), sleep score, and a 7-day chart |
 | **Heart** | Resting HR, HRV, average HR, walking HR, and 7-day trend charts |
 | **Activity** | Steps, active calories, exercise minutes, stand hours, workouts, and 7-day trends |
-| **Trends** | 7-day or 30-day charts for all metrics including the Body Battery score |
+| **Baseline** | Today vs your personal 14-day baseline — summary, cautious recommendation, and per-metric baseline cards with trend charts |
 | **Settings** | Permission status, scoring explanation, and a debug panel showing raw HealthKit values |
 
 ---
@@ -175,7 +175,7 @@ HealthDashboard/
 │   ├── SleepView.swift
 │   ├── HeartView.swift
 │   ├── ActivityView.swift
-│   ├── TrendsView.swift
+│   ├── BaselineView.swift
 │   ├── SettingsView.swift
 │   ├── HealthStatusExplanationView.swift  # Disclaimer + how-it-works
 │   └── Components/
@@ -188,7 +188,7 @@ HealthDashboard/
 │   ├── SleepViewModel.swift
 │   ├── HeartViewModel.swift
 │   ├── ActivityViewModel.swift
-│   └── TrendsViewModel.swift
+│   └── BaselineViewModel.swift
 ├── Services/
 │   ├── HealthKitManager.swift     # All HealthKit queries
 │   ├── HealthStatusEngine.swift   # Health Status orchestration

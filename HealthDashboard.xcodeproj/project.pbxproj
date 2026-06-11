@@ -18,12 +18,12 @@
 		A108 /* SleepViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A008 /* SleepViewModel.swift */; };
 		A109 /* HeartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A009 /* HeartViewModel.swift */; };
 		A110 /* ActivityViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A010 /* ActivityViewModel.swift */; };
-		A111 /* TrendsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A011 /* TrendsViewModel.swift */; };
+		A111 /* BaselineViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A011 /* BaselineViewModel.swift */; };
 		A112 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A012 /* DashboardView.swift */; };
 		A113 /* SleepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A013 /* SleepView.swift */; };
 		A114 /* HeartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A014 /* HeartView.swift */; };
 		A115 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A015 /* ActivityView.swift */; };
-		A116 /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A016 /* TrendsView.swift */; };
+		A116 /* BaselineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A016 /* BaselineView.swift */; };
 		A117 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A017 /* SettingsView.swift */; };
 		A118 /* MetricCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A018 /* MetricCardView.swift */; };
 		A119 /* RecoveryScoreCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A019 /* RecoveryScoreCardView.swift */; };
@@ -50,12 +50,12 @@
 		A008 /* SleepViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/SleepViewModel.swift"; sourceTree = "<group>"; };
 		A009 /* HeartViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/HeartViewModel.swift"; sourceTree = "<group>"; };
 		A010 /* ActivityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/ActivityViewModel.swift"; sourceTree = "<group>"; };
-		A011 /* TrendsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/TrendsViewModel.swift"; sourceTree = "<group>"; };
+		A011 /* BaselineViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/BaselineViewModel.swift"; sourceTree = "<group>"; };
 		A012 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/DashboardView.swift"; sourceTree = "<group>"; };
 		A013 /* SleepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/SleepView.swift"; sourceTree = "<group>"; };
 		A014 /* HeartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/HeartView.swift"; sourceTree = "<group>"; };
 		A015 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ActivityView.swift"; sourceTree = "<group>"; };
-		A016 /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/TrendsView.swift"; sourceTree = "<group>"; };
+		A016 /* BaselineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/BaselineView.swift"; sourceTree = "<group>"; };
 		A017 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/SettingsView.swift"; sourceTree = "<group>"; };
 		A018 /* MetricCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/MetricCardView.swift"; sourceTree = "<group>"; };
 		A019 /* RecoveryScoreCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/RecoveryScoreCardView.swift"; sourceTree = "<group>"; };
@@ -111,12 +111,12 @@
 				A008 /* SleepViewModel.swift */,
 				A009 /* HeartViewModel.swift */,
 				A010 /* ActivityViewModel.swift */,
-				A011 /* TrendsViewModel.swift */,
+				A011 /* BaselineViewModel.swift */,
 				A012 /* DashboardView.swift */,
 				A013 /* SleepView.swift */,
 				A014 /* HeartView.swift */,
 				A015 /* ActivityView.swift */,
-				A016 /* TrendsView.swift */,
+				A016 /* BaselineView.swift */,
 				A017 /* SettingsView.swift */,
 				A027 /* HealthStatusExplanationView.swift */,
 				A029 /* MetricDetailView.swift */,
@@ -229,12 +229,12 @@
 				A108 /* SleepViewModel.swift in Sources */,
 				A109 /* HeartViewModel.swift in Sources */,
 				A110 /* ActivityViewModel.swift in Sources */,
-				A111 /* TrendsViewModel.swift in Sources */,
+				A111 /* BaselineViewModel.swift in Sources */,
 				A112 /* DashboardView.swift in Sources */,
 				A113 /* SleepView.swift in Sources */,
 				A114 /* HeartView.swift in Sources */,
 				A115 /* ActivityView.swift in Sources */,
-				A116 /* TrendsView.swift in Sources */,
+				A116 /* BaselineView.swift in Sources */,
 				A117 /* SettingsView.swift in Sources */,
 				A127 /* HealthStatusExplanationView.swift in Sources */,
 				A129 /* MetricDetailView.swift in Sources */,

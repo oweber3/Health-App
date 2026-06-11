@@ -19,8 +19,8 @@ struct MainTabView: View {
                 .tabItem { Label("Heart", systemImage: "heart.fill") }
             ActivityView()
                 .tabItem { Label("Activity", systemImage: "figure.walk") }
-            TrendsView()
-                .tabItem { Label("Trends", systemImage: "chart.line.uptrend.xyaxis") }
+            BaselineView()
+                .tabItem { Label("Baseline", systemImage: "chart.xyaxis.line") }
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
         }
