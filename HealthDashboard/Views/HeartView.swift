@@ -12,6 +12,12 @@ struct HeartView: View {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
                         todayMetricsGrid
+                        if vm.todayMetrics?.restingHeartRate == nil {
+                            HealthEmptyStateView.restingHR
+                        }
+                        if vm.todayMetrics?.hrv == nil {
+                            HealthEmptyStateView.hrv
+                        }
                         TappableChartCard(detail: .restingHeartRate(value: vm.todayMetrics?.restingHeartRate, baseline: vm.rhrBaseline, trends: vm.trends)) {
                             rhrTrendChart
                         }

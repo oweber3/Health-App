@@ -12,6 +12,12 @@ struct ActivityView: View {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                     } else {
                         todayGrid
+                        if (vm.todayMetrics?.steps ?? 0) == 0 {
+                            HealthEmptyStateView.steps
+                        }
+                        if (vm.todayMetrics?.activeEnergyBurned ?? 0) == 0 {
+                            HealthEmptyStateView.activeEnergy
+                        }
                         workoutsSection
                         TappableChartCard(detail: .steps(today: vm.todayMetrics?.steps, avg: vm.weeklyAvgSteps, trends: vm.trends)) {
                             stepsTrendChart

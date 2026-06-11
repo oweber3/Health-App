@@ -93,7 +93,7 @@ struct SleepView: View {
                 .padding(18)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             } else {
-                NoDataCard(message: "No sleep data for last night")
+                HealthEmptyStateView.sleep
             }
         }
     }

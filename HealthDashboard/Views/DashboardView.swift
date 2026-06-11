@@ -3,6 +3,10 @@ import SwiftUI
 struct DashboardView: View {
     @StateObject private var vm = DashboardViewModel()
     @EnvironmentObject private var journal: HealthJournalStore
+    @AppStorage(AppSettingsKey.cardDensity) private var densityRaw = CardDensity.normal.rawValue
+
+    private var density: CardDensity { CardDensity(rawValue: densityRaw) ?? .normal }
+    private var compact: Bool { density.isCompact }
 
     var body: some View {
         NavigationStack {
@@ -31,15 +35,18 @@ struct DashboardView: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: density.sectionSpacing) {
             Text("Today")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
+            // 1. Recovery score   2. Today's Status   3. Main Factors
             if let status = vm.healthStatus {
                 RecoveryStatusCard(result: status)
                 TodayStatusCard(result: status)
-                WhyFactorsCard(insights: status.insights)
+                MainFactorsCard(statusInsights: status.insights,
+                                readinessInsights: vm.insights,
+                                compact: compact)
             } else if let score = vm.recoveryScore {
                 NavigationLink {
                     MetricDetailView(content: .recovery(score: score))
@@ -47,12 +54,18 @@ struct DashboardView: View {
                     RecoveryScoreCard(score: score)
                 }
                 .buttonStyle(.plain)
+                // Even without the full status engine result we can still show
+                // the merged readiness factors when present.
+                if !vm.insights.isEmpty {
+                    MainFactorsCard(statusInsights: [],
+                                    readinessInsights: vm.insights,
+                                    compact: compact)
+                }
             } else {
-                NoDataCard(message: "Recovery score unavailable")
+                HealthEmptyStateView.baseline
             }
 
-            dailyCheckInCard
-
+            // 4. Metric grid
             MetricGrid {
                 sleepCard
                 sleepScoreCard
@@ -64,9 +77,8 @@ struct DashboardView: View {
                 activityLoadCard
             }
 
-            if !vm.insights.isEmpty {
-                InsightsCard(insights: vm.insights)
-            }
+            // 5. Daily check-in + footer
+            dailyCheckInCard
 
             if let msg = vm.errorMessage {
                 Text(msg)

@@ -1,8 +1,14 @@
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage(AppSettingsKey.appAppearance) private var appearanceRaw = AppAppearance.system.rawValue
+
+    private var appearance: AppAppearance { AppAppearance(rawValue: appearanceRaw) ?? .system }
+
     var body: some View {
         MainTabView()
+            // System → nil (follow iOS); Light/Dark force the scheme app-wide.
+            .preferredColorScheme(appearance.colorScheme)
     }
 }
 

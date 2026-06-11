@@ -32,8 +32,11 @@ struct MetricCard: View {
     var color:    Color = .blue
     var subtitle: String? = nil
 
+    @AppStorage(AppSettingsKey.cardDensity) private var densityRaw = CardDensity.normal.rawValue
+    private var density: CardDensity { CardDensity(rawValue: densityRaw) ?? .normal }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: density.isCompact ? 6 : 10) {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
                     .font(.footnote.weight(.semibold))
@@ -41,6 +44,8 @@ struct MetricCard: View {
                 Text(title)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }
 
@@ -55,14 +60,16 @@ struct MetricCard: View {
                 }
             }
 
-            if let subtitle {
+            // Keep the value visible in compact mode; only the optional
+            // subtitle is dropped to shorten the card.
+            if let subtitle, !density.isCompact {
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
-        .cardSurface()
+        .frame(maxWidth: .infinity, minHeight: density.metricCardMinHeight, alignment: .leading)
+        .cardSurface(padding: density.cardPadding)
     }
 }
 

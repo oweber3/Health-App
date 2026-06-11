@@ -1,7 +1,16 @@
 import SwiftUI
 
+// MARK: - Readiness insights (merged)
+//
+// The standalone "Readiness Insights" card that previously lived here has been
+// merged into `MainFactorsCard` (see MainFactorsCard.swift), which now combines
+// the old "Why?" status factors and these readiness insights into one
+// scannable "Main Factors" section on the Dashboard.
+//
+// `InsightRow` is kept as a small, reusable bullet row in case other surfaces
+// want to render a single `HealthInsight`.
+
 /// A single readiness insight rendered as a calm, bullet-style row.
-/// Designed to sit inside a grouped insights card (see `InsightsCard`).
 struct InsightRow: View {
     let insight: HealthInsight
     var showsDivider: Bool = false
@@ -21,6 +30,7 @@ struct InsightRow: View {
                     .font(.subheadline)
                     .foregroundStyle(tint)
                     .frame(width: 20)
+                    .accessibilityHidden(true)
                 Text(insight.message)
                     .font(.subheadline)
                     .foregroundStyle(.primary)
@@ -35,36 +45,11 @@ struct InsightRow: View {
     }
 }
 
-/// Groups readiness insights into one clean card with bullet rows.
-struct InsightsCard: View {
-    let insights: [HealthInsight]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Readiness Insights")
-                .font(.headline)
-            VStack(spacing: 12) {
-                ForEach(Array(insights.enumerated()), id: \.element.id) { index, insight in
-                    NavigationLink {
-                        MetricDetailView(content: .insight(insight))
-                    } label: {
-                        InsightRow(insight: insight, showsDivider: index < insights.count - 1)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        .cardSurface(cornerRadius: 20)
-    }
-}
-
 #Preview {
-    InsightsCard(insights: [
-        .init(category: .sleep,    message: "Sleep was close to your baseline.", severity: .positive),
-        .init(category: .heart,    message: "HRV is slightly above your 7-day average.", severity: .positive),
-        .init(category: .activity, message: "Activity load is moderate today.", severity: .info),
-    ])
+    VStack(spacing: 12) {
+        InsightRow(insight: .init(category: .sleep, message: "Sleep was close to your baseline.", severity: .positive))
+        InsightRow(insight: .init(category: .heart, message: "HRV is slightly above your 7-day average.", severity: .positive))
+    }
     .padding()
     .background(Color(.systemBackground))
-    .preferredColorScheme(.dark)
 }
