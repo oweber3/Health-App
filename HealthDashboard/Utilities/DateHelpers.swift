@@ -38,6 +38,20 @@ extension Date {
         return f.string(from: self)
     }
 
+    // Short month + day e.g. "Jun 3" — used for trend-chart day labels.
+    var monthDayString: String {
+        let f = DateFormatter()
+        f.dateFormat = "MMM d"
+        return f.string(from: self)
+    }
+
+    // Weekday + month + day e.g. "Wed, Jun 3" — used for the selected trend day.
+    var longDayString: String {
+        let f = DateFormatter()
+        f.dateFormat = "EEE, MMM d"
+        return f.string(from: self)
+    }
+
     // Time-only string e.g. "11:42 PM"
     var timeString: String {
         let f = DateFormatter()

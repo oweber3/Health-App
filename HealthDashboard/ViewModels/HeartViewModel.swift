@@ -14,7 +14,7 @@ final class HeartViewModel: ObservableObject {
     func load() async {
         #if targetEnvironment(simulator)
         todayMetrics = MockHealthData.heartMetrics
-        trends       = MockHealthData.heartTrends()
+        trends       = MockHealthData.heartTrends(days: 30)
         rhrBaseline  = MockHealthData.restingHRBaseline
         hrvBaseline  = MockHealthData.hrvBaseline
         #else
@@ -25,7 +25,8 @@ final class HeartViewModel: ObservableObject {
         async let hrv    = hk.fetchHRV()
         async let avgHR  = hk.fetchAverageHeartRate()
         async let walkHR = hk.fetchWalkingHeartRateAverage()
-        async let trends = hk.fetchHeartTrends(days: 7)
+        // 30 days of history powers the detail trend card's 7D / 14D / 30D ranges.
+        async let trends = hk.fetchHeartTrends(days: 30)
         async let rhrB   = hk.fetchRestingHRBaseline()
         async let hrvB   = hk.fetchHRVBaseline()
 

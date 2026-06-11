@@ -309,15 +309,28 @@ enum HealthMetricType {
 
 // MARK: - Trend data
 
-/// A small trend series for the detail screen's trend card. Empty `points`
-/// renders the "not enough baseline data" message instead of a chart.
+/// A trend series for the detail screen's trend card. Each point carries a real
+/// `date` (used for day labels and date math), a numeric `value`, and an
+/// optional per-day `status`. The card renders this through `MetricTrendChartView`,
+/// which adds a range selector, horizontal scrolling, selection, and summary
+/// stats. An empty / too-short `points` array renders the "not enough data"
+/// message instead of a chart.
 struct MetricTrend {
     enum Style { case bar, line, area }
 
+    /// How a raw value should be rendered as display text (and which units apply).
+    enum ValueKind {
+        case hours      // value is a number of hours → "7h 22m"
+        case integer    // "8,241"
+        case decimal    // "44.2"
+        case score      // "78"
+    }
+
     struct Point: Identifiable {
         let id = UUID()
-        let label: String
+        let date: Date
         let value: Double
+        var status: String? = nil
     }
 
     var points: [Point]
@@ -325,17 +338,41 @@ struct MetricTrend {
     var style: Style
     var color: Color
     var baseline: Double?
+    var valueKind: ValueKind
+    /// Title shown above the chart, e.g. "Sleep Trend".
+    var title: String
+    /// Direction for the plain-language interpretation: `true` higher-is-better
+    /// (HRV, sleep), `false` lower-is-better (resting HR), `nil` neutral (steps).
+    var higherIsBetter: Bool?
 
     init(points: [Point], unit: String = "", style: Style = .bar,
-         color: Color = .blue, baseline: Double? = nil) {
+         color: Color = .blue, baseline: Double? = nil,
+         valueKind: ValueKind = .integer, title: String = "Trend",
+         higherIsBetter: Bool? = nil) {
         self.points = points
         self.unit = unit
         self.style = style
         self.color = color
         self.baseline = baseline
+        self.valueKind = valueKind
+        self.title = title
+        self.higherIsBetter = higherIsBetter
     }
 
-    static let notEnoughData = "Not enough baseline data yet. Keep wearing your device for a couple of weeks so the app can learn your usual range."
+    /// Minimum points before we draw a chart rather than the empty-state copy.
+    static let minPointsForChart = 3
+
+    static let notEnoughData = "Not enough trend data yet. Keep wearing your device so the app can build a longer history."
+
+    /// Formats a raw value as a short, unit-aware string (e.g. "7h 22m", "56 bpm").
+    func valueLabel(_ v: Double) -> String {
+        switch valueKind {
+        case .hours:   return (v * 3600).hoursAndMinutes
+        case .integer: return Int(v.rounded()).formatted() + unit
+        case .decimal: return String(format: "%.1f", v) + unit
+        case .score:   return String(Int(v.rounded())) + unit
+        }
+    }
 }
 
 // MARK: - Detail content (resolved, per-screen model)
@@ -454,64 +491,21 @@ struct MetricDetailView: View {
 
     // MARK: Trend
 
+    @ViewBuilder
     private var trendCard: some View {
-        DetailSection(title: "Trend") {
-            if let trend = content.trend, !trend.points.isEmpty {
-                trendChart(trend)
-            } else {
+        if let trend = content.trend, trend.points.count >= MetricTrend.minPointsForChart {
+            // The whole improved trend card (title, range selector, scrollable
+            // chart, selected day, summary, interpretation) lives in the reusable
+            // MetricTrendChartView so every detail page shares one implementation.
+            MetricTrendChartView(trend: trend)
+        } else {
+            DetailSection(title: "Trend") {
                 Text(MetricTrend.notEnoughData)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    @ViewBuilder
-    private func trendChart(_ trend: MetricTrend) -> some View {
-        Chart {
-            ForEach(trend.points) { point in
-                switch trend.style {
-                case .bar:
-                    BarMark(x: .value("Day", point.label),
-                            y: .value(trend.unit, point.value))
-                        .foregroundStyle(trend.color.gradient)
-                        .cornerRadius(4)
-                case .line:
-                    LineMark(x: .value("Day", point.label),
-                             y: .value(trend.unit, point.value))
-                        .foregroundStyle(trend.color)
-                        .interpolationMethod(.catmullRom)
-                    PointMark(x: .value("Day", point.label),
-                              y: .value(trend.unit, point.value))
-                        .foregroundStyle(trend.color)
-                case .area:
-                    AreaMark(x: .value("Day", point.label),
-                             y: .value(trend.unit, point.value))
-                        .foregroundStyle(trend.color.opacity(0.15))
-                        .interpolationMethod(.catmullRom)
-                    LineMark(x: .value("Day", point.label),
-                             y: .value(trend.unit, point.value))
-                        .foregroundStyle(trend.color)
-                        .interpolationMethod(.catmullRom)
-                }
-            }
-            if let baseline = trend.baseline {
-                RuleMark(y: .value("Baseline", baseline))
-                    .foregroundStyle(.secondary.opacity(0.5))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    .annotation(position: .top, alignment: .trailing) {
-                        Text("Avg \(trend.baseline.map { format($0) } ?? "")\(trend.unit)")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-            }
-        }
-        .frame(height: 200)
-    }
-
-    private func format(_ v: Double) -> String {
-        v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v)
     }
 
     // MARK: Interpretation
@@ -586,6 +580,430 @@ private struct DetailSection<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .cardSurface(cornerRadius: 18, padding: 18)
+    }
+}
+
+// MARK: - Reusable trend chart card
+//
+// The improved Trend section used on every metric detail page. Given a
+// `MetricTrend` (a dated value series) it renders, in order:
+//   1. Trend title + the selected range
+//   2. A segmented range selector (7D / 14D / 30D / 90D, only those the data supports)
+//   3. A horizontally scrollable, tappable chart (bars or line/area + dots)
+//   4. Selected-day details (date, value, comparison to the average)
+//   5. A summary stats grid (average, best, lowest, change vs previous, days)
+//   6. A short, plain-language trend interpretation
+// A text summary is always present for accessibility / VoiceOver, so the card
+// is useful even when the chart itself can't be inspected visually.
+
+/// A simple horizontal line, used for the dashed average/baseline overlay.
+private struct HLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return p
+    }
+}
+
+struct MetricTrendChartView: View {
+    let trend: MetricTrend
+
+    @State private var rangeDays: Int
+    @State private var selectedID: UUID?
+
+    init(trend: MetricTrend) {
+        self.trend = trend
+        _rangeDays = State(initialValue: 7)
+    }
+
+    // Layout constants (kept consistent with the app's calm, spaced cards).
+    private let colWidth:   CGFloat = 48
+    private let plotHeight: CGFloat = 150
+    private let labelZone:  CGFloat = 20
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            header
+            rangeSelector
+            chartScroller
+            Divider()
+            selectedDetail
+            summaryGrid
+            interpretation
+        }
+        .cardSurface(cornerRadius: 18, padding: 18)
+    }
+
+    // MARK: Derived data
+
+    private var visiblePoints: [MetricTrend.Point] {
+        Array(trend.points.suffix(rangeDays))
+    }
+
+    /// Ranges offered as buttons, limited to what the underlying data supports.
+    private var availableRanges: [Int] {
+        let n = trend.points.count
+        var r = [7]
+        if n >= 10 { r.append(14) }
+        if n >= 16 { r.append(30) }
+        if n >= 45 { r.append(90) }
+        return r
+    }
+
+    private var selectedPoint: MetricTrend.Point? {
+        if let id = selectedID, let p = visiblePoints.first(where: { $0.id == id }) { return p }
+        return visiblePoints.last
+    }
+
+    private var average: Double {
+        let v = visiblePoints.map(\.value)
+        return v.isEmpty ? 0 : v.reduce(0, +) / Double(v.count)
+    }
+
+    private var best:  Double { visiblePoints.map(\.value).max() ?? 0 }
+    private var lowest: Double { visiblePoints.map(\.value).min() ?? 0 }
+
+    /// Average of the equal-length window immediately before the visible one.
+    private var previousAverage: Double? {
+        let count = visiblePoints.count
+        let prior = trend.points.dropLast(count).suffix(count)
+        guard prior.count == count, count > 0 else { return nil }
+        return prior.map(\.value).reduce(0, +) / Double(count)
+    }
+
+    private func domain(_ pts: [MetricTrend.Point]) -> (lo: Double, hi: Double) {
+        let values = pts.map(\.value)
+        var lo = values.min() ?? 0
+        var hi = values.max() ?? 1
+        switch trend.style {
+        case .bar:
+            lo = 0
+            hi = max(hi * 1.18, 1)
+        case .line, .area:
+            let span = max(hi - lo, abs(hi) * 0.1, 1)
+            lo = max(0, lo - span * 0.25)
+            hi = hi + span * 0.25
+        }
+        if hi <= lo { hi = lo + 1 }
+        return (lo, hi)
+    }
+
+    private func frac(_ v: Double, _ dom: (lo: Double, hi: Double)) -> CGFloat {
+        CGFloat((v - dom.lo) / (dom.hi - dom.lo))
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            HStack(spacing: 7) {
+                Circle().fill(trend.color).frame(width: 8, height: 8)
+                Text(trend.title)
+                    .font(.subheadline.weight(.semibold))
+            }
+            Spacer(minLength: 0)
+            Text("\(rangeDays)D")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: Range selector
+
+    private var rangeSelector: some View {
+        HStack(spacing: 6) {
+            ForEach(availableRanges, id: \.self) { r in
+                let on = r == rangeDays
+                Button {
+                    rangeDays = r
+                    selectedID = nil   // re-anchor selection to the latest visible day
+                } label: {
+                    Text("\(r)D")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(
+                            on ? trend.color.opacity(0.22) : Color(.tertiarySystemBackground),
+                            in: Capsule()
+                        )
+                        .foregroundStyle(on ? trend.color : .secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: Chart
+
+    private var chartScroller: some View {
+        let pts = visiblePoints
+        let dom = domain(pts)
+        let contentWidth = CGFloat(pts.count) * colWidth
+        return ScrollView(.horizontal, showsIndicators: false) {
+            VStack(spacing: 6) {
+                plot(pts, dom: dom)
+                    .frame(width: contentWidth, height: plotHeight + labelZone, alignment: .bottomLeading)
+                labelsRow(pts)
+                    .frame(width: contentWidth, alignment: .leading)
+            }
+            .padding(.vertical, 4)
+        }
+        .defaultScrollAnchor(.trailing)   // start on the most recent days
+        // One VoiceOver element summarizing the series, so the chart is usable
+        // without inspecting it visually.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilitySummary)
+    }
+
+    @ViewBuilder
+    private func plot(_ pts: [MetricTrend.Point], dom: (lo: Double, hi: Double)) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            // Average dashed line — drawn at the visible window's average so it
+            // always matches the "Average" summary stat and the selected-day delta.
+            if !pts.isEmpty {
+                ZStack(alignment: .leading) {
+                    HLine()
+                        .stroke(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        .foregroundStyle(.secondary.opacity(0.5))
+                        .frame(width: CGFloat(pts.count) * colWidth, height: 1)
+                    Text("Avg")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 3)
+                        .background(Color(.secondarySystemBackground))
+                }
+                .frame(width: CGFloat(pts.count) * colWidth, height: 1)
+                .offset(y: -frac(average, dom) * plotHeight)
+            }
+
+            // Connecting line / area for line-style metrics.
+            if trend.style != .bar {
+                lineLayer(pts, dom: dom)
+            }
+
+            // Tappable columns (bars or dots).
+            HStack(spacing: 0) {
+                ForEach(pts) { p in column(p, dom: dom) }
+            }
+        }
+    }
+
+    private func lineLayer(_ pts: [MetricTrend.Point], dom: (lo: Double, hi: Double)) -> some View {
+        Canvas { ctx, size in
+            guard pts.count > 1 else { return }
+            func point(_ i: Int) -> CGPoint {
+                let x = CGFloat(i) * colWidth + colWidth / 2
+                let y = size.height - frac(pts[i].value, dom) * plotHeight
+                return CGPoint(x: x, y: y)
+            }
+            var line = Path()
+            line.move(to: point(0))
+            for i in 1..<pts.count { line.addLine(to: point(i)) }
+
+            if trend.style == .area {
+                var fill = line
+                fill.addLine(to: CGPoint(x: point(pts.count - 1).x, y: size.height))
+                fill.addLine(to: CGPoint(x: point(0).x, y: size.height))
+                fill.closeSubpath()
+                ctx.fill(fill, with: .color(trend.color.opacity(0.15)))
+            }
+            ctx.stroke(line, with: .color(trend.color),
+                       style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: CGFloat(pts.count) * colWidth, height: plotHeight + labelZone)
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private func column(_ p: MetricTrend.Point, dom: (lo: Double, hi: Double)) -> some View {
+        let isSelected = p.id == selectedPoint?.id
+        let h = max(frac(p.value, dom) * plotHeight, 3)
+        let showValue = visiblePoints.count <= 10 || isSelected
+
+        Button {
+            selectedID = p.id
+        } label: {
+            ZStack(alignment: .bottom) {
+                // Selection highlight column.
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(trend.color.opacity(0.10))
+                        .frame(width: colWidth - 6, height: plotHeight + labelZone)
+                }
+
+                // Bar or dot.
+                Group {
+                    if trend.style == .bar {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(trend.color.gradient)
+                            .frame(width: colWidth - 18, height: h)
+                            .opacity(isSelected ? 1 : 0.85)
+                    } else {
+                        Circle()
+                            .fill(trend.color)
+                            .frame(width: isSelected ? 11 : 7, height: isSelected ? 11 : 7)
+                            .offset(y: -(h - (isSelected ? 5.5 : 3.5)))
+                    }
+                }
+
+                // Optional value label above the mark.
+                if showValue {
+                    Text(trend.valueLabel(p.value))
+                        .font(.system(size: 9, weight: isSelected ? .bold : .regular))
+                        .foregroundStyle(isSelected ? trend.color : .secondary)
+                        .fixedSize()
+                        .offset(y: -(h + 6))
+                }
+            }
+            .frame(width: colWidth, height: plotHeight + labelZone, alignment: .bottom)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func labelsRow(_ pts: [MetricTrend.Point]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(pts) { p in
+                let isSelected = p.id == selectedPoint?.id
+                VStack(spacing: 1) {
+                    Text(p.date.monthDayString)
+                        .font(.system(size: 10, weight: isSelected ? .semibold : .regular))
+                        .foregroundStyle(isSelected ? .primary : .secondary)
+                    Text(p.date.weekdayAbbreviation)
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary.opacity(0.7))
+                }
+                .frame(width: colWidth)
+            }
+        }
+    }
+
+    // MARK: Selected day detail
+
+    @ViewBuilder
+    private var selectedDetail: some View {
+        if let p = selectedPoint {
+            let delta = p.value - average
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(p.date.longDayString)
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Text(trend.valueLabel(p.value))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(trend.color)
+                }
+                Text(comparisonText(delta))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func comparisonText(_ delta: Double) -> String {
+        let avgLabel = trend.valueLabel(average)
+        if abs(delta) < average * 0.02 || abs(delta) < 0.001 {
+            return "Right around your \(rangeDays)-day average of \(avgLabel)."
+        }
+        let dir = delta > 0 ? "above" : "below"
+        return "\(magnitudeLabel(abs(delta))) \(dir) your \(rangeDays)-day average of \(avgLabel)."
+    }
+
+    /// Formats an absolute difference with the metric's units.
+    private func magnitudeLabel(_ v: Double) -> String {
+        switch trend.valueKind {
+        case .hours:   return (v * 3600).hoursAndMinutes
+        case .integer: return Int(v.rounded()).formatted() + trend.unit
+        case .decimal: return String(format: "%.1f", v) + trend.unit
+        case .score:   return String(Int(v.rounded())) + trend.unit
+        }
+    }
+
+    // MARK: Summary stats
+
+    private var summaryGrid: some View {
+        let cols = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
+        return LazyVGrid(columns: cols, alignment: .leading, spacing: 12) {
+            stat("Average", trend.valueLabel(average))
+            stat("Best", trend.valueLabel(best))
+            stat("Lowest", trend.valueLabel(lowest))
+            stat("Days", "\(visiblePoints.count)")
+            if let change = changeText { stat("vs previous", change.0, color: change.1) }
+        }
+    }
+
+    private func stat(_ label: String, _ value: String, color: Color = .primary) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(color)
+        }
+    }
+
+    /// Percentage change of the visible window vs the previous equal window.
+    private var changePercent: Double? {
+        guard let prev = previousAverage, prev != 0 else { return nil }
+        return (average - prev) / abs(prev) * 100
+    }
+
+    private var changeText: (String, Color)? {
+        guard let pct = changePercent else { return nil }
+        let rounded = Int(pct.rounded())
+        if rounded == 0 { return ("flat", .secondary) }
+        let arrow = rounded > 0 ? "↑" : "↓"
+        let good = trend.higherIsBetter.map { ($0 && rounded > 0) || (!$0 && rounded < 0) }
+        let color: Color = good == nil ? .secondary : (good! ? .green : .orange)
+        return ("\(arrow) \(abs(rounded))%", color)
+    }
+
+    // MARK: Interpretation
+
+    private var interpretation: some View {
+        Text(interpretationText)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var interpretationText: String {
+        guard let pct = changePercent, abs(pct) >= 1 else {
+            return "Your \(trend.title.lowercased()) has held steady over the last \(rangeDays) days, near \(trend.valueLabel(average))."
+        }
+        let rounded = abs(Int(pct.rounded()))
+        let movedUp = pct > 0
+        let dirWord = movedUp ? "up" : "down"
+        let phrase = "Trend: \(dirWord) \(rounded)% vs the previous \(rangeDays) days."
+        guard let higher = trend.higherIsBetter else {
+            return phrase + " \(trend.valueLabel(best)) high, \(trend.valueLabel(lowest)) low across the window."
+        }
+        let improving = (higher && movedUp) || (!higher && !movedUp)
+        let verdict = improving
+            ? "That's a move in the right direction — keep it up."
+            : "That's worth a closer look; small consistent habits help most."
+        return phrase + " " + verdict
+    }
+
+    // MARK: Accessibility
+
+    private var accessibilitySummary: String {
+        guard !visiblePoints.isEmpty else { return "\(trend.title). No data." }
+        var parts = ["\(trend.title) over \(rangeDays) days.",
+                     "Average \(trend.valueLabel(average)).",
+                     "Highest \(trend.valueLabel(best)).",
+                     "Lowest \(trend.valueLabel(lowest))."]
+        if let p = selectedPoint {
+            parts.append("Selected \(p.date.longDayString): \(trend.valueLabel(p.value)).")
+        }
+        if let pct = changePercent, abs(pct) >= 1 {
+            parts.append("\(pct > 0 ? "Up" : "Down") \(abs(Int(pct.rounded()))) percent versus the previous period.")
+        }
+        return parts.joined(separator: " ")
     }
 }
 
@@ -779,8 +1197,9 @@ extension MetricDetailContent {
         } else { status = ("Logged", .indigo) }
 
         let trend = MetricTrend(
-            points: trends.map { .init(label: $0.date.weekdayAbbreviation, value: $0.durationHours) },
-            unit: "h", style: .bar, color: .indigo, baseline: avgHours)
+            points: trends.map { .init(date: $0.date, value: $0.durationHours) },
+            unit: "", style: .bar, color: .indigo, baseline: avgHours,
+            valueKind: .hours, title: "Sleep Trend", higherIsBetter: true)
 
         return MetricDetailContent(
             type: .sleep, value: hours.hoursMinutesFromHours, status: status.0, statusColor: status.1,
@@ -847,8 +1266,9 @@ extension MetricDetailContent {
         var rows: [DetailRow] = []
         if let b = baseline { rows.append(.init(label: "7-day baseline", value: "\(Int(b)) bpm")) }
         let trend = MetricTrend(
-            points: trends.compactMap { t in t.restingHR.map { .init(label: t.date.weekdayAbbreviation, value: $0) } },
-            unit: " bpm", style: .line, color: .pink, baseline: baseline)
+            points: trends.compactMap { t in t.restingHR.map { .init(date: t.date, value: $0) } },
+            unit: " bpm", style: .line, color: .pink, baseline: baseline,
+            valueKind: .integer, title: "Resting HR Trend", higherIsBetter: false)
         return MetricDetailContent(type: .restingHeartRate,
                                    value: value.map { "\(Int($0))" } ?? "--", unit: "bpm",
                                    status: s.0, statusColor: s.1, detailRows: rows,
@@ -860,8 +1280,9 @@ extension MetricDetailContent {
         var rows: [DetailRow] = []
         if let b = baseline { rows.append(.init(label: "7-day baseline", value: "\(Int(b)) ms")) }
         let trend = MetricTrend(
-            points: trends.compactMap { t in t.hrv.map { .init(label: t.date.weekdayAbbreviation, value: $0) } },
-            unit: " ms", style: .area, color: .green, baseline: baseline)
+            points: trends.compactMap { t in t.hrv.map { .init(date: t.date, value: $0) } },
+            unit: " ms", style: .area, color: .green, baseline: baseline,
+            valueKind: .integer, title: "HRV Trend", higherIsBetter: true)
         return MetricDetailContent(type: .hrv,
                                    value: value.map { "\(Int($0))" } ?? "--", unit: "ms",
                                    status: s.0, statusColor: s.1, detailRows: rows,
@@ -895,8 +1316,9 @@ extension MetricDetailContent {
         let status: (String, Color) = (today ?? 0) >= 8000 ? ("On track", .green)
             : (today ?? 0) >= 4000 ? ("Moderate", .blue) : ("Low", .orange)
         let trend = MetricTrend(
-            points: trends.map { .init(label: $0.date.weekdayAbbreviation, value: Double($0.steps)) },
-            unit: "", style: .bar, color: .orange, baseline: avg)
+            points: trends.map { .init(date: $0.date, value: Double($0.steps)) },
+            unit: "", style: .bar, color: .orange, baseline: avg,
+            valueKind: .integer, title: "Steps Trend", higherIsBetter: true)
         return MetricDetailContent(type: .steps, value: (today ?? 0).formatted(),
                                    status: today == nil ? "Low confidence" : status.0,
                                    statusColor: today == nil ? .secondary : status.1,
@@ -909,8 +1331,9 @@ extension MetricDetailContent {
         var rows = goalRows(value, goal: avg, unit: "kcal")
         if let a = avg { rows.insert(.init(label: "7-day avg", value: "\(Int(a)) kcal"), at: 0) }
         let trend = MetricTrend(
-            points: trends.map { .init(label: $0.date.weekdayAbbreviation, value: $0.activeEnergy) },
-            unit: " kcal", style: .bar, color: .pink, baseline: avg)
+            points: trends.map { .init(date: $0.date, value: $0.activeEnergy) },
+            unit: " kcal", style: .bar, color: .pink, baseline: avg,
+            valueKind: .integer, title: "Active Energy Trend")
         return MetricDetailContent(type: .activeEnergy, value: "\(Int(value))", unit: "kcal",
                                    status: today == nil ? "Low confidence" : nil, statusColor: .secondary,
                                    detailRows: rows, trend: trend,
@@ -958,10 +1381,12 @@ extension MetricDetailContent {
 
     // ── Trends page (chart-led details) ──
 
-    static func recoveryTrend(labels: [String], scores: [Int]) -> MetricDetailContent {
+    static func recoveryTrend(dates: [Date], scores: [Int]) -> MetricDetailContent {
+        let avg = scores.isEmpty ? nil : Double(scores.reduce(0, +)) / Double(scores.count)
         let trend = MetricTrend(
-            points: zip(labels, scores).map { .init(label: $0.0, value: Double($0.1)) },
-            unit: "", style: .area, color: .blue)
+            points: zip(dates, scores).map { .init(date: $0.0, value: Double($0.1)) },
+            unit: "", style: .area, color: .blue, baseline: avg,
+            valueKind: .score, title: "Recovery Trend", higherIsBetter: true)
         let latest = scores.last
         let s = latest.map { MetricStatus.score($0) }
         return MetricDetailContent(type: .recovery, value: latest.map { "\($0)" } ?? "--", unit: "of 100",
@@ -971,8 +1396,9 @@ extension MetricDetailContent {
 
     static func sleepTrend(_ trends: [SleepTrend]) -> MetricDetailContent {
         let avg = trends.isEmpty ? nil : trends.map(\.durationHours).reduce(0, +) / Double(trends.count)
-        let trend = MetricTrend(points: trends.map { .init(label: $0.date.weekdayAbbreviation, value: $0.durationHours) },
-                                unit: "h", style: .bar, color: .indigo, baseline: avg)
+        let trend = MetricTrend(points: trends.map { .init(date: $0.date, value: $0.durationHours) },
+                                unit: "", style: .bar, color: .indigo, baseline: avg,
+                                valueKind: .hours, title: "Sleep Trend", higherIsBetter: true)
         return MetricDetailContent(type: .sleep, value: avg.map { (($0 * 3600)).hoursAndMinutes } ?? "--", unit: "avg",
                                    trend: trend.points.isEmpty ? nil : trend, sourceName: "Apple Health")
     }
@@ -980,8 +1406,9 @@ extension MetricDetailContent {
     static func rhrTrend(_ trends: [HeartTrend]) -> MetricDetailContent {
         let vals = trends.compactMap(\.restingHR)
         let avg = vals.isEmpty ? nil : vals.reduce(0, +) / Double(vals.count)
-        let trend = MetricTrend(points: trends.compactMap { t in t.restingHR.map { .init(label: t.date.weekdayAbbreviation, value: $0) } },
-                                unit: " bpm", style: .line, color: .pink, baseline: avg)
+        let trend = MetricTrend(points: trends.compactMap { t in t.restingHR.map { .init(date: t.date, value: $0) } },
+                                unit: " bpm", style: .line, color: .pink, baseline: avg,
+                                valueKind: .integer, title: "Resting HR Trend", higherIsBetter: false)
         return MetricDetailContent(type: .restingHeartRate, value: avg.map { "\(Int($0))" } ?? "--", unit: "avg bpm",
                                    trend: trend.points.isEmpty ? nil : trend, sourceName: "Apple Health")
     }
@@ -989,24 +1416,27 @@ extension MetricDetailContent {
     static func hrvTrend(_ trends: [HeartTrend]) -> MetricDetailContent {
         let vals = trends.compactMap(\.hrv)
         let avg = vals.isEmpty ? nil : vals.reduce(0, +) / Double(vals.count)
-        let trend = MetricTrend(points: trends.compactMap { t in t.hrv.map { .init(label: t.date.weekdayAbbreviation, value: $0) } },
-                                unit: " ms", style: .area, color: .green, baseline: avg)
+        let trend = MetricTrend(points: trends.compactMap { t in t.hrv.map { .init(date: t.date, value: $0) } },
+                                unit: " ms", style: .area, color: .green, baseline: avg,
+                                valueKind: .integer, title: "HRV Trend", higherIsBetter: true)
         return MetricDetailContent(type: .hrv, value: avg.map { "\(Int($0))" } ?? "--", unit: "avg ms",
                                    trend: trend.points.isEmpty ? nil : trend, sourceName: "Apple Health")
     }
 
     static func stepsTrend(_ trends: [ActivityTrend]) -> MetricDetailContent {
         let avg = trends.isEmpty ? nil : trends.map { Double($0.steps) }.reduce(0, +) / Double(trends.count)
-        let trend = MetricTrend(points: trends.map { .init(label: $0.date.weekdayAbbreviation, value: Double($0.steps)) },
-                                unit: "", style: .bar, color: .orange, baseline: avg)
+        let trend = MetricTrend(points: trends.map { .init(date: $0.date, value: Double($0.steps)) },
+                                unit: "", style: .bar, color: .orange, baseline: avg,
+                                valueKind: .integer, title: "Steps Trend", higherIsBetter: true)
         return MetricDetailContent(type: .steps, value: avg.map { Int($0).formatted() } ?? "--", unit: "avg",
                                    trend: trend.points.isEmpty ? nil : trend, sourceName: "Apple Health")
     }
 
     static func energyTrend(_ trends: [ActivityTrend]) -> MetricDetailContent {
         let avg = trends.isEmpty ? nil : trends.map { $0.activeEnergy }.reduce(0, +) / Double(trends.count)
-        let trend = MetricTrend(points: trends.map { .init(label: $0.date.weekdayAbbreviation, value: $0.activeEnergy) },
-                                unit: " kcal", style: .bar, color: .pink, baseline: avg)
+        let trend = MetricTrend(points: trends.map { .init(date: $0.date, value: $0.activeEnergy) },
+                                unit: " kcal", style: .bar, color: .pink, baseline: avg,
+                                valueKind: .integer, title: "Active Energy Trend")
         return MetricDetailContent(type: .activeEnergy, value: avg.map { "\(Int($0))" } ?? "--", unit: "avg kcal",
                                    trend: trend.points.isEmpty ? nil : trend, sourceName: "Apple Health")
     }
@@ -1054,9 +1484,26 @@ private extension Double {
     var hoursMinutesFromHours: String { (self * 3600).hoursAndMinutes }
 }
 
-#Preview {
+#Preview("Detail — no trend") {
     NavigationStack {
         MetricDetailView(content: .recovery(MockHealthData.healthStatusResult))
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Detail — sleep trend") {
+    NavigationStack {
+        MetricDetailView(content: .sleep(MockHealthData.sleepMetrics,
+                                         avgHours: MockHealthData.sleepAverageHours,
+                                         trends: MockHealthData.sleepTrends(days: 30)))
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Detail — HRV trend (line)") {
+    NavigationStack {
+        MetricDetailView(content: .hrv(value: 44, baseline: 41,
+                                       trends: MockHealthData.heartTrends(days: 30)))
     }
     .preferredColorScheme(.dark)
 }

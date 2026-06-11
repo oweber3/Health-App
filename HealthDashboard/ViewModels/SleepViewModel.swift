@@ -13,18 +13,21 @@ final class SleepViewModel: ObservableObject {
     func load() async {
         #if targetEnvironment(simulator)
         todayMetrics = MockHealthData.sleepMetrics
-        trends = MockHealthData.sleepTrends()
+        trends = MockHealthData.sleepTrends(days: 30)
         averageDurationHours = MockHealthData.sleepAverageHours
         #else
         isLoading = true
         defer { isLoading = false }
         async let today  = hk.fetchSleepMetrics()
-        async let trend  = hk.fetchSleepTrends(days: 7)
+        // Fetch 30 days so the detail trend card can offer 7D / 14D / 30D ranges;
+        // the displayed "7-day avg" still uses only the most recent 7 days.
+        async let trend  = hk.fetchSleepTrends(days: 30)
         let (t, tr) = await (today, trend)
         todayMetrics = t
         trends = tr
-        if !tr.isEmpty {
-            averageDurationHours = tr.map(\.durationHours).reduce(0, +) / Double(tr.count)
+        let recent = tr.suffix(7)
+        if !recent.isEmpty {
+            averageDurationHours = recent.map(\.durationHours).reduce(0, +) / Double(recent.count)
         }
         #endif
     }

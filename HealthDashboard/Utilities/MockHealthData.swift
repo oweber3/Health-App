@@ -135,15 +135,26 @@ enum MockHealthData {
     }
 
     // MARK: Trends (most recent day last)
+    //
+    // Mock-only series. The value arrays below are intentionally ~30 entries of
+    // varied, mildly-trending data so the detail trend cards have enough history
+    // to exercise the 7D / 14D / 30D ranges in the Simulator and SwiftUI previews.
+    // On a physical device these are never used — the view models read HealthKit.
 
     static func sleepTrends(days: Int = 7) -> [SleepTrend] {
-        let hours: [Double] = [6.9, 7.4, 6.6, 7.8, 7.1, 7.6, 7.4]
+        let hours: [Double] = [7.2, 6.6, 7.8, 7.1, 6.4, 7.9, 7.3, 6.8, 8.1, 7.0,
+                               6.9, 7.5, 6.3, 7.7, 7.2, 6.7, 7.4, 8.0, 6.5, 7.6,
+                               7.1, 6.9, 7.8, 7.3, 6.6, 7.5, 7.0, 6.8, 7.6, 7.4]
         return series(days: days, values: hours).map { SleepTrend(date: $0.date, durationHours: $0.value) }
     }
 
     static func heartTrends(days: Int = 7) -> [HeartTrend] {
-        let rhr: [Double] = [59, 58, 57, 58, 56, 57, 56]
-        let hrv: [Double] = [40, 42, 41, 43, 45, 44, 46]
+        let rhr: [Double] = [60, 59, 61, 58, 57, 59, 56, 58, 55, 57,
+                             59, 56, 58, 57, 55, 56, 58, 54, 57, 56,
+                             55, 57, 56, 58, 55, 56, 54, 57, 56, 55]
+        let hrv: [Double] = [38, 41, 39, 43, 42, 40, 44, 41, 46, 43,
+                             40, 45, 42, 44, 47, 43, 41, 48, 44, 45,
+                             46, 43, 45, 42, 47, 44, 49, 45, 46, 47]
         let dates = lastNDays(days)
         return dates.enumerated().map { i, date in
             HeartTrend(date: date,
@@ -153,8 +164,12 @@ enum MockHealthData {
     }
 
     static func activityTrends(days: Int = 7) -> [ActivityTrend] {
-        let steps:  [Int]    = [6_900, 8_800, 5_400, 9_600, 7_100, 10_200, 8_241]
-        let energy: [Double] = [410,   520,   360,   560,   430,   600,    480]
+        let steps:  [Int]    = [6_900, 8_800, 5_400, 9_600, 7_100, 10_200, 8_241, 7_600, 4_900, 9_100,
+                                8_300, 6_500, 11_200, 7_800, 5_900, 9_400, 8_000, 7_200, 10_500, 6_800,
+                                8_600, 7_400, 9_900, 5_600, 8_900, 7_700, 10_100, 6_300, 9_200, 8_400]
+        let energy: [Double] = [410, 520, 360, 560, 430, 600, 480, 450, 330, 540,
+                                500, 390, 640, 470, 350, 560, 480, 440, 610, 400,
+                                510, 430, 590, 340, 530, 460, 600, 380, 550, 500]
         let dates = lastNDays(days)
         return dates.enumerated().map { i, date in
             ActivityTrend(date: date,
@@ -164,7 +179,9 @@ enum MockHealthData {
     }
 
     static func recoverySeries(days: Int = 7) -> [Int] {
-        let base: [Int] = [71, 74, 68, 80, 73, 79, 78]
+        let base: [Int] = [71, 74, 68, 80, 73, 79, 78, 66, 82, 75,
+                           70, 77, 64, 81, 76, 69, 78, 83, 67, 80,
+                           74, 72, 79, 65, 77, 73, 84, 68, 81, 76]
         return (0..<days).map { base[$0 % base.count] }
     }
 
