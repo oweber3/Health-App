@@ -373,6 +373,21 @@ struct MetricTrend {
         case .score:   return String(Int(v.rounded())) + unit
         }
     }
+
+    /// Very short, unit-light label for y-axis reference marks (e.g. "7h", "58", "8.4k").
+    func axisLabel(_ v: Double) -> String {
+        switch valueKind {
+        case .hours:   return "\(Int(v.rounded()))h"
+        case .score:   return "\(Int(v.rounded()))"
+        case .decimal: return String(format: "%.0f", v)
+        case .integer:
+            if abs(v) >= 1000 {
+                let s = String(format: "%.1f", v / 1000)
+                return (s.hasSuffix(".0") ? String(s.dropLast(2)) : s) + "k"
+            }
+            return "\(Int(v.rounded()))"
+        }
+    }
 }
 
 // MARK: - Detail content (resolved, per-screen model)

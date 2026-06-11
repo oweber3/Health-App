@@ -28,6 +28,7 @@
 		A118 /* MetricCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A018 /* MetricCardView.swift */; };
 		A119 /* RecoveryScoreCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A019 /* RecoveryScoreCardView.swift */; };
 		A120 /* InsightRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A020 /* InsightRowView.swift */; };
+		A150 /* CompactTrendCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A050 /* CompactTrendCard.swift */; };
 		A121 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A021 /* HealthKit.framework */; };
 		A123 /* HealthStatusModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A023 /* HealthStatusModels.swift */; };
 		A124 /* HealthStatusEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A024 /* HealthStatusEngine.swift */; };
@@ -64,6 +65,7 @@
 		A018 /* MetricCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/MetricCardView.swift"; sourceTree = "<group>"; };
 		A019 /* RecoveryScoreCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/RecoveryScoreCardView.swift"; sourceTree = "<group>"; };
 		A020 /* InsightRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/InsightRowView.swift"; sourceTree = "<group>"; };
+		A050 /* CompactTrendCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/CompactTrendCard.swift"; sourceTree = "<group>"; };
 		A021 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
 		A023 /* HealthStatusModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/HealthStatusModels.swift"; sourceTree = "<group>"; };
 		A024 /* HealthStatusEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/HealthStatusEngine.swift"; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 				A018 /* MetricCardView.swift */,
 				A019 /* RecoveryScoreCardView.swift */,
 				A020 /* InsightRowView.swift */,
+				A050 /* CompactTrendCard.swift */,
 				A028 /* HealthStatusCardsView.swift */,
 				A030 /* Info.plist */,
 			);
@@ -257,6 +260,7 @@
 				A118 /* MetricCardView.swift in Sources */,
 				A119 /* RecoveryScoreCardView.swift in Sources */,
 				A120 /* InsightRowView.swift in Sources */,
+				A150 /* CompactTrendCard.swift in Sources */,
 				A128 /* HealthStatusCardsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
