@@ -145,7 +145,66 @@ enum MockHealthData {
         let hours: [Double] = [7.2, 6.6, 7.8, 7.1, 6.4, 7.9, 7.3, 6.8, 8.1, 7.0,
                                6.9, 7.5, 6.3, 7.7, 7.2, 6.7, 7.4, 8.0, 6.5, 7.6,
                                7.1, 6.9, 7.8, 7.3, 6.6, 7.5, 7.0, 6.8, 7.6, 7.4]
-        return series(days: days, values: hours).map { SleepTrend(date: $0.date, durationHours: $0.value) }
+        // Bedtime jitter (minutes around 11:10 PM) and wake jitter (around 7:05 AM)
+        // so the consistency score lands in a realistic "Good" range in previews.
+        let bedJitter:  [Int] = [-8, 12, -20, 5, 18, -14, 0, 22, -10, 8,
+                                 -18, 15, 25, -6, 10, -22, 4, -12, 20, -4,
+                                 14, -16, 6, -8, 18, -10, 0, 12, -20, 8]
+        let wakeJitter: [Int] = [6, -10, 14, -4, -18, 8, 0, -12, 16, -6,
+                                 12, -8, -20, 10, -4, 18, -10, 6, -14, 4,
+                                 -8, 16, -6, 10, -18, 8, 0, -12, 14, -6]
+        let cal = Calendar.current
+        return series(days: days, values: hours).enumerated().map { i, item in
+            let bed = cal.date(bySettingHour: 23, minute: 10, second: 0, of: item.date)
+                .flatMap { cal.date(byAdding: .day, value: -1, to: $0) }
+                .flatMap { cal.date(byAdding: .minute, value: bedJitter[i % bedJitter.count], to: $0) }
+            let wake = cal.date(bySettingHour: 7, minute: 5, second: 0, of: item.date)
+                .flatMap { cal.date(byAdding: .minute, value: wakeJitter[i % wakeJitter.count], to: $0) }
+            return SleepTrend(date: item.date,
+                              durationHours: item.value,
+                              sleepStart: bed,
+                              sleepEnd: wake)
+        }
+    }
+
+    // MARK: Daily Journal (manual tags + check-in)
+    //
+    // Sample entries so Simulator/previews show selected tags and a completed
+    // check-in. Persistence is keyed off the absence of stored data, so these
+    // only seed when nothing has been saved yet.
+
+    static var journalEntries: [DailyHealthJournalEntry] {
+        let cal = Calendar.current
+        func day(_ n: Int) -> Date { cal.startOfDay(for: Date.daysAgo(n)) }
+        return [
+            DailyHealthJournalEntry(
+                date: day(0),
+                tags: [.stressfulDay],
+                energy: 3, mood: 4, soreness: 2, stress: 3,
+                sickSymptoms: false,
+                notes: "Busy afternoon, felt okay overall."),
+            DailyHealthJournalEntry(
+                date: day(1),
+                tags: [.caffeineLate, .hardWorkout],
+                energy: 3, mood: 4, soreness: 3, stress: 2,
+                sickSymptoms: false,
+                notes: "Late espresso after dinner."),
+            DailyHealthJournalEntry(
+                date: day(2),
+                tags: [.stressfulDay],
+                energy: 2, mood: 3, soreness: 2, stress: 4,
+                sickSymptoms: false, notes: nil),
+            DailyHealthJournalEntry(
+                date: day(3),
+                tags: [.alcohol, .poorSleepEnvironment],
+                energy: 2, mood: 3, soreness: 1, stress: 3,
+                sickSymptoms: false, notes: "Warm room, noisy street."),
+            DailyHealthJournalEntry(
+                date: day(5),
+                tags: [.travel],
+                energy: 3, mood: 4, soreness: 2, stress: 2,
+                sickSymptoms: false, notes: nil),
+        ]
     }
 
     static func heartTrends(days: Int = 7) -> [HeartTrend] {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @StateObject private var vm = DashboardViewModel()
+    @EnvironmentObject private var journal: HealthJournalStore
 
     var body: some View {
         NavigationStack {
@@ -50,6 +51,8 @@ struct DashboardView: View {
                 NoDataCard(message: "Recovery score unavailable")
             }
 
+            dailyCheckInCard
+
             MetricGrid {
                 sleepCard
                 sleepScoreCard
@@ -73,6 +76,38 @@ struct DashboardView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
+    }
+
+    // MARK: - Daily Check-In
+
+    private var dailyCheckInCard: some View {
+        let logged = journal.hasEntry(for: .startOfToday)
+        return NavigationLink {
+            CheckInView(date: .startOfToday)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: logged ? "checkmark.circle.fill" : "square.and.pencil")
+                    .font(.title2)
+                    .foregroundStyle(logged ? .green : .indigo)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Daily Check-In")
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text(logged
+                         ? "Logged today"
+                         : "Tap to log energy, mood, soreness, stress, and tags")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .cardSurface()
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Metric cards
@@ -136,5 +171,6 @@ struct DashboardView: View {
 
 #Preview {
     DashboardView()
+        .environmentObject(HealthJournalStore(seed: MockHealthData.journalEntries))
         .preferredColorScheme(.dark)
 }

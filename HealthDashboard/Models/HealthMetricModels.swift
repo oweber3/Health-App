@@ -81,6 +81,64 @@ struct SleepStages {
 struct SleepTrend {
     let date: Date
     let durationHours: Double
+    // Optional timing for consistency analysis. Existing charts keep using
+    // `durationHours`; these are additive and may be nil when unavailable.
+    var sleepStart: Date? = nil
+    var sleepEnd: Date? = nil
+}
+
+// MARK: - Sleep Debt
+
+/// Cumulative sleep debt over rolling windows. Debt for a night is
+/// `max(0, normalSleepHours - actualSleepHours)`, summed across available
+/// nights only — missing nights are not counted as zero hours of sleep.
+struct SleepDebtSummary {
+    let normalSleepHours: Double
+    let debt3DayHours: Double
+    let debt7DayHours: Double
+    let debt14DayHours: Double
+    let average3DayHours: Double?
+    let average7DayHours: Double?
+    let average14DayHours: Double?
+    let availableDays3: Int
+    let availableDays7: Int
+    let availableDays14: Int
+
+    /// True when there is too little history to show meaningful debt.
+    var hasEnoughData: Bool { availableDays3 >= 3 }
+}
+
+// MARK: - Sleep Consistency
+
+enum SleepConsistencyStatus: String {
+    case excellent
+    case good
+    case fair
+    case poor
+    case insufficientData
+
+    var displayTitle: String {
+        switch self {
+        case .excellent:        return "Excellent"
+        case .good:             return "Good"
+        case .fair:             return "Fair"
+        case .poor:             return "Poor"
+        case .insufficientData: return "Not Enough Data"
+        }
+    }
+}
+
+/// Regularity of bedtime and wake time over the recent window. Times are
+/// compared using "minutes after noon" so bedtimes near midnight wrap
+/// correctly (11:30 PM is close to 12:30 AM, not ~23 hours apart).
+struct SleepConsistencySummary {
+    let averageBedtimeMinutes: Int?     // minutes after noon (0...1439)
+    let averageWakeTimeMinutes: Int?    // minutes after noon (0...1439)
+    let bedtimeDeviationMinutes: Int?
+    let wakeTimeDeviationMinutes: Int?
+    let consistencyScore: Int?
+    let status: SleepConsistencyStatus
+    let availableDays: Int
 }
 
 // MARK: - Heart
@@ -159,6 +217,82 @@ struct HealthInsight: Identifiable {
             case .positive: return "green"
             }
         }
+    }
+}
+
+// MARK: - Lifestyle Tags & Daily Journal
+
+/// Manually-logged lifestyle factors that may relate to sleep and recovery.
+/// Purely user-entered context — not a diagnosis of any kind.
+enum LifestyleTag: String, CaseIterable, Identifiable, Codable {
+    case caffeineLate
+    case alcohol
+    case sick
+    case hardWorkout
+    case stressfulDay
+    case travel
+    case adderallLate
+    case poorSleepEnvironment
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .caffeineLate:         return "Caffeine late"
+        case .alcohol:              return "Alcohol"
+        case .sick:                 return "Sick"
+        case .hardWorkout:          return "Hard workout"
+        case .stressfulDay:         return "Stressful day"
+        case .travel:               return "Travel"
+        case .adderallLate:         return "Adderall taken late"
+        case .poorSleepEnvironment: return "Poor sleep environment"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .caffeineLate:         return "cup.and.saucer.fill"
+        case .alcohol:              return "wineglass.fill"
+        case .sick:                 return "thermometer.medium"
+        case .hardWorkout:          return "figure.run"
+        case .stressfulDay:         return "bolt.heart.fill"
+        case .travel:               return "airplane"
+        case .adderallLate:         return "pills.fill"
+        case .poorSleepEnvironment: return "bed.double.fill"
+        }
+    }
+
+    var shortDescription: String {
+        switch self {
+        case .caffeineLate:         return "Coffee, tea, or energy drinks late in the day"
+        case .alcohol:              return "Had alcoholic drinks"
+        case .sick:                 return "Feeling unwell or under the weather"
+        case .hardWorkout:          return "Intense or long training session"
+        case .stressfulDay:         return "Higher-than-usual stress"
+        case .travel:               return "Travel or time-zone change"
+        case .adderallLate:         return "Stimulant medication taken later than usual"
+        case .poorSleepEnvironment: return "Noise, light, heat, or an unfamiliar bed"
+        }
+    }
+}
+
+/// One entry per calendar day capturing manual tags and a light check-in.
+/// Stored locally (UserDefaults) — works fully without HealthKit.
+struct DailyHealthJournalEntry: Identifiable, Codable {
+    var id: UUID = UUID()
+    var date: Date                       // normalized to start of day
+    var tags: Set<LifestyleTag> = []
+    var energy: Int? = nil               // 1 = very low … 5 = high
+    var mood: Int? = nil                 // 1 = poor … 5 = great
+    var soreness: Int? = nil             // 1 = none … 5 = very sore
+    var stress: Int? = nil               // 1 = low … 5 = very high
+    var sickSymptoms: Bool = false
+    var notes: String? = nil
+
+    /// True when the user has logged anything meaningful for the day.
+    var hasContent: Bool {
+        !tags.isEmpty || energy != nil || mood != nil || soreness != nil
+            || stress != nil || sickSymptoms || (notes?.isEmpty == false)
     }
 }
 

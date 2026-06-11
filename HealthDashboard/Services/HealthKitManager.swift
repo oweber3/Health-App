@@ -158,7 +158,10 @@ final class HealthKitManager: ObservableObject {
         for i in 1...days {
             let day = Date.daysAgo(i)
             if let metrics = await fetchSleepMetrics(for: day) {
-                trends.append(SleepTrend(date: day, durationHours: metrics.totalSleepDuration / 3600))
+                trends.append(SleepTrend(date: day,
+                                         durationHours: metrics.totalSleepDuration / 3600,
+                                         sleepStart: metrics.sleepStart,
+                                         sleepEnd: metrics.sleepEnd))
             }
         }
         return trends.sorted { $0.date < $1.date }

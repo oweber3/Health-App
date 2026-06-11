@@ -29,5 +29,6 @@ struct MainTabView: View {
 
 #Preview {
     MainTabView()
+        .environmentObject(HealthJournalStore(seed: MockHealthData.journalEntries))
         .preferredColorScheme(.dark)
 }

@@ -101,6 +101,45 @@
     .stat-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .stat-of { font-size: 12px; color: var(--secondary); margin-left: 2px; }
 
+    /* ── Sleep debt ── */
+    .debt-main { font-size: 34px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; }
+    .debt-chips { display: flex; gap: 10px; margin-top: 14px; }
+    .debt-chip { flex: 1; background: var(--card2); border-radius: 12px; padding: 10px 0; text-align: center; }
+    .debt-chip .k { font-size: 12px; font-weight: 600; color: var(--secondary); }
+    .debt-chip .v { font-size: 16px; font-weight: 600; margin-top: 4px; font-family: -apple-system, "SF Pro Rounded", sans-serif; }
+
+    /* ── Consistency metrics ── */
+    .consist-score { font-size: 34px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; }
+    .consist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--separator); }
+    .consist-grid .lbl { font-size: 13px; color: var(--secondary); }
+    .consist-grid .val { font-size: 16px; font-weight: 600; margin-top: 3px; }
+
+    /* ── Tag chips ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 500;
+      padding: 6px 12px; border-radius: 20px;
+      background: var(--card2); color: var(--secondary);
+    }
+    .chip.on { background: rgba(94,92,230,0.20); color: #B3B1F2; }
+    .chip svg { width: 13px; height: 13px; }
+
+    /* ── 1–5 rating controls ── */
+    .rating { margin-bottom: 14px; }
+    .rating:last-child { margin-bottom: 0; }
+    .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .rating-name { font-size: 15px; font-weight: 500; }
+    .rating-cap { font-size: 12px; color: var(--secondary); }
+    .rating-dots { display: flex; gap: 8px; }
+    .dot {
+      flex: 1; height: 40px; border-radius: 10px;
+      background: var(--card2); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 600;
+    }
+    .dot.on { background: var(--indigo); color: #fff; }
+
     /* ── Why rows ── */
     .why { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
     .why:first-of-type { padding-top: 0; }
@@ -311,6 +350,43 @@
       </div>
     </div>
 
+    <!-- Daily Check-In -->
+    <div class="card">
+      <div class="card-head-row" style="margin-bottom:14px">
+        <div class="card-title" style="margin:0">Daily Check-In</div>
+        <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">Logged today</div>
+      </div>
+      <div class="rating">
+        <div class="rating-top"><span class="rating-name">Energy</span><span class="rating-cap">low → high</span></div>
+        <div class="rating-dots"><div class="dot">1</div><div class="dot">2</div><div class="dot on">3</div><div class="dot">4</div><div class="dot">5</div></div>
+      </div>
+      <div class="rating">
+        <div class="rating-top"><span class="rating-name">Mood</span><span class="rating-cap">poor → great</span></div>
+        <div class="rating-dots"><div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot on">4</div><div class="dot">5</div></div>
+      </div>
+      <div class="rating">
+        <div class="rating-top"><span class="rating-name">Soreness</span><span class="rating-cap">none → very sore</span></div>
+        <div class="rating-dots"><div class="dot">1</div><div class="dot">2</div><div class="dot on">3</div><div class="dot">4</div><div class="dot">5</div></div>
+      </div>
+      <div class="rating">
+        <div class="rating-top"><span class="rating-name">Stress</span><span class="rating-cap">low → very high</span></div>
+        <div class="rating-dots"><div class="dot">1</div><div class="dot on">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot">5</div></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="rating-name" style="margin-bottom:10px">Tags</div>
+        <div class="chips">
+          <span class="chip on">☕ Caffeine late</span>
+          <span class="chip on">🏋️ Hard workout</span>
+          <span class="chip">🍷 Alcohol</span>
+          <span class="chip">🌡️ Sick</span>
+          <span class="chip">⚡ Stressful day</span>
+          <span class="chip">✈️ Travel</span>
+          <span class="chip">💊 Adderall taken late</span>
+          <span class="chip">🛏️ Poor sleep environment</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Today's Status -->
     <div class="card">
       <div class="card-title">Today's Status</div>
@@ -438,6 +514,27 @@
       </div>
     </div>
 
+    <!-- Sleep Debt -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;color:var(--secondary);font-weight:500;font-size:15px">⏰ Sleep Debt</div>
+      <div class="debt-main" style="color:var(--orange)">3h 20m debt</div>
+      <div class="tile-sub" style="margin-top:4px">Compared with your normal 7.3h sleep need</div>
+      <div class="debt-chips">
+        <div class="debt-chip"><div class="k">3D</div><div class="v">1h 05m</div></div>
+        <div class="debt-chip"><div class="k">7D</div><div class="v">3h 20m</div></div>
+        <div class="debt-chip"><div class="k">14D</div><div class="v">6h 40m</div></div>
+      </div>
+    </div>
+
+    <!-- Last Night Tags -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;color:var(--secondary);font-weight:500;font-size:15px">🏷️ Last Night Tags</div>
+      <div class="chips">
+        <span class="chip on">☕ Caffeine late</span>
+        <span class="chip on">🏋️ Hard workout</span>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title">Sleep Stages</div>
       <div class="stages">
@@ -466,6 +563,21 @@
         <div class="bar" style="height:74%;background:var(--indigo)"></div>
       </div>
       <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    </div>
+
+    <!-- Sleep Consistency -->
+    <div class="card">
+      <div class="card-head-row" style="margin-bottom:10px">
+        <div class="card-title" style="margin:0;color:var(--secondary);font-weight:500;font-size:15px">📅 Sleep Consistency</div>
+        <div class="conf-chip" style="color:var(--teal);background:rgba(100,210,255,0.15)">Good</div>
+      </div>
+      <div class="consist-score">82<span style="font-size:17px;font-weight:400;color:var(--secondary)"> / 100</span></div>
+      <div class="consist-grid">
+        <div><div class="lbl">Avg bedtime</div><div class="val">11:42 PM</div></div>
+        <div><div class="lbl">Avg wake</div><div class="val">7:18 AM</div></div>
+        <div><div class="lbl">Bedtime range</div><div class="val">±34 min</div></div>
+        <div><div class="lbl">Wake range</div><div class="val">±28 min</div></div>
+      </div>
     </div>
 
     <div class="grid" style="margin-bottom:0">
