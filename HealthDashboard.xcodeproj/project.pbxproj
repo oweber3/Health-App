@@ -41,6 +41,9 @@
 		A132 /* HealthJournalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A032 /* HealthJournalStore.swift */; };
 		A133 /* CorrelationInsightService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A033 /* CorrelationInsightService.swift */; };
 		A134 /* CheckInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A034 /* CheckInView.swift */; };
+		A135 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A035 /* AppSettings.swift */; };
+		A136 /* HealthEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A036 /* HealthEmptyStateView.swift */; };
+		A137 /* MainFactorsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A037 /* MainFactorsCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -79,6 +82,9 @@
 		A032 /* HealthJournalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/HealthJournalStore.swift"; sourceTree = "<group>"; };
 		A033 /* CorrelationInsightService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/CorrelationInsightService.swift"; sourceTree = "<group>"; };
 		A034 /* CheckInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/CheckInView.swift"; sourceTree = "<group>"; };
+		A035 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/AppSettings.swift"; sourceTree = "<group>"; };
+		A036 /* HealthEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/HealthEmptyStateView.swift"; sourceTree = "<group>"; };
+		A037 /* MainFactorsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/MainFactorsCard.swift"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -119,6 +125,7 @@
 				A033 /* CorrelationInsightService.swift */,
 				A006 /* DateHelpers.swift */,
 				A026 /* BaselineMath.swift */,
+				A035 /* AppSettings.swift */,
 				A022 /* MockHealthData.swift */,
 				A007 /* DashboardViewModel.swift */,
 				A008 /* SleepViewModel.swift */,
@@ -137,6 +144,8 @@
 				A018 /* MetricCardView.swift */,
 				A019 /* RecoveryScoreCardView.swift */,
 				A020 /* InsightRowView.swift */,
+				A037 /* MainFactorsCard.swift */,
+				A036 /* HealthEmptyStateView.swift */,
 				A050 /* CompactTrendCard.swift */,
 				A028 /* HealthStatusCardsView.swift */,
 				A030 /* Info.plist */,
@@ -255,6 +264,9 @@
 				A116 /* BaselineView.swift in Sources */,
 				A117 /* SettingsView.swift in Sources */,
 				A134 /* CheckInView.swift in Sources */,
+				A135 /* AppSettings.swift in Sources */,
+				A136 /* HealthEmptyStateView.swift in Sources */,
+				A137 /* MainFactorsCard.swift in Sources */,
 				A127 /* HealthStatusExplanationView.swift in Sources */,
 				A129 /* MetricDetailView.swift in Sources */,
 				A118 /* MetricCardView.swift in Sources */,

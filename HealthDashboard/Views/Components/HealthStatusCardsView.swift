@@ -228,70 +228,19 @@ private struct StatRow: View {
     }
 }
 
-// MARK: - Why? card
-
-/// Explains the top factors behind today's status.
-struct WhyFactorsCard: View {
-    let insights: [HealthStatusInsight]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Why?")
-                .font(.headline)
-            VStack(spacing: 12) {
-                ForEach(Array(insights.enumerated()), id: \.element.id) { index, insight in
-                    NavigationLink {
-                        MetricDetailView(content: .statusInsight(insight))
-                    } label: {
-                        StatusInsightRow(insight: insight,
-                                         showsDivider: index < insights.count - 1)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        .cardSurface(cornerRadius: 20)
-    }
-}
-
-struct StatusInsightRow: View {
-    let insight: HealthStatusInsight
-    var showsDivider: Bool = false
-
-    private var tint: Color { Color(statusColorName: insight.severity.colorName) }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: insight.symbolName)
-                    .font(.subheadline)
-                    .foregroundStyle(tint)
-                    .frame(width: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(insight.title)
-                        .font(.subheadline.weight(.medium))
-                    Text(insight.detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            if showsDivider {
-                Divider().padding(.leading, 34).padding(.top, 12)
-            }
-        }
-    }
-}
-
 // MARK: - Preview
+//
+// The old "Why?" factors card and "Readiness Insights" card have been merged
+// into one `MainFactorsCard` (see MainFactorsCard.swift) to reduce dashboard
+// clutter.
 
 #Preview {
     ScrollView {
         VStack(spacing: 14) {
             RecoveryStatusCard(result: MockHealthData.healthStatusResult)
             TodayStatusCard(result: MockHealthData.healthStatusResult)
-            WhyFactorsCard(insights: MockHealthData.healthStatusResult.insights)
+            MainFactorsCard(statusInsights: MockHealthData.healthStatusResult.insights,
+                            readinessInsights: MockHealthData.insights)
         }
         .padding()
     }

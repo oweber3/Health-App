@@ -14,11 +14,14 @@ import Charts
 
 struct BaselineView: View {
     @StateObject private var vm = BaselineViewModel()
+    @AppStorage(AppSettingsKey.cardDensity) private var densityRaw = CardDensity.normal.rawValue
+
+    private var density: CardDensity { CardDensity(rawValue: densityRaw) ?? .normal }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: density.isCompact ? 12 : 16) {
                     Text("Today vs normal")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -28,6 +31,9 @@ struct BaselineView: View {
                     } else {
                         summaryCard
                         recommendationCard
+                        if vm.baselineCards.isEmpty {
+                            HealthEmptyStateView.baseline
+                        }
                         ForEach(vm.baselineCards) { card in
                             TappableChartCard(detail: card.detail) {
                                 BaselineCardView(card: card)
@@ -116,8 +122,11 @@ struct BaselineView: View {
 struct BaselineCardView: View {
     let card: BaselineCardModel
 
+    @AppStorage(AppSettingsKey.cardDensity) private var densityRaw = CardDensity.normal.rawValue
+    private var density: CardDensity { CardDensity(rawValue: densityRaw) ?? .normal }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: density.isCompact ? 8 : 12) {
             header
             valuesRow
             Text(card.interpretation)
@@ -137,7 +146,7 @@ struct BaselineCardView: View {
             footer
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(cornerRadius: 18, padding: 16)
+        .cardSurface(cornerRadius: 18, padding: density.cardPadding)
     }
 
     private var header: some View {

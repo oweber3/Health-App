@@ -2,6 +2,9 @@ import SwiftUI
 import HealthKit
 
 struct SettingsView: View {
+    @AppStorage(AppSettingsKey.appAppearance) private var appearanceRaw = AppAppearance.system.rawValue
+    @AppStorage(AppSettingsKey.cardDensity) private var densityRaw = CardDensity.normal.rawValue
+
     @State private var permStatus: HealthPermissionStatus?
     @State private var showDebug = false
 
@@ -17,6 +20,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                appearanceSection
                 permissionsSection
                 healthStatusSection
                 scoringSection
@@ -27,6 +31,39 @@ struct SettingsView: View {
         }
         .task {
             permStatus = hk.authorizationStatus()
+        }
+    }
+
+    // MARK: Appearance & Density
+
+    private var appearance: AppAppearance { AppAppearance(rawValue: appearanceRaw) ?? .system }
+    private var density: CardDensity { CardDensity(rawValue: densityRaw) ?? .normal }
+
+    private var appearanceSection: some View {
+        Section {
+            Picker(selection: $appearanceRaw) {
+                ForEach(AppAppearance.allCases) { option in
+                    Text(option.displayName).tag(option.rawValue)
+                }
+            } label: {
+                Label("Appearance", systemImage: "circle.lefthalf.filled")
+            }
+            .accessibilityLabel("Appearance")
+            .accessibilityValue(appearance.displayName)
+
+            Picker(selection: $densityRaw) {
+                ForEach(CardDensity.allCases) { option in
+                    Text(option.displayName).tag(option.rawValue)
+                }
+            } label: {
+                Label("Card Density", systemImage: "rectangle.compress.vertical")
+            }
+            .accessibilityLabel("Card Density")
+            .accessibilityValue(density.displayName)
+        } header: {
+            Text("Display")
+        } footer: {
+            Text("Appearance sets light, dark, or system theme. Compact density fits more on screen by tightening spacing.")
         }
     }
 
