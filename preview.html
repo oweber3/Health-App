@@ -22,10 +22,10 @@
       --neutral:#9AA3B2;
 
       --text:    #FFFFFF;
-      --text2:   rgba(255,255,255,0.62);
-      --text3:   rgba(255,255,255,0.40);
-      --card:    rgba(255,255,255,0.05);
-      --card-br: rgba(255,255,255,0.10);
+      --text2:   rgba(231,238,255,0.72);
+      --text3:   rgba(199,213,240,0.48);
+      --card:    rgba(12,22,38,0.56);
+      --card-br: rgba(124,169,218,0.18);
       --radius:  24px;
       --tab-h:   72px;
     }
@@ -43,9 +43,10 @@
       align-items: flex-start;
       min-height: 100vh;
       background:
-        radial-gradient(420px 420px at 12% 4%, rgba(123,97,255,0.22), transparent 60%),
-        radial-gradient(460px 460px at 96% 26%, rgba(54,184,255,0.18), transparent 60%),
-        linear-gradient(180deg, #0B1020 0%, #05070D 55%, #000000 100%);
+        radial-gradient(520px 520px at 10% -4%, rgba(123,97,255,0.24), transparent 62%),
+        radial-gradient(520px 520px at 98% 18%, rgba(54,184,255,0.18), transparent 60%),
+        radial-gradient(420px 420px at 50% 100%, rgba(53,229,138,0.10), transparent 68%),
+        linear-gradient(180deg, #091225 0%, #050914 52%, #010307 100%);
       background-attachment: fixed;
       padding: 0;
     }
@@ -87,7 +88,8 @@
     .date { color: var(--text2); font-size: 14px; margin-top: 6px; }
     .sync {
       flex: none; width: 44px; height: 44px; border-radius: 50%;
-      background: var(--card); border: 1px solid var(--card-br);
+      background: rgba(12,22,38,0.58); border: 1px solid var(--card-br);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 12px 28px rgba(0,0,0,0.28);
       backdrop-filter: blur(20px);
       display: flex; align-items: center; justify-content: center;
       color: var(--text); font-size: 18px; cursor: pointer;
@@ -96,12 +98,12 @@
 
     /* ── Card primitives ── */
     .card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(18,31,52,0.68), rgba(8,15,28,0.50));
       border: 1px solid var(--card-br);
       border-radius: var(--radius);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 18px 44px rgba(0,0,0,0.38);
     }
     .section-label { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: var(--text2); }
 
@@ -210,9 +212,9 @@
       bottom: calc(14px + env(safe-area-inset-bottom));
       width: calc(100% - 28px); max-width: 402px;
       display: flex; gap: 2px; padding: 8px 6px; border-radius: 30px;
-      background: rgba(20,24,34,0.7); border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(8,16,30,0.78); border: 1px solid rgba(124,169,218,0.20);
       backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 18px 44px rgba(0,0,0,0.55), 0 0 36px rgba(54,184,255,0.10);
       z-index: 50;
       pointer-events: auto;
     }
@@ -233,11 +235,15 @@
       box-shadow: 0 0 12px rgba(54,184,255,0.35);
     }
 
+    .card[data-open-detail] { cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .card[data-open-detail]:active { transform: scale(0.992); }
+    .card[data-open-detail]:focus-visible, .tab-btn:focus-visible, .seg-btn:focus-visible, .detail-close:focus-visible { outline: 2px solid rgba(54,184,255,0.85); outline-offset: 3px; }
+
     /* ── Detail overlay ── */
     .detail-overlay {
       position: fixed; inset: 0;
       background: rgba(0,0,0,0.65);
-      z-index: 200;
+      z-index: 100;
       display: flex; align-items: flex-end;
       pointer-events: none;
       opacity: 0;
@@ -248,46 +254,87 @@
       opacity: 1;
     }
     .detail-sheet {
-      width: 100%; max-width: 430px; margin: 0 auto;
-      background: #111827;
-      border: 1px solid rgba(255,255,255,0.10);
+      width: 100%; max-width: 430px; max-height: 82vh; margin: 0 auto;
+      background: linear-gradient(180deg, rgba(17,31,53,0.98), rgba(7,13,25,0.98));
+      border: 1px solid rgba(124,169,218,0.20);
       border-bottom: none;
       border-radius: 28px 28px 0 0;
       padding: 12px 24px calc(32px + env(safe-area-inset-bottom));
       transform: translateY(24px);
       transition: transform 0.22s;
+      box-shadow: 0 -24px 60px rgba(0,0,0,0.5);
     }
     .detail-overlay.open .detail-sheet { transform: translateY(0); }
     .detail-handle {
       width: 36px; height: 4px; border-radius: 2px;
       background: rgba(255,255,255,0.20);
-      margin: 0 auto 20px;
+      margin: 0 auto 18px;
     }
     .detail-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;
     }
     .detail-title { font-size: 20px; font-weight: 800; }
     .detail-close {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: rgba(255,255,255,0.10); border: none;
-      color: var(--text2); font-size: 16px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      font-family: inherit;
+      min-width: 44px; height: 34px; border-radius: 17px;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text2); font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: inherit; padding: 0 12px;
     }
-    .detail-stat-big {
-      text-align: center; padding: 20px 0 24px;
+    .detail-scroll {
+      max-height: calc(82vh - 96px);
+      overflow: auto;
+      padding-right: 2px;
+      -webkit-overflow-scrolling: touch;
     }
+    .detail-stat-big { text-align: center; padding: 14px 0 24px; }
     .detail-stat-big .dsb-val { font-size: 54px; font-weight: 800; letter-spacing: -2px; }
     .detail-stat-big .dsb-unit { font-size: 18px; font-weight: 600; color: var(--text2); margin-left: 4px; }
     .detail-stat-big .dsb-label { font-size: 13px; color: var(--text2); margin-top: 6px; }
     .detail-rows { display: flex; flex-direction: column; gap: 10px; }
     .detail-row {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
       padding: 14px 16px; border-radius: 16px;
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
     }
     .detail-row .dr-key { font-size: 13px; color: var(--text2); }
-    .detail-row .dr-val { font-size: 14px; font-weight: 700; }
+    .detail-row .dr-val { font-size: 14px; font-weight: 700; text-align: right; }
+
+
+    /* ── Rich tab content ── */
+    .summary-card { padding: 20px; margin-bottom: 18px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .summary-item { padding: 14px; border-radius: 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+    .summary-item .si-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--text2); }
+    .summary-item .si-value { font-size: 22px; font-weight: 800; margin-top: 6px; }
+    .summary-item .si-note { font-size: 12px; color: var(--text3); margin-top: 3px; }
+    .stage-bar { display: flex; height: 16px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,0.08); margin: 16px 0 14px; }
+    .stage-seg { height: 100%; }
+    .mini-chart { height: 108px; display: flex; align-items: flex-end; gap: 7px; padding: 16px 12px 12px; }
+    .bar { flex: 1; min-width: 0; border-radius: 999px 999px 4px 4px; background: linear-gradient(180deg, var(--blue), rgba(54,184,255,0.25)); box-shadow: 0 0 12px rgba(54,184,255,0.25); }
+    .bar.sleep { background: linear-gradient(180deg, var(--sleep), rgba(139,124,255,0.25)); box-shadow: 0 0 12px rgba(139,124,255,0.25); }
+    .bar.heart { background: linear-gradient(180deg, var(--heart), rgba(255,94,126,0.25)); box-shadow: 0 0 12px rgba(255,94,126,0.20); }
+    .bar.hrv { background: linear-gradient(180deg, var(--hrv), rgba(53,229,200,0.25)); box-shadow: 0 0 12px rgba(53,229,200,0.20); }
+    .bar.steps { background: linear-gradient(180deg, var(--steps), rgba(53,229,138,0.25)); box-shadow: 0 0 12px rgba(53,229,138,0.20); }
+    .bar.energy { background: linear-gradient(180deg, var(--energy), rgba(255,159,67,0.25)); box-shadow: 0 0 12px rgba(255,159,67,0.20); }
+    .chart-labels { display: flex; justify-content: space-between; color: var(--text3); font-size: 10px; padding: 0 12px 14px; }
+    .workout-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
+    .workout-icon { width: 42px; height: 42px; border-radius: 16px; display:flex; align-items:center; justify-content:center; background: rgba(54,184,255,0.16); color: var(--activity); }
+    .segmented { display: flex; padding: 4px; gap: 4px; border-radius: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+    .seg-btn { flex: 1; border: 0; border-radius: 14px; background: transparent; color: var(--text2); padding: 9px 10px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .seg-btn.active { color: var(--text); background: rgba(54,184,255,0.18); box-shadow: 0 0 12px rgba(54,184,255,0.20); }
+    .settings-note { padding: 16px; color: var(--text2); font-size: 13px; line-height: 1.5; }
+    .detail-section-title { margin: 18px 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: var(--text2); }
+    .detail-copy { color: var(--text2); font-size: 14px; line-height: 1.5; margin: 6px 0 12px; }
+    .detail-tip { padding: 12px 14px; border-radius: 14px; background: rgba(54,184,255,0.10); border: 1px solid rgba(54,184,255,0.18); color: var(--text2); font-size: 13px; line-height: 1.45; }
+    .detail-source { margin-top: 14px; color: var(--text3); font-size: 11px; text-align: center; }
+
+
+    .glow-ic, .fic, .workout-icon, .tic { font-weight: 900; letter-spacing: 0.5px; }
+    .glow-ic { font-size: 12px; }
+    .ring .label .ic { font-size: 10px; letter-spacing: 1px; }
+    .sync { font-size: 11px; font-weight: 900; letter-spacing: 0.5px; }
+    .hero, .summary-card, .metric, .stat-row, .insight { border-color: rgba(124,169,218,0.18); }
 
     .note { text-align: center; color: var(--text3); font-size: 11px; margin: 26px 0 0; }
   </style>
@@ -301,17 +348,17 @@
       <!-- Header -->
       <div class="header">
         <div>
-          <div class="greeting">Good morning,<br>Owen 👋</div>
+          <div class="greeting">Good morning,<br>Owen</div>
           <div class="date">May 8  •  Thursday</div>
         </div>
-        <div class="sync" title="Sync">⟳</div>
+        <div class="sync" title="Sync">Sync</div>
       </div>
 
       <!-- Recovery hero -->
-      <div class="card hero">
+      <div class="card hero" data-open-detail="recovery" role="button" tabindex="0">
         <div class="hero-top">
           <div class="section-label">RECOVERY</div>
-          <div class="info" style="color:var(--text3);font-size:16px">ⓘ</div>
+          <div class="info" style="color:var(--text3);font-size:16px">Info</div>
         </div>
         <div class="hero-main">
           <div class="hero-left">
@@ -333,7 +380,7 @@
                       stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="56"/>
             </svg>
             <div class="label">
-              <div class="ic">✦</div>
+              <div class="ic">REC</div>
               <div class="big">84</div>
               <div class="small">of 100</div>
             </div>
@@ -343,17 +390,17 @@
         <div class="divider"></div>
         <div class="factors">
           <div class="factor">
-            <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔥</div>
+            <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">ST</div>
             <div class="ftitle">Strain</div>
             <div class="fval">Low</div>
           </div>
           <div class="factor">
-            <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔋</div>
+            <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">FA</div>
             <div class="ftitle">Fatigue</div>
             <div class="fval">Low</div>
           </div>
           <div class="factor">
-            <div class="fic" style="background:rgba(255,166,61,0.15); color:var(--warning)">〰</div>
+            <div class="fic" style="background:rgba(255,166,61,0.15); color:var(--warning)">IL</div>
             <div class="ftitle">Illness</div>
             <div class="fval" style="color:var(--warning)">Moderate</div>
           </div>
@@ -363,14 +410,14 @@
       <!-- Section header -->
       <div class="sec-head">
         <div class="section-label">TODAY AT A GLANCE</div>
-        <button type="button" class="link sec-head-link" onclick="switchTab('trends')">View Trends ›</button>
+        <button type="button" class="link sec-head-link" data-switch-tab="trends">View Trends ›</button>
       </div>
 
       <!-- Metric grid -->
       <div class="grid">
-        <div class="card metric" onclick="openDetail('sleep')" role="button" tabindex="0">
+        <div class="card metric" data-open-detail="sleep" role="button" tabindex="0">
           <div class="top">
-            <div class="glow-ic" style="background:rgba(139,124,255,0.16); color:var(--sleep); box-shadow:0 0 10px rgba(139,124,255,0.5)">🌙</div>
+            <div class="glow-ic" style="background:rgba(139,124,255,0.16); color:var(--sleep); box-shadow:0 0 10px rgba(139,124,255,0.5)">SL</div>
             <div class="chev">›</div>
           </div>
           <div class="mlabel">SLEEP</div>
@@ -390,9 +437,9 @@
           </div>
         </div>
 
-        <div class="card metric" onclick="openDetail('heart')" role="button" tabindex="0">
+        <div class="card metric" data-open-detail="restingHR" role="button" tabindex="0">
           <div class="top">
-            <div class="glow-ic" style="background:rgba(255,94,126,0.16); color:var(--heart); box-shadow:0 0 10px rgba(255,94,126,0.5)">❤</div>
+            <div class="glow-ic" style="background:rgba(255,94,126,0.16); color:var(--heart); box-shadow:0 0 10px rgba(255,94,126,0.5)">HR</div>
             <div class="chev">›</div>
           </div>
           <div class="mlabel">RESTING HR</div>
@@ -407,9 +454,9 @@
           </div>
         </div>
 
-        <div class="card metric" onclick="openDetail('hrv')" role="button" tabindex="0">
+        <div class="card metric" data-open-detail="hrv" role="button" tabindex="0">
           <div class="top">
-            <div class="glow-ic" style="background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 10px rgba(53,229,200,0.5)">〜</div>
+            <div class="glow-ic" style="background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 10px rgba(53,229,200,0.5)">HRV</div>
             <div class="chev">›</div>
           </div>
           <div class="mlabel">HRV</div>
@@ -424,9 +471,9 @@
           </div>
         </div>
 
-        <div class="card metric" onclick="openDetail('steps')" role="button" tabindex="0">
+        <div class="card metric" data-open-detail="steps" role="button" tabindex="0">
           <div class="top">
-            <div class="glow-ic" style="background:rgba(53,229,138,0.16); color:var(--steps); box-shadow:0 0 10px rgba(53,229,138,0.5)">👟</div>
+            <div class="glow-ic" style="background:rgba(53,229,138,0.16); color:var(--steps); box-shadow:0 0 10px rgba(53,229,138,0.5)">ST</div>
             <div class="chev">›</div>
           </div>
           <div class="mlabel">STEPS</div>
@@ -446,9 +493,9 @@
           </div>
         </div>
 
-        <div class="card metric" onclick="openDetail('energy')" role="button" tabindex="0">
+        <div class="card metric" data-open-detail="activeEnergy" role="button" tabindex="0">
           <div class="top">
-            <div class="glow-ic" style="background:rgba(255,159,67,0.16); color:var(--energy); box-shadow:0 0 10px rgba(255,159,67,0.5)">🔥</div>
+            <div class="glow-ic" style="background:rgba(255,159,67,0.16); color:var(--energy); box-shadow:0 0 10px rgba(255,159,67,0.5)">EN</div>
             <div class="chev">›</div>
           </div>
           <div class="mlabel">ACTIVE ENERGY</div>
@@ -468,9 +515,9 @@
           </div>
         </div>
 
-        <div class="card metric" onclick="openDetail('exercise')" role="button" tabindex="0">
+        <div class="card metric" data-open-detail="exercise" role="button" tabindex="0">
           <div class="top">
-            <div class="glow-ic" style="background:rgba(54,184,255,0.16); color:var(--activity); box-shadow:0 0 10px rgba(54,184,255,0.5)">🏃</div>
+            <div class="glow-ic" style="background:rgba(54,184,255,0.16); color:var(--activity); box-shadow:0 0 10px rgba(54,184,255,0.5)">AC</div>
             <div class="chev">›</div>
           </div>
           <div class="mlabel">EXERCISE</div>
@@ -493,7 +540,7 @@
 
       <!-- Insight -->
       <div class="insight">
-        <div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 12px rgba(53,229,200,0.5)">✦</div>
+        <div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 12px rgba(53,229,200,0.5)">IN</div>
         <div>
           <div class="label">INSIGHT</div>
           <div class="msg">Your HRV is trending up this week. Great recovery!</div>
@@ -513,272 +560,149 @@
           <div class="date">May 8  •  Last night</div>
         </div>
       </div>
-      <div class="stat-list">
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">DURATION</div>
-            <div class="sr-val" style="color:var(--sleep)">7h 23m</div>
-          </div>
-          <div class="sr-right">Score 82</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">DEEP SLEEP</div>
-            <div class="sr-val" style="color:var(--purple)">1h 44m</div>
-          </div>
-          <div class="sr-right">23%</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">REM SLEEP</div>
-            <div class="sr-val" style="color:var(--blue)">1h 52m</div>
-          </div>
-          <div class="sr-right">25%</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">LIGHT SLEEP</div>
-            <div class="sr-val" style="color:var(--neutral)">3h 47m</div>
-          </div>
-          <div class="sr-right">51%</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">SLEEP EFFICIENCY</div>
-            <div class="sr-val" style="color:var(--green)">91%</div>
-          </div>
-          <div class="sr-right">Excellent</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">BEDTIME</div>
-            <div class="sr-val">10:38 PM</div>
-          </div>
-          <div class="sr-right">Wake 6:01 AM</div>
+
+      <div class="card summary-card" data-open-detail="sleepSummary" role="button" tabindex="0">
+        <div class="section-label">SLEEP SUMMARY</div>
+        <div class="summary-grid">
+          <div class="summary-item"><div class="si-label">DURATION</div><div class="si-value" style="color:var(--sleep)">7h 23m</div><div class="si-note">Goal 8h</div></div>
+          <div class="summary-item"><div class="si-label">SLEEP SCORE</div><div class="si-value" style="color:var(--green)">82</div><div class="si-note">Good</div></div>
+          <div class="summary-item"><div class="si-label">TIME IN BED</div><div class="si-value">7h 51m</div><div class="si-note">91% efficiency</div></div>
+          <div class="summary-item"><div class="si-label">SCHEDULE</div><div class="si-value" style="font-size:18px">10:38 → 6:01</div><div class="si-note">Consistent</div></div>
         </div>
       </div>
+
+      <div class="stat-list">
+        <div class="card stat-row" data-open-detail="sleepDuration" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">SLEEP DURATION</div><div class="sr-val" style="color:var(--sleep)">7h 23m</div></div><div class="sr-right">+12m vs avg</div></div>
+        <div class="card stat-row" data-open-detail="timeInBed" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">TIME IN BED</div><div class="sr-val">7h 51m</div></div><div class="sr-right">91% efficiency</div></div>
+        <div class="card stat-row" data-open-detail="bedtime" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">BEDTIME</div><div class="sr-val">10:38 PM</div></div><div class="sr-right">14m earlier</div></div>
+        <div class="card stat-row" data-open-detail="wakeTime" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">WAKE TIME</div><div class="sr-val">6:01 AM</div></div><div class="sr-right">On schedule</div></div>
+      </div>
+
+      <div class="sec-head"><div class="section-label">SLEEP STAGES</div><button type="button" class="link" data-open-detail="sleepStages">Details ›</button></div>
+      <div class="card summary-card" data-open-detail="sleepStages" role="button" tabindex="0">
+        <div class="stage-bar"><div class="stage-seg" style="width:23%;background:var(--purple)"></div><div class="stage-seg" style="width:25%;background:var(--blue)"></div><div class="stage-seg" style="width:51%;background:var(--sleep)"></div><div class="stage-seg" style="width:1%;background:var(--neutral)"></div></div>
+        <div class="stat-list">
+          <div class="stat-row"><div class="sr-left"><div class="sr-label">DEEP</div><div class="sr-val" style="color:var(--purple)">1h 44m</div></div><div class="sr-right">23%</div></div>
+          <div class="stat-row"><div class="sr-left"><div class="sr-label">REM</div><div class="sr-val" style="color:var(--blue)">1h 52m</div></div><div class="sr-right">25%</div></div>
+          <div class="stat-row"><div class="sr-left"><div class="sr-label">LIGHT</div><div class="sr-val" style="color:var(--sleep)">3h 47m</div></div><div class="sr-right">51%</div></div>
+        </div>
+      </div>
+
+      <div class="sec-head"><div class="section-label">7-DAY SLEEP</div><button type="button" class="link" data-open-detail="sleepTrend">Open ›</button></div>
+      <div class="card" data-open-detail="sleepTrend" role="button" tabindex="0"><div class="mini-chart"><div class="bar sleep" style="height:62%"></div><div class="bar sleep" style="height:71%"></div><div class="bar sleep" style="height:58%"></div><div class="bar sleep" style="height:80%"></div><div class="bar sleep" style="height:76%"></div><div class="bar sleep" style="height:69%"></div><div class="bar sleep" style="height:84%"></div></div><div class="chart-labels"><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span></div></div>
+
+      <div class="insight" data-open-detail="sleepInsight" role="button" tabindex="0"><div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(139,124,255,0.16); color:var(--sleep); box-shadow:0 0 12px rgba(139,124,255,0.5)">SL</div><div><div class="label">SLEEP INSIGHT</div><div class="msg">You slept 18 minutes longer than your 7-day average, with strong deep sleep.</div></div><div class="chev">›</div></div>
     </div><!-- /tab-sleep -->
 
     <!-- ══ HEART TAB ══ -->
     <div id="tab-heart" class="tab-panel">
-      <div class="header">
-        <div>
-          <div class="greeting">Heart</div>
-          <div class="date">May 8  •  Today</div>
-        </div>
-      </div>
+      <div class="header"><div><div class="greeting">Heart</div><div class="date">May 8  •  Today</div></div></div>
       <div class="stat-list">
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">RESTING HEART RATE</div>
-            <div class="sr-val" style="color:var(--heart)">52 bpm</div>
-          </div>
-          <div class="sr-right">Excellent</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">HRV</div>
-            <div class="sr-val" style="color:var(--hrv)">72 ms</div>
-          </div>
-          <div class="sr-right">Good</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">PEAK HR TODAY</div>
-            <div class="sr-val" style="color:var(--warning)">148 bpm</div>
-          </div>
-          <div class="sr-right">During workout</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">AVG HR TODAY</div>
-            <div class="sr-val">68 bpm</div>
-          </div>
-          <div class="sr-right">Normal</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">CARDIO FITNESS (VO₂ Max)</div>
-            <div class="sr-val" style="color:var(--green)">52.4</div>
-          </div>
-          <div class="sr-right">Excellent</div>
-        </div>
+        <div class="card stat-row" data-open-detail="restingHR" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">RESTING HR</div><div class="sr-val" style="color:var(--heart)">52 bpm</div></div><div class="sr-right">Excellent</div></div>
+        <div class="card stat-row" data-open-detail="hrv" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">HRV</div><div class="sr-val" style="color:var(--hrv)">72 ms</div></div><div class="sr-right">Good</div></div>
+        <div class="card stat-row" data-open-detail="averageHR" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">AVERAGE HR</div><div class="sr-val">68 bpm</div></div><div class="sr-right">Normal</div></div>
+        <div class="card stat-row" data-open-detail="walkingHR" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">WALKING HR</div><div class="sr-val" style="color:var(--blue)">91 bpm</div></div><div class="sr-right">Steady</div></div>
       </div>
+      <div class="sec-head"><div class="section-label">7-DAY RESTING HR</div><button type="button" class="link" data-open-detail="restingHRTrend">Open ›</button></div>
+      <div class="card" data-open-detail="restingHRTrend" role="button" tabindex="0"><div class="mini-chart"><div class="bar heart" style="height:68%"></div><div class="bar heart" style="height:60%"></div><div class="bar heart" style="height:64%"></div><div class="bar heart" style="height:58%"></div><div class="bar heart" style="height:52%"></div><div class="bar heart" style="height:55%"></div><div class="bar heart" style="height:48%"></div></div><div class="chart-labels"><span>58</span><span>56</span><span>57</span><span>55</span><span>53</span><span>54</span><span>52</span></div></div>
+      <div class="sec-head"><div class="section-label">7-DAY HRV</div><button type="button" class="link" data-open-detail="hrvTrend">Open ›</button></div>
+      <div class="card" data-open-detail="hrvTrend" role="button" tabindex="0"><div class="mini-chart"><div class="bar hrv" style="height:48%"></div><div class="bar hrv" style="height:54%"></div><div class="bar hrv" style="height:52%"></div><div class="bar hrv" style="height:66%"></div><div class="bar hrv" style="height:61%"></div><div class="bar hrv" style="height:70%"></div><div class="bar hrv" style="height:78%"></div></div><div class="chart-labels"><span>61</span><span>64</span><span>63</span><span>68</span><span>66</span><span>70</span><span>72</span></div></div>
+      <div class="insight" data-open-detail="heartInsight" role="button" tabindex="0"><div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(255,94,126,0.16); color:var(--heart); box-shadow:0 0 12px rgba(255,94,126,0.5)">HR</div><div><div class="label">HEART INSIGHT</div><div class="msg">Resting HR is trending down while HRV is trending up — a positive recovery signal.</div></div><div class="chev">›</div></div>
     </div><!-- /tab-heart -->
 
     <!-- ══ ACTIVITY TAB ══ -->
     <div id="tab-activity" class="tab-panel">
-      <div class="header">
-        <div>
-          <div class="greeting">Activity</div>
-          <div class="date">May 8  •  Today</div>
-        </div>
-      </div>
+      <div class="header"><div><div class="greeting">Activity</div><div class="date">May 8  •  Today</div></div></div>
       <div class="stat-list">
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">STEPS</div>
-            <div class="sr-val" style="color:var(--steps)">8,957</div>
-          </div>
-          <div class="sr-right">7.1 km</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">ACTIVE ENERGY</div>
-            <div class="sr-val" style="color:var(--energy)">612 kcal</div>
-          </div>
-          <div class="sr-right">Moderate</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">EXERCISE</div>
-            <div class="sr-val" style="color:var(--activity)">38 min</div>
-          </div>
-          <div class="sr-right">Goal met ✓</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">STAND HOURS</div>
-            <div class="sr-val" style="color:var(--blue)">10 / 12</div>
-          </div>
-          <div class="sr-right">On track</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">FLIGHTS CLIMBED</div>
-            <div class="sr-val">14</div>
-          </div>
-          <div class="sr-right">+3 floors</div>
-        </div>
+        <div class="card stat-row" data-open-detail="steps" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">STEPS</div><div class="sr-val" style="color:var(--steps)">8,957</div></div><div class="sr-right">7.1 km</div></div>
+        <div class="card stat-row" data-open-detail="activeEnergy" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">ACTIVE ENERGY</div><div class="sr-val" style="color:var(--energy)">612 kcal</div></div><div class="sr-right">87% goal</div></div>
+        <div class="card stat-row" data-open-detail="exercise" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">EXERCISE MINUTES</div><div class="sr-val" style="color:var(--activity)">38 min</div></div><div class="sr-right">Goal met</div></div>
+        <div class="card stat-row" data-open-detail="standHours" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">STAND HOURS</div><div class="sr-val" style="color:var(--blue)">10 / 12</div></div><div class="sr-right">On track</div></div>
+        <div class="card stat-row" data-open-detail="activityLoad" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">ACTIVITY LOAD</div><div class="sr-val" style="color:var(--warning)">Moderate</div></div><div class="sr-right">612 strain pts</div></div>
       </div>
+      <div class="sec-head"><div class="section-label">WORKOUTS</div><button type="button" class="link" data-open-detail="workouts">View all ›</button></div>
+      <div class="stat-list">
+        <div class="card workout-card" data-open-detail="morningRun" role="button" tabindex="0"><div class="workout-icon">RUN</div><div class="sr-left"><div class="sr-label">MORNING RUN</div><div class="sr-val" style="font-size:18px">32 min · 5.2 km</div></div><div class="sr-right">142 bpm</div></div>
+        <div class="card workout-card" data-open-detail="mobility" role="button" tabindex="0"><div class="workout-icon" style="background:rgba(139,124,255,0.16); color:var(--sleep)">MOB</div><div class="sr-left"><div class="sr-label">MOBILITY</div><div class="sr-val" style="font-size:18px">12 min</div></div><div class="sr-right">Easy</div></div>
+      </div>
+      <div class="sec-head"><div class="section-label">7-DAY STEPS</div><button type="button" class="link" data-open-detail="stepsTrend">Open ›</button></div>
+      <div class="card" data-open-detail="stepsTrend" role="button" tabindex="0"><div class="mini-chart"><div class="bar steps" style="height:58%"></div><div class="bar steps" style="height:76%"></div><div class="bar steps" style="height:62%"></div><div class="bar steps" style="height:88%"></div><div class="bar steps" style="height:71%"></div><div class="bar steps" style="height:94%"></div><div class="bar steps" style="height:82%"></div></div><div class="chart-labels"><span>7.1k</span><span>9.4k</span><span>7.8k</span><span>10.6k</span><span>8.8k</span><span>11.2k</span><span>9.0k</span></div></div>
+      <div class="sec-head"><div class="section-label">7-DAY ACTIVE ENERGY</div><button type="button" class="link" data-open-detail="activeEnergyTrend">Open ›</button></div>
+      <div class="card" data-open-detail="activeEnergyTrend" role="button" tabindex="0"><div class="mini-chart"><div class="bar energy" style="height:54%"></div><div class="bar energy" style="height:61%"></div><div class="bar energy" style="height:46%"></div><div class="bar energy" style="height:82%"></div><div class="bar energy" style="height:63%"></div><div class="bar energy" style="height:78%"></div><div class="bar energy" style="height:70%"></div></div><div class="chart-labels"><span>480</span><span>540</span><span>412</span><span>720</span><span>558</span><span>690</span><span>612</span></div></div>
     </div><!-- /tab-activity -->
 
     <!-- ══ TRENDS TAB ══ -->
     <div id="tab-trends" class="tab-panel">
-      <div class="header">
-        <div>
-          <div class="greeting">Trends</div>
-          <div class="date">Last 7 days</div>
-        </div>
-      </div>
-      <div class="stat-list">
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">AVG SLEEP</div>
-            <div class="sr-val" style="color:var(--sleep)">7h 11m</div>
-          </div>
-          <div class="sr-right">↑ vs baseline</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">AVG HRV</div>
-            <div class="sr-val" style="color:var(--hrv)">68 ms</div>
-          </div>
-          <div class="sr-right">↑ trending up</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">AVG RESTING HR</div>
-            <div class="sr-val" style="color:var(--heart)">54 bpm</div>
-          </div>
-          <div class="sr-right">↓ improving</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">AVG STEPS</div>
-            <div class="sr-val" style="color:var(--steps)">9,214</div>
-          </div>
-          <div class="sr-right">→ on target</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">AVG RECOVERY</div>
-            <div class="sr-val" style="color:var(--green)">79 / 100</div>
-          </div>
-          <div class="sr-right">Good week</div>
-        </div>
+      <div class="header"><div><div class="greeting">Trends</div><div class="date">Last 7 days</div></div></div>
+      <div class="segmented" data-segmented="trend-range"><button type="button" class="seg-btn active" data-segment-value="7d">7D</button><button type="button" class="seg-btn" data-segment-value="30d">30D</button><button type="button" class="seg-btn" data-segment-value="90d">90D</button></div>
+      <div class="stat-list" style="margin-top:16px">
+        <div class="card stat-row" data-open-detail="recoveryTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">RECOVERY TREND</div><div class="sr-val" style="color:var(--green)">79 avg</div></div><div class="sr-right">↑ 4 pts</div></div>
+        <div class="card stat-row" data-open-detail="sleepDurationTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">SLEEP DURATION TREND</div><div class="sr-val" style="color:var(--sleep)">7h 11m</div></div><div class="sr-right">↑ 18m</div></div>
+        <div class="card stat-row" data-open-detail="sleepScoreTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">SLEEP SCORE TREND</div><div class="sr-val" style="color:var(--blue)">80 avg</div></div><div class="sr-right">Stable</div></div>
+        <div class="card stat-row" data-open-detail="restingHRTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">RESTING HR TREND</div><div class="sr-val" style="color:var(--heart)">54 bpm</div></div><div class="sr-right">↓ improving</div></div>
+        <div class="card stat-row" data-open-detail="hrvTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">HRV TREND</div><div class="sr-val" style="color:var(--hrv)">68 ms</div></div><div class="sr-right">↑ improving</div></div>
+        <div class="card stat-row" data-open-detail="stepsTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">STEPS TREND</div><div class="sr-val" style="color:var(--steps)">9,214</div></div><div class="sr-right">On target</div></div>
+        <div class="card stat-row" data-open-detail="activeEnergyTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">ACTIVE ENERGY TREND</div><div class="sr-val" style="color:var(--energy)">578 kcal</div></div><div class="sr-right">↑ 6%</div></div>
+        <div class="card stat-row" data-open-detail="exerciseMinutesTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">EXERCISE MINUTES TREND</div><div class="sr-val" style="color:var(--activity)">34 min</div></div><div class="sr-right">Goal met 5/7</div></div>
+        <div class="card stat-row" data-open-detail="activityLoadTrend" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">ACTIVITY LOAD TREND</div><div class="sr-val" style="color:var(--warning)">Moderate</div></div><div class="sr-right">Balanced</div></div>
       </div>
     </div><!-- /tab-trends -->
 
     <!-- ══ SETTINGS TAB ══ -->
     <div id="tab-settings" class="tab-panel">
-      <div class="header">
-        <div>
-          <div class="greeting">Settings</div>
-          <div class="date">Owen  •  owen65387@gmail.com</div>
-        </div>
+      <div class="header"><div><div class="greeting">Settings</div><div class="date">Owen  •  owen65387@gmail.com</div></div></div>
+      <div class="sec-head"><div class="section-label">DISPLAY</div></div>
+      <div class="card summary-card">
+        <div class="sr-label">APPEARANCE</div>
+        <div class="segmented" data-segmented="appearance" style="margin-top:10px"><button type="button" class="seg-btn active" data-segment-value="system">System</button><button type="button" class="seg-btn" data-segment-value="dark">Dark</button><button type="button" class="seg-btn" data-segment-value="light">Light</button></div>
+        <div class="sr-label" style="margin-top:16px">CARD DENSITY</div>
+        <div class="segmented" data-segmented="density" style="margin-top:10px"><button type="button" class="seg-btn" data-segment-value="compact">Compact</button><button type="button" class="seg-btn active" data-segment-value="comfortable">Comfortable</button></div>
       </div>
       <div class="stat-list">
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">CONNECTED DEVICE</div>
-            <div class="sr-val" style="font-size:16px">Apple Watch Series 9</div>
-          </div>
-          <div class="sr-right" style="color:var(--green)">●  Synced</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">NOTIFICATIONS</div>
-            <div class="sr-val" style="font-size:16px">Daily Summary</div>
-          </div>
-          <div class="sr-right">9:00 AM</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">GOALS</div>
-            <div class="sr-val" style="font-size:16px">Steps · Sleep · Exercise</div>
-          </div>
-          <div class="sr-right">›</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">DATA SOURCE</div>
-            <div class="sr-val" style="font-size:16px">Apple Health</div>
-          </div>
-          <div class="sr-right">›</div>
-        </div>
-        <div class="card stat-row">
-          <div class="sr-left">
-            <div class="sr-label">APP VERSION</div>
-            <div class="sr-val" style="font-size:16px">1.0.0 (Preview)</div>
-          </div>
-          <div class="sr-right">—</div>
-        </div>
+        <div class="card stat-row" data-open-detail="healthPermissions" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">HEALTH PERMISSIONS</div><div class="sr-val" style="font-size:16px">Apple Health connected</div></div><div class="sr-right" style="color:var(--green)">Synced</div></div>
+        <div class="card stat-row" data-open-detail="medicalNotice" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">NOT A MEDICAL DIAGNOSIS</div><div class="sr-val" style="font-size:16px">Wellness guidance only</div></div><div class="sr-right">Read</div></div>
+        <div class="card stat-row" data-open-detail="howRecoveryWorks" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">HOW RECOVERY WORKS</div><div class="sr-val" style="font-size:16px">Sleep · HRV · Resting HR</div></div><div class="sr-right">Learn</div></div>
+        <div class="card stat-row" data-open-detail="privacyLocalData" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">PRIVACY & LOCAL DATA</div><div class="sr-val" style="font-size:16px">Preview data stays local</div></div><div class="sr-right">Details</div></div>
+        <div class="card stat-row" data-open-detail="aboutApp" role="button" tabindex="0"><div class="sr-left"><div class="sr-label">ABOUT APP</div><div class="sr-val" style="font-size:16px">Health Dashboard Preview</div></div><div class="sr-right">1.0.0</div></div>
       </div>
+      <div class="card settings-note">Recovery is an informational wellness estimate. It is not intended to diagnose, treat, cure, or prevent any medical condition.</div>
     </div><!-- /tab-settings -->
 
     <!-- ══ DETAIL OVERLAY ══ -->
-    <div class="detail-overlay" id="detailOverlay" onclick="handleOverlayClick(event)">
-      <div class="detail-sheet" id="detailSheet">
+    <div class="detail-overlay" id="detail-overlay" aria-hidden="true">
+      <div class="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
         <div class="detail-handle"></div>
         <div class="detail-header">
-          <div class="detail-title" id="detailTitle">Detail</div>
-          <button type="button" class="detail-close" onclick="closeDetail()">✕</button>
+          <button type="button" class="detail-close" data-close-detail>Back</button>
+          <div class="detail-title" id="detail-title">Detail</div>
+          <button type="button" class="detail-close" data-close-detail>Close</button>
         </div>
-        <div class="detail-stat-big" id="detailStatBig"></div>
-        <div class="detail-rows" id="detailRows"></div>
+        <div class="detail-scroll" id="detail-scroll">
+          <div class="detail-stat-big" id="detail-stat-big"></div>
+          <div class="detail-rows" id="detail-rows"></div>
+        </div>
       </div>
     </div>
 
     <!-- ══ FLOATING TAB BAR ══ -->
     <div class="tabbar" role="tablist">
       <button type="button" class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
-        <div class="tic">▦</div>Dashboard
+        <div class="tic">DB</div>Dashboard
       </button>
       <button type="button" class="tab-btn" data-tab="sleep" role="tab" aria-selected="false">
-        <div class="tic">🌙</div>Sleep
+        <div class="tic">SL</div>Sleep
       </button>
       <button type="button" class="tab-btn" data-tab="heart" role="tab" aria-selected="false">
-        <div class="tic">❤</div>Heart
+        <div class="tic">HR</div>Heart
       </button>
       <button type="button" class="tab-btn" data-tab="activity" role="tab" aria-selected="false">
-        <div class="tic">🏃</div>Activity
+        <div class="tic">AC</div>Activity
       </button>
       <button type="button" class="tab-btn" data-tab="trends" role="tab" aria-selected="false">
-        <div class="tic">📈</div>Trends
+        <div class="tic">TR</div>Trends
       </button>
       <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
-        <div class="tic">⚙</div>Settings
+        <div class="tic">SE</div>Settings
       </button>
     </div>
 
@@ -787,91 +711,43 @@
   <script>
     // ── Metric detail data ──
     const METRIC_DETAILS = {
-      sleep: {
-        title: 'Sleep',
-        value: '7h 23m',
-        unit: '',
-        label: 'Last night · Score 82',
-        color: '#8B7CFF',
-        rows: [
-          { key: 'Deep Sleep',       val: '1h 44m  (23%)' },
-          { key: 'REM Sleep',        val: '1h 52m  (25%)' },
-          { key: 'Light Sleep',      val: '3h 47m  (51%)' },
-          { key: 'Sleep Efficiency', val: '91%' },
-          { key: 'Bedtime',          val: '10:38 PM' },
-          { key: 'Wake Time',        val: '6:01 AM' },
-          { key: '7-day Avg',        val: '7h 11m' },
-        ]
-      },
-      heart: {
-        title: 'Resting Heart Rate',
-        value: '52',
-        unit: 'bpm',
-        label: 'Today · Excellent',
-        color: '#FF5E7E',
-        rows: [
-          { key: '7-day Avg',        val: '54 bpm' },
-          { key: 'Personal Baseline',val: '55 bpm' },
-          { key: 'Peak HR Today',    val: '148 bpm' },
-          { key: 'Avg HR Today',     val: '68 bpm' },
-          { key: 'VO₂ Max',          val: '52.4  (Excellent)' },
-        ]
-      },
-      hrv: {
-        title: 'HRV',
-        value: '72',
-        unit: 'ms',
-        label: 'Last night · Good',
-        color: '#35E5C8',
-        rows: [
-          { key: '7-day Avg',        val: '68 ms' },
-          { key: 'Personal Baseline',val: '65 ms' },
-          { key: 'Trend',            val: '↑ Improving' },
-          { key: 'Measurement Time', val: 'During sleep' },
-        ]
-      },
-      steps: {
-        title: 'Steps',
-        value: '8,957',
-        unit: '',
-        label: 'Today · 7.1 km',
-        color: '#35E58A',
-        rows: [
-          { key: 'Distance',         val: '7.1 km' },
-          { key: 'Daily Goal',       val: '10,000 steps' },
-          { key: 'Progress',         val: '90%' },
-          { key: '7-day Avg',        val: '9,214 steps' },
-          { key: 'Floors Climbed',   val: '14' },
-        ]
-      },
-      energy: {
-        title: 'Active Energy',
-        value: '612',
-        unit: 'kcal',
-        label: 'Today · Moderate',
-        color: '#FF9F43',
-        rows: [
-          { key: 'Daily Goal',       val: '700 kcal' },
-          { key: 'Progress',         val: '87%' },
-          { key: 'Resting Energy',   val: '1,840 kcal' },
-          { key: 'Total Energy',     val: '2,452 kcal' },
-          { key: '7-day Avg Active', val: '578 kcal' },
-        ]
-      },
-      exercise: {
-        title: 'Exercise',
-        value: '38',
-        unit: 'min',
-        label: 'Today · Goal met',
-        color: '#36B8FF',
-        rows: [
-          { key: 'Goal',             val: '30 min' },
-          { key: 'Status',           val: '✓ Goal met' },
-          { key: 'Last Workout',     val: 'Morning Run' },
-          { key: 'Avg Heart Rate',   val: '142 bpm' },
-          { key: '7-day Total',      val: '4h 12m' },
-        ]
-      }
+      aboutApp: {"title": "About App", "value": "1.0.0", "unit": "", "label": "Health Dashboard Preview demonstrates the redesigned interface with mock data.", "color": "#9AA3B2", "text": "Health Dashboard Preview demonstrates the redesigned interface with mock data.", "rows": [{"key": "Current", "val": "1.0.0"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      activeEnergy: {"title": "Active Energy", "value": "612", "unit": "kcal", "label": "Active calories estimate the energy used through movement and workouts.", "color": "#FF9F43", "text": "Active calories estimate the energy used through movement and workouts.", "rows": [{"key": "Current", "val": "612 kcal"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Goal", "val": "700 kcal"}], "chart": [54, 61, 46, 82, 63, 78, 70], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      activeEnergyTrend: {"title": "Active Energy Trend", "value": "578", "unit": "kcal avg", "label": "Active energy is slightly higher than last week.", "color": "#FF9F43", "text": "Active energy is slightly higher than last week.", "rows": [{"key": "Current", "val": "578 kcal avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Goal", "val": "700 kcal"}], "chart": [54, 61, 46, 82, 63, 78, 70], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      activityLoad: {"title": "Activity Load", "value": "Moderate", "unit": "", "label": "Activity load is balanced against recent recovery.", "color": "#FFA63D", "text": "Activity load is balanced against recent recovery.", "rows": [{"key": "Current", "val": "Moderate"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      activityLoadTrend: {"title": "Activity Load Trend", "value": "Moderate", "unit": "", "label": "Load is balanced and not excessive for the current recovery trend.", "color": "#FFA63D", "text": "Load is balanced and not excessive for the current recovery trend.", "rows": [{"key": "Current", "val": "Moderate"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      averageHR: {"title": "Average Heart Rate", "value": "68", "unit": "bpm", "label": "Average heart rate is in a normal range for today.", "color": "#FF5E7E", "text": "Average heart rate is in a normal range for today.", "rows": [{"key": "Current", "val": "68 bpm"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "55 bpm"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      bedtime: {"title": "Bedtime", "value": "10:38", "unit": "PM", "label": "Bedtime was consistent with your recent schedule.", "color": "#8B7CFF", "text": "Bedtime was consistent with your recent schedule.", "rows": [{"key": "Current", "val": "10:38 PM"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      exercise: {"title": "Exercise Minutes", "value": "38", "unit": "min", "label": "Exercise minutes exceeded your daily movement goal.", "color": "#36B8FF", "text": "Exercise minutes exceeded your daily movement goal.", "rows": [{"key": "Current", "val": "38 min"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Goal", "val": "30 min"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      exerciseMinutesTrend: {"title": "Exercise Minutes Trend", "value": "34", "unit": "min avg", "label": "Exercise minutes met goal on five of the last seven days.", "color": "#36B8FF", "text": "Exercise minutes met goal on five of the last seven days.", "rows": [{"key": "Current", "val": "34 min avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Goal", "val": "30 min"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      healthPermissions: {"title": "Health Permissions", "value": "Synced", "unit": "", "label": "Apple Health permissions are represented as connected in this preview.", "color": "#35E58A", "text": "Apple Health permissions are represented as connected in this preview.", "rows": [{"key": "Current", "val": "Synced"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      heartInsight: {"title": "Heart Insight", "value": "Good", "unit": "", "label": "Resting HR and HRV are moving in a recovery-positive direction.", "color": "#FF5E7E", "text": "Resting HR and HRV are moving in a recovery-positive direction.", "rows": [{"key": "Current", "val": "Good"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "55 bpm"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      howRecoveryWorks: {"title": "How Recovery Works", "value": "Sleep + HRV", "unit": "", "label": "Recovery blends sleep quality, HRV balance, resting HR, and activity load.", "color": "#35E5C8", "text": "Recovery blends sleep quality, HRV balance, resting HR, and activity load.", "rows": [{"key": "Current", "val": "Sleep + HRV"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      hrv: {"title": "HRV", "value": "72", "unit": "ms", "label": "Higher HRV relative to baseline is generally a positive recovery signal.", "color": "#35E5C8", "text": "Higher HRV relative to baseline is generally a positive recovery signal.", "rows": [{"key": "Current", "val": "72 ms"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "65 ms"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      hrvTrend: {"title": "HRV Trend", "value": "68", "unit": "ms avg", "label": "HRV is trending upward over the last seven days.", "color": "#35E5C8", "text": "HRV is trending upward over the last seven days.", "rows": [{"key": "Current", "val": "68 ms avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "65 ms"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      medicalNotice: {"title": "Not a Medical Diagnosis", "value": "Wellness", "unit": "", "label": "This preview provides wellness context only and is not medical advice.", "color": "#FFA63D", "text": "This preview provides wellness context only and is not medical advice.", "rows": [{"key": "Current", "val": "Wellness"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      mobility: {"title": "Mobility", "value": "12", "unit": "min", "label": "Low intensity mobility supports recovery without adding much strain.", "color": "#8B7CFF", "text": "Low intensity mobility supports recovery without adding much strain.", "rows": [{"key": "Current", "val": "12 min"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      morningRun: {"title": "Morning Run", "value": "32", "unit": "min", "label": "A steady aerobic run contributed most of today’s active energy.", "color": "#36B8FF", "text": "A steady aerobic run contributed most of today’s active energy.", "rows": [{"key": "Current", "val": "32 min"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      privacyLocalData: {"title": "Privacy & Local Data", "value": "Local", "unit": "", "label": "Mock preview data is rendered locally in this HTML file.", "color": "#36B8FF", "text": "Mock preview data is rendered locally in this HTML file.", "rows": [{"key": "Current", "val": "Local"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      recovery: {"title": "Recovery", "value": "84", "unit": "/100", "label": "Readiness combines sleep, HRV, resting heart rate, and recent activity load.", "color": "#35E58A", "text": "Readiness combines sleep, HRV, resting heart rate, and recent activity load.", "rows": [{"key": "Current", "val": "84/100"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      recoveryTrend: {"title": "Recovery Trend", "value": "79", "unit": "avg", "label": "Recovery has improved by four points over the selected range.", "color": "#35E58A", "text": "Recovery has improved by four points over the selected range.", "rows": [{"key": "Current", "val": "79 avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      restingHR: {"title": "Resting Heart Rate", "value": "52", "unit": "bpm", "label": "Lower resting heart rate versus baseline can indicate improved recovery.", "color": "#FF5E7E", "text": "Lower resting heart rate versus baseline can indicate improved recovery.", "rows": [{"key": "Current", "val": "52 bpm"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "55 bpm"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      restingHRTrend: {"title": "Resting HR Trend", "value": "54", "unit": "bpm avg", "label": "Resting HR is trending down this week, which can be favorable.", "color": "#FF5E7E", "text": "Resting HR is trending down this week, which can be favorable.", "rows": [{"key": "Current", "val": "54 bpm avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "55 bpm"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleep: {"title": "Sleep", "value": "7h 23m", "unit": "", "label": "Sleep duration and quality are near your current personal baseline.", "color": "#8B7CFF", "text": "Sleep duration and quality are near your current personal baseline.", "rows": [{"key": "Current", "val": "7h 23m"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepDuration: {"title": "Sleep Duration", "value": "7h 23m", "unit": "", "label": "You slept slightly longer than your 7-day average.", "color": "#8B7CFF", "text": "You slept slightly longer than your 7-day average.", "rows": [{"key": "Current", "val": "7h 23m"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepDurationTrend: {"title": "Sleep Duration Trend", "value": "7h 11m", "unit": "avg", "label": "Sleep duration is trending above baseline.", "color": "#8B7CFF", "text": "Sleep duration is trending above baseline.", "rows": [{"key": "Current", "val": "7h 11m avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepInsight: {"title": "Sleep Insight", "value": "+18", "unit": "min", "label": "Longer sleep and strong deep sleep helped today’s recovery score.", "color": "#8B7CFF", "text": "Longer sleep and strong deep sleep helped today’s recovery score.", "rows": [{"key": "Current", "val": "+18 min"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepScoreTrend: {"title": "Sleep Score Trend", "value": "80", "unit": "avg", "label": "Sleep score is stable with fewer low-score nights.", "color": "#36B8FF", "text": "Sleep score is stable with fewer low-score nights.", "rows": [{"key": "Current", "val": "80 avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepStages: {"title": "Sleep Stages", "value": "91", "unit": "% efficiency", "label": "Deep, REM, and light sleep are distributed well for recovery.", "color": "#8B7CFF", "text": "Deep, REM, and light sleep are distributed well for recovery.", "rows": [{"key": "Current", "val": "91 % efficiency"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepSummary: {"title": "Sleep Summary", "value": "82", "unit": "score", "label": "A combined look at duration, efficiency, stages, and consistency.", "color": "#8B7CFF", "text": "A combined look at duration, efficiency, stages, and consistency.", "rows": [{"key": "Current", "val": "82 score"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      sleepTrend: {"title": "7-Day Sleep", "value": "7h 11m", "unit": "avg", "label": "Sleep duration has been stable with a small upward trend.", "color": "#8B7CFF", "text": "Sleep duration has been stable with a small upward trend.", "rows": [{"key": "Current", "val": "7h 11m avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "7h 05m"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      standHours: {"title": "Stand Hours", "value": "10", "unit": "/12", "label": "Two more stand hours will complete today’s stand goal.", "color": "#36B8FF", "text": "Two more stand hours will complete today’s stand goal.", "rows": [{"key": "Current", "val": "10/12"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      steps: {"title": "Steps", "value": "8,957", "unit": "", "label": "Daily step volume is close to your 10,000-step target.", "color": "#35E58A", "text": "Daily step volume is close to your 10,000-step target.", "rows": [{"key": "Current", "val": "8,957"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Goal", "val": "10,000 steps"}], "chart": [58, 76, 62, 88, 71, 94, 82], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      stepsTrend: {"title": "Steps Trend", "value": "9,214", "unit": "avg", "label": "Steps are near target across the last seven days.", "color": "#35E58A", "text": "Steps are near target across the last seven days.", "rows": [{"key": "Current", "val": "9,214 avg"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Goal", "val": "10,000 steps"}], "chart": [58, 76, 62, 88, 71, 94, 82], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      timeInBed: {"title": "Time in Bed", "value": "7h 51m", "unit": "", "label": "Time in bed includes awake time before and after sleep.", "color": "#9AA3B2", "text": "Time in bed includes awake time before and after sleep.", "rows": [{"key": "Current", "val": "7h 51m"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      wakeTime: {"title": "Wake Time", "value": "6:01", "unit": "AM", "label": "Wake time landed inside your target window.", "color": "#36B8FF", "text": "Wake time landed inside your target window.", "rows": [{"key": "Current", "val": "6:01 AM"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      walkingHR: {"title": "Walking Heart Rate", "value": "91", "unit": "bpm", "label": "Walking heart rate remains steady compared with recent days.", "color": "#36B8FF", "text": "Walking heart rate remains steady compared with recent days.", "rows": [{"key": "Current", "val": "91 bpm"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Baseline", "val": "55 bpm"}], "chart": [68, 60, 64, 58, 52, 55, 48], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"},
+      workouts: {"title": "Workouts", "value": "2", "unit": "today", "label": "Today includes a run and a short mobility session.", "color": "#36B8FF", "text": "Today includes a run and a short mobility session.", "rows": [{"key": "Current", "val": "2 today"}, {"key": "Source", "val": "Apple Health preview"}, {"key": "Range", "val": "Last 7 days"}, {"key": "Status", "val": "Informational"}], "chart": [62, 70, 58, 82, 76, 68, 88], "tips": ["Compare changes against your own baseline, not a population average.", "Look for multi-day patterns before changing training or sleep plans."], "source": "Mock preview data · Apple Health style metrics"}
     };
 
     // ── Tab switching ──
@@ -892,77 +768,134 @@
 
       panel.classList.add('active');
 
-      var btn = document.querySelector('.tab-btn[data-tab="' + name + '"]');
+      const btn = document.querySelector('.tab-btn[data-tab="' + name + '"]');
       if (btn) {
         btn.classList.add('active');
         btn.setAttribute('aria-selected', 'true');
+      } else {
+        console.warn('Missing tab button: ' + name);
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ── Detail overlay ──
+    function renderDetail(data) {
+      const titleEl = document.getElementById('detail-title');
+      const bigEl = document.getElementById('detail-stat-big');
+      const rowsEl = document.getElementById('detail-rows');
+      const scrollEl = document.getElementById('detail-scroll');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (bigEl) {
+        bigEl.innerHTML =
+          '<div class="dsb-val" style="color:' + data.color + '">' +
+            data.value +
+            (data.unit ? '<span class="dsb-unit">' + data.unit + '</span>' : '') +
+          '</div>' +
+          '<div class="dsb-label">' + data.label + '</div>';
+      }
+
+      if (rowsEl) {
+        const rows = (data.rows || []).map(function(r) {
+          return '<div class="detail-row">' +
+            '<span class="dr-key">' + r.key + '</span>' +
+            '<span class="dr-val">' + r.val + '</span>' +
+          '</div>';
+        }).join('');
+
+        const chart = data.chart ?
+          '<div class="detail-section-title">TREND</div>' +
+          '<div class="mini-chart">' + data.chart.map(function(v) {
+            return '<div class="bar" style="height:' + v + '%;background:linear-gradient(180deg,' + data.color + ',rgba(255,255,255,0.12))"></div>';
+          }).join('') + '</div>' : '';
+
+        const tips = (data.tips || []).map(function(t) {
+          return '<div class="detail-tip">' + t + '</div>';
+        }).join('');
+
+        rowsEl.innerHTML =
+          '<div class="detail-copy">' + (data.text || '') + '</div>' +
+          '<div class="detail-section-title">INTERPRETATION</div>' + rows +
+          chart +
+          (tips ? '<div class="detail-section-title">IMPROVEMENT TIPS</div>' + tips : '') +
+          '<div class="detail-source">' + (data.source || 'Mock preview data') + '</div>';
+      }
+      if (scrollEl) scrollEl.scrollTop = 0;
+    }
+
     function openDetail(key) {
-      var data = METRIC_DETAILS[key];
+      const data = METRIC_DETAILS[key];
       if (!data) {
         console.warn('Missing metric detail: ' + key);
         return;
       }
 
-      document.getElementById('detailTitle').textContent = data.title;
+      const overlay = document.getElementById('detail-overlay');
+      if (!overlay) {
+        console.warn('Missing detail overlay');
+        return;
+      }
 
-      var bigEl = document.getElementById('detailStatBig');
-      bigEl.innerHTML =
-        '<div class="dsb-val" style="color:' + data.color + '">' +
-          data.value +
-          (data.unit ? '<span class="dsb-unit">' + data.unit + '</span>' : '') +
-        '</div>' +
-        '<div class="dsb-label">' + data.label + '</div>';
-
-      var rowsEl = document.getElementById('detailRows');
-      rowsEl.innerHTML = data.rows.map(function(r) {
-        return '<div class="detail-row">' +
-          '<span class="dr-key">' + r.key + '</span>' +
-          '<span class="dr-val">' + r.val + '</span>' +
-        '</div>';
-      }).join('');
-
-      document.getElementById('detailOverlay').classList.add('open');
+      renderDetail(data);
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
     }
 
     function closeDetail() {
-      document.getElementById('detailOverlay').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-
-    function handleOverlayClick(event) {
-      if (event.target === document.getElementById('detailOverlay')) {
-        closeDetail();
+      const overlay = document.getElementById('detail-overlay');
+      if (overlay) {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
       }
+      document.body.style.overflow = '';
     }
 
     // ── Event listeners ──
     document.addEventListener('DOMContentLoaded', function() {
-      // Tab buttons
-      document.querySelectorAll('.tab-btn[data-tab]').forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
+      document.querySelectorAll('.tab-btn[data-tab], [data-switch-tab]').forEach(function(trigger) {
+        trigger.addEventListener('click', function(e) {
           e.preventDefault();
-          switchTab(btn.dataset.tab);
+          switchTab(trigger.dataset.tab || trigger.dataset.switchTab);
         });
       });
 
-      // Keyboard on metric cards (Enter / Space)
-      document.querySelectorAll('.metric[role="button"]').forEach(function(card) {
+      document.querySelectorAll('[data-open-detail]').forEach(function(card) {
+        card.addEventListener('click', function() {
+          openDetail(card.dataset.openDetail);
+        });
         card.addEventListener('keydown', function(e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            card.click();
+            openDetail(card.dataset.openDetail);
           }
         });
       });
 
-      // Close overlay on Escape
+      document.querySelectorAll('[data-close-detail]').forEach(function(btn) {
+        btn.addEventListener('click', closeDetail);
+      });
+
+      const overlay = document.getElementById('detail-overlay');
+      if (overlay) {
+        overlay.addEventListener('click', function(e) {
+          if (e.target === overlay) closeDetail();
+        });
+      }
+
+      document.querySelectorAll('.segmented').forEach(function(group) {
+        group.addEventListener('click', function(e) {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          group.querySelectorAll('.seg-btn').forEach(function(option) {
+            option.classList.remove('active');
+          });
+          btn.classList.add('active');
+          group.dataset.selected = btn.dataset.segmentValue;
+        });
+      });
+
       document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeDetail();
       });
