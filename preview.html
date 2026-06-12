@@ -27,6 +27,7 @@
       --card:    rgba(255,255,255,0.05);
       --card-br: rgba(255,255,255,0.10);
       --radius:  24px;
+      --tab-h:   72px;
     }
 
     html, body {
@@ -55,8 +56,6 @@
       max-width: 430px;
       min-height: 100vh;
       position: relative;
-      padding: 0 16px calc(120px + env(safe-area-inset-bottom));
-      padding-top: max(20px, env(safe-area-inset-top));
     }
 
     @media (min-width: 480px) {
@@ -67,8 +66,19 @@
         border: 1px solid rgba(255,255,255,0.08);
         box-shadow: 0 40px 90px rgba(0,0,0,0.6);
         overflow: hidden;
-        padding-top: 26px;
       }
+    }
+
+    /* ── Tab panels ── */
+    .tab-panel {
+      display: none;
+      padding: 0 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 32px);
+      padding-top: max(20px, env(safe-area-inset-top));
+    }
+    .tab-panel.active { display: block; }
+
+    @media (min-width: 480px) {
+      .tab-panel { padding-top: 26px; }
     }
 
     /* ── Header ── */
@@ -81,6 +91,7 @@
       backdrop-filter: blur(20px);
       display: flex; align-items: center; justify-content: center;
       color: var(--text); font-size: 18px; cursor: pointer;
+      pointer-events: auto;
     }
 
     /* ── Card primitives ── */
@@ -134,11 +145,21 @@
 
     /* ── Section header ── */
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 2px 14px; }
-    .sec-head .link { font-size: 13px; font-weight: 700; color: var(--activity); }
+    .sec-head .link {
+      font-size: 13px; font-weight: 700; color: var(--activity);
+      cursor: pointer; pointer-events: auto;
+      background: none; border: none; font-family: inherit;
+    }
 
     /* ── Metric grid ── */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .metric { padding: 16px; border-radius: var(--radius); min-height: 150px; display: flex; flex-direction: column; }
+    .metric {
+      padding: 16px; border-radius: var(--radius); min-height: 150px;
+      display: flex; flex-direction: column;
+      cursor: pointer; pointer-events: auto;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .metric:active { transform: scale(0.97); }
     .metric .top { display: flex; justify-content: space-between; align-items: center; }
     .glow-ic {
       width: 34px; height: 34px; border-radius: 50%;
@@ -163,22 +184,110 @@
     .insight .msg { font-size: 14px; font-weight: 600; margin-top: 3px; line-height: 1.4; }
     .insight .chev { margin-left: auto; color: var(--text3); }
 
+    /* ── Placeholder tab panels ── */
+    .placeholder-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 50vh; gap: 16px; color: var(--text2); text-align: center;
+    }
+    .placeholder-panel .ph-icon { font-size: 56px; }
+    .placeholder-panel .ph-title { font-size: 22px; font-weight: 800; color: var(--text); }
+    .placeholder-panel .ph-sub { font-size: 14px; line-height: 1.5; max-width: 240px; }
+
+    /* ── Stat rows for placeholder panels ── */
+    .stat-list { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px; border-radius: var(--radius);
+    }
+    .stat-row .sr-left { display: flex; flex-direction: column; gap: 4px; }
+    .stat-row .sr-label { font-size: 12px; font-weight: 700; color: var(--text2); }
+    .stat-row .sr-val { font-size: 20px; font-weight: 800; }
+    .stat-row .sr-right { font-size: 11px; font-weight: 700; color: var(--text3); }
+
     /* ── Floating tab bar ── */
     .tabbar {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom));
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom));
       width: calc(100% - 28px); max-width: 402px;
       display: flex; gap: 2px; padding: 8px 6px; border-radius: 30px;
       background: rgba(20,24,34,0.7); border: 1px solid rgba(255,255,255,0.12);
       backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
       box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+      z-index: 50;
+      pointer-events: auto;
     }
     @media (min-width: 480px) { .tabbar { position: absolute; } }
-    .tab {
+
+    .tab-btn {
       flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 6px 0; border-radius: 16px; color: var(--neutral); font-size: 9px; font-weight: 700; cursor: pointer;
+      padding: 6px 0; border-radius: 16px;
+      color: var(--neutral); font-size: 9px; font-weight: 700;
+      cursor: pointer; pointer-events: auto;
+      background: none; border: none; font-family: inherit;
+      transition: background 0.15s, color 0.15s;
     }
-    .tab .tic { font-size: 17px; }
-    .tab.active { color: var(--blue); background: rgba(54,184,255,0.16); box-shadow: 0 0 12px rgba(54,184,255,0.35); }
+    .tab-btn .tic { font-size: 17px; }
+    .tab-btn.active {
+      color: var(--blue);
+      background: rgba(54,184,255,0.16);
+      box-shadow: 0 0 12px rgba(54,184,255,0.35);
+    }
+
+    /* ── Detail overlay ── */
+    .detail-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 200;
+      display: flex; align-items: flex-end;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s;
+    }
+    .detail-overlay.open {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .detail-sheet {
+      width: 100%; max-width: 430px; margin: 0 auto;
+      background: #111827;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-bottom: none;
+      border-radius: 28px 28px 0 0;
+      padding: 12px 24px calc(32px + env(safe-area-inset-bottom));
+      transform: translateY(24px);
+      transition: transform 0.22s;
+    }
+    .detail-overlay.open .detail-sheet { transform: translateY(0); }
+    .detail-handle {
+      width: 36px; height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,0.20);
+      margin: 0 auto 20px;
+    }
+    .detail-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .detail-title { font-size: 20px; font-weight: 800; }
+    .detail-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,0.10); border: none;
+      color: var(--text2); font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-family: inherit;
+    }
+    .detail-stat-big {
+      text-align: center; padding: 20px 0 24px;
+    }
+    .detail-stat-big .dsb-val { font-size: 54px; font-weight: 800; letter-spacing: -2px; }
+    .detail-stat-big .dsb-unit { font-size: 18px; font-weight: 600; color: var(--text2); margin-left: 4px; }
+    .detail-stat-big .dsb-label { font-size: 13px; color: var(--text2); margin-top: 6px; }
+    .detail-rows { display: flex; flex-direction: column; gap: 10px; }
+    .detail-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; border-radius: 16px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .detail-row .dr-key { font-size: 13px; color: var(--text2); }
+    .detail-row .dr-val { font-size: 14px; font-weight: 700; }
 
     .note { text-align: center; color: var(--text3); font-size: 11px; margin: 26px 0 0; }
   </style>
@@ -186,227 +295,678 @@
 <body>
   <div class="phone">
 
-    <!-- Header -->
-    <div class="header">
-      <div>
-        <div class="greeting">Good morning,<br>Owen 👋</div>
-        <div class="date">May 8  •  Thursday</div>
-      </div>
-      <div class="sync" title="Sync">⟳</div>
-    </div>
+    <!-- ══ DASHBOARD TAB ══ -->
+    <div id="tab-dashboard" class="tab-panel active">
 
-    <!-- Recovery hero -->
-    <div class="card hero">
-      <div class="hero-top">
-        <div class="section-label">RECOVERY</div>
-        <div class="info">ⓘ</div>
-      </div>
-      <div class="hero-main">
-        <div class="hero-left">
-          <div class="score">84<span>/100</span></div>
-          <div class="readiness">Readiness Score</div>
-          <div class="pill"><span class="dot"></span>Good</div>
+      <!-- Header -->
+      <div class="header">
+        <div>
+          <div class="greeting">Good morning,<br>Owen 👋</div>
+          <div class="date">May 8  •  Thursday</div>
         </div>
-        <div class="ring">
-          <svg width="132" height="132" viewBox="0 0 132 132">
-            <defs>
-              <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#7B61FF"/>
-                <stop offset="50%" stop-color="#36B8FF"/>
-                <stop offset="100%" stop-color="#35E58A"/>
-              </linearGradient>
-            </defs>
-            <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="13"/>
-            <circle cx="66" cy="66" r="56" fill="none" stroke="url(#ring)" stroke-width="13"
-                    stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="56"/>
-          </svg>
-          <div class="label">
-            <div class="ic">✦</div>
-            <div class="big">84</div>
-            <div class="small">of 100</div>
+        <div class="sync" title="Sync">⟳</div>
+      </div>
+
+      <!-- Recovery hero -->
+      <div class="card hero">
+        <div class="hero-top">
+          <div class="section-label">RECOVERY</div>
+          <div class="info" style="color:var(--text3);font-size:16px">ⓘ</div>
+        </div>
+        <div class="hero-main">
+          <div class="hero-left">
+            <div class="score">84<span>/100</span></div>
+            <div class="readiness">Readiness Score</div>
+            <div class="pill"><span class="dot"></span>Good</div>
+          </div>
+          <div class="ring">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <defs>
+                <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7B61FF"/>
+                  <stop offset="50%" stop-color="#36B8FF"/>
+                  <stop offset="100%" stop-color="#35E58A"/>
+                </linearGradient>
+              </defs>
+              <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="13"/>
+              <circle cx="66" cy="66" r="56" fill="none" stroke="url(#ring)" stroke-width="13"
+                      stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="56"/>
+            </svg>
+            <div class="label">
+              <div class="ic">✦</div>
+              <div class="big">84</div>
+              <div class="small">of 100</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-summary">Your body is primed to perform. Sleep, HRV, and resting heart rate are all near your personal baseline.</div>
+        <div class="divider"></div>
+        <div class="factors">
+          <div class="factor">
+            <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔥</div>
+            <div class="ftitle">Strain</div>
+            <div class="fval">Low</div>
+          </div>
+          <div class="factor">
+            <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔋</div>
+            <div class="ftitle">Fatigue</div>
+            <div class="fval">Low</div>
+          </div>
+          <div class="factor">
+            <div class="fic" style="background:rgba(255,166,61,0.15); color:var(--warning)">〰</div>
+            <div class="ftitle">Illness</div>
+            <div class="fval" style="color:var(--warning)">Moderate</div>
           </div>
         </div>
       </div>
-      <div class="hero-summary">Your body is primed to perform. Sleep, HRV, and resting heart rate are all near your personal baseline.</div>
-      <div class="divider"></div>
-      <div class="factors">
-        <div class="factor">
-          <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔥</div>
-          <div class="ftitle">Strain</div>
-          <div class="fval">Low</div>
+
+      <!-- Section header -->
+      <div class="sec-head">
+        <div class="section-label">TODAY AT A GLANCE</div>
+        <button type="button" class="link sec-head-link" onclick="switchTab('trends')">View Trends ›</button>
+      </div>
+
+      <!-- Metric grid -->
+      <div class="grid">
+        <div class="card metric" onclick="openDetail('sleep')" role="button" tabindex="0">
+          <div class="top">
+            <div class="glow-ic" style="background:rgba(139,124,255,0.16); color:var(--sleep); box-shadow:0 0 10px rgba(139,124,255,0.5)">🌙</div>
+            <div class="chev">›</div>
+          </div>
+          <div class="mlabel">SLEEP</div>
+          <div class="mval">7h 23m</div>
+          <div class="mstatus" style="color:var(--sleep)">Score 82</div>
+          <div class="spark">
+            <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+              <g fill="var(--sleep)" opacity="0.85">
+                <rect x="2"  y="10" width="6" height="12" rx="2"/><rect x="12" y="6"  width="6" height="16" rx="2"/>
+                <rect x="22" y="12" width="6" height="10" rx="2"/><rect x="32" y="4"  width="6" height="18" rx="2"/>
+                <rect x="42" y="9"  width="6" height="13" rx="2"/><rect x="52" y="2"  width="6" height="20" rx="2"/>
+                <rect x="62" y="8"  width="6" height="14" rx="2"/><rect x="72" y="11" width="6" height="11" rx="2"/>
+                <rect x="82" y="5"  width="6" height="17" rx="2"/><rect x="92" y="9"  width="6" height="13" rx="2"/>
+                <rect x="102" y="3" width="6" height="19" rx="2"/><rect x="112" y="7" width="6" height="15" rx="2"/>
+              </g>
+            </svg>
+          </div>
         </div>
-        <div class="factor">
-          <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔋</div>
-          <div class="ftitle">Fatigue</div>
-          <div class="fval">Low</div>
+
+        <div class="card metric" onclick="openDetail('heart')" role="button" tabindex="0">
+          <div class="top">
+            <div class="glow-ic" style="background:rgba(255,94,126,0.16); color:var(--heart); box-shadow:0 0 10px rgba(255,94,126,0.5)">❤</div>
+            <div class="chev">›</div>
+          </div>
+          <div class="mlabel">RESTING HR</div>
+          <div class="mval">52<small>bpm</small></div>
+          <div class="mstatus" style="color:var(--heart)">Excellent</div>
+          <div class="spark">
+            <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+              <polyline fill="none" stroke="var(--heart)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                points="2,14 18,12 34,15 50,10 66,13 82,8 98,11 116,6"/>
+              <circle cx="116" cy="6" r="3" fill="var(--heart)"/>
+            </svg>
+          </div>
         </div>
-        <div class="factor">
-          <div class="fic" style="background:rgba(255,166,61,0.15); color:var(--warning)">〰</div>
-          <div class="ftitle">Illness</div>
-          <div class="fval" style="color:var(--warning)">Moderate</div>
+
+        <div class="card metric" onclick="openDetail('hrv')" role="button" tabindex="0">
+          <div class="top">
+            <div class="glow-ic" style="background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 10px rgba(53,229,200,0.5)">〜</div>
+            <div class="chev">›</div>
+          </div>
+          <div class="mlabel">HRV</div>
+          <div class="mval">72<small>ms</small></div>
+          <div class="mstatus" style="color:var(--hrv)">Good</div>
+          <div class="spark">
+            <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+              <polyline fill="none" stroke="var(--hrv)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                points="2,12 18,14 34,9 50,13 66,7 82,10 98,6 116,5"/>
+              <circle cx="116" cy="5" r="3" fill="var(--hrv)"/>
+            </svg>
+          </div>
         </div>
+
+        <div class="card metric" onclick="openDetail('steps')" role="button" tabindex="0">
+          <div class="top">
+            <div class="glow-ic" style="background:rgba(53,229,138,0.16); color:var(--steps); box-shadow:0 0 10px rgba(53,229,138,0.5)">👟</div>
+            <div class="chev">›</div>
+          </div>
+          <div class="mlabel">STEPS</div>
+          <div class="mval">8,957</div>
+          <div class="mstatus" style="color:var(--steps)">7.1 km</div>
+          <div class="spark">
+            <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+              <g fill="var(--steps)" opacity="0.85">
+                <rect x="2"  y="14" width="6" height="8"  rx="2"/><rect x="12" y="8"  width="6" height="14" rx="2"/>
+                <rect x="22" y="11" width="6" height="11" rx="2"/><rect x="32" y="6"  width="6" height="16" rx="2"/>
+                <rect x="42" y="13" width="6" height="9"  rx="2"/><rect x="52" y="4"  width="6" height="18" rx="2"/>
+                <rect x="62" y="9"  width="6" height="13" rx="2"/><rect x="72" y="12" width="6" height="10" rx="2"/>
+                <rect x="82" y="7"  width="6" height="15" rx="2"/><rect x="92" y="10" width="6" height="12" rx="2"/>
+                <rect x="102" y="5" width="6" height="17" rx="2"/><rect x="112" y="9" width="6" height="13" rx="2"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card metric" onclick="openDetail('energy')" role="button" tabindex="0">
+          <div class="top">
+            <div class="glow-ic" style="background:rgba(255,159,67,0.16); color:var(--energy); box-shadow:0 0 10px rgba(255,159,67,0.5)">🔥</div>
+            <div class="chev">›</div>
+          </div>
+          <div class="mlabel">ACTIVE ENERGY</div>
+          <div class="mval">612<small>kcal</small></div>
+          <div class="mstatus" style="color:var(--energy)">Moderate</div>
+          <div class="spark">
+            <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+              <g fill="var(--energy)" opacity="0.85">
+                <rect x="2"  y="12" width="6" height="10" rx="2"/><rect x="12" y="9"  width="6" height="13" rx="2"/>
+                <rect x="22" y="14" width="6" height="8"  rx="2"/><rect x="32" y="7"  width="6" height="15" rx="2"/>
+                <rect x="42" y="11" width="6" height="11" rx="2"/><rect x="52" y="5"  width="6" height="17" rx="2"/>
+                <rect x="62" y="10" width="6" height="12" rx="2"/><rect x="72" y="13" width="6" height="9"  rx="2"/>
+                <rect x="82" y="6"  width="6" height="16" rx="2"/><rect x="92" y="11" width="6" height="11" rx="2"/>
+                <rect x="102" y="8" width="6" height="14" rx="2"/><rect x="112" y="12" width="6" height="10" rx="2"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card metric" onclick="openDetail('exercise')" role="button" tabindex="0">
+          <div class="top">
+            <div class="glow-ic" style="background:rgba(54,184,255,0.16); color:var(--activity); box-shadow:0 0 10px rgba(54,184,255,0.5)">🏃</div>
+            <div class="chev">›</div>
+          </div>
+          <div class="mlabel">EXERCISE</div>
+          <div class="mval">38<small>min</small></div>
+          <div class="mstatus" style="color:var(--activity)">Goal met</div>
+          <div class="spark">
+            <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+              <g fill="var(--activity)" opacity="0.85">
+                <rect x="2"  y="15" width="6" height="7"  rx="2"/><rect x="12" y="10" width="6" height="12" rx="2"/>
+                <rect x="22" y="13" width="6" height="9"  rx="2"/><rect x="32" y="8"  width="6" height="14" rx="2"/>
+                <rect x="42" y="12" width="6" height="10" rx="2"/><rect x="52" y="6"  width="6" height="16" rx="2"/>
+                <rect x="62" y="11" width="6" height="11" rx="2"/><rect x="72" y="14" width="6" height="8"  rx="2"/>
+                <rect x="82" y="9"  width="6" height="13" rx="2"/><rect x="92" y="12" width="6" height="10" rx="2"/>
+                <rect x="102" y="7" width="6" height="15" rx="2"/><rect x="112" y="11" width="6" height="11" rx="2"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insight -->
+      <div class="insight">
+        <div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 12px rgba(53,229,200,0.5)">✦</div>
+        <div>
+          <div class="label">INSIGHT</div>
+          <div class="msg">Your HRV is trending up this week. Great recovery!</div>
+        </div>
+        <div class="chev">›</div>
+      </div>
+
+      <div class="note">Visual preview · mock data · matches the SwiftUI redesign</div>
+
+    </div><!-- /tab-dashboard -->
+
+    <!-- ══ SLEEP TAB ══ -->
+    <div id="tab-sleep" class="tab-panel">
+      <div class="header">
+        <div>
+          <div class="greeting">Sleep</div>
+          <div class="date">May 8  •  Last night</div>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">DURATION</div>
+            <div class="sr-val" style="color:var(--sleep)">7h 23m</div>
+          </div>
+          <div class="sr-right">Score 82</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">DEEP SLEEP</div>
+            <div class="sr-val" style="color:var(--purple)">1h 44m</div>
+          </div>
+          <div class="sr-right">23%</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">REM SLEEP</div>
+            <div class="sr-val" style="color:var(--blue)">1h 52m</div>
+          </div>
+          <div class="sr-right">25%</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">LIGHT SLEEP</div>
+            <div class="sr-val" style="color:var(--neutral)">3h 47m</div>
+          </div>
+          <div class="sr-right">51%</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">SLEEP EFFICIENCY</div>
+            <div class="sr-val" style="color:var(--green)">91%</div>
+          </div>
+          <div class="sr-right">Excellent</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">BEDTIME</div>
+            <div class="sr-val">10:38 PM</div>
+          </div>
+          <div class="sr-right">Wake 6:01 AM</div>
+        </div>
+      </div>
+    </div><!-- /tab-sleep -->
+
+    <!-- ══ HEART TAB ══ -->
+    <div id="tab-heart" class="tab-panel">
+      <div class="header">
+        <div>
+          <div class="greeting">Heart</div>
+          <div class="date">May 8  •  Today</div>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">RESTING HEART RATE</div>
+            <div class="sr-val" style="color:var(--heart)">52 bpm</div>
+          </div>
+          <div class="sr-right">Excellent</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">HRV</div>
+            <div class="sr-val" style="color:var(--hrv)">72 ms</div>
+          </div>
+          <div class="sr-right">Good</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">PEAK HR TODAY</div>
+            <div class="sr-val" style="color:var(--warning)">148 bpm</div>
+          </div>
+          <div class="sr-right">During workout</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">AVG HR TODAY</div>
+            <div class="sr-val">68 bpm</div>
+          </div>
+          <div class="sr-right">Normal</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">CARDIO FITNESS (VO₂ Max)</div>
+            <div class="sr-val" style="color:var(--green)">52.4</div>
+          </div>
+          <div class="sr-right">Excellent</div>
+        </div>
+      </div>
+    </div><!-- /tab-heart -->
+
+    <!-- ══ ACTIVITY TAB ══ -->
+    <div id="tab-activity" class="tab-panel">
+      <div class="header">
+        <div>
+          <div class="greeting">Activity</div>
+          <div class="date">May 8  •  Today</div>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">STEPS</div>
+            <div class="sr-val" style="color:var(--steps)">8,957</div>
+          </div>
+          <div class="sr-right">7.1 km</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">ACTIVE ENERGY</div>
+            <div class="sr-val" style="color:var(--energy)">612 kcal</div>
+          </div>
+          <div class="sr-right">Moderate</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">EXERCISE</div>
+            <div class="sr-val" style="color:var(--activity)">38 min</div>
+          </div>
+          <div class="sr-right">Goal met ✓</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">STAND HOURS</div>
+            <div class="sr-val" style="color:var(--blue)">10 / 12</div>
+          </div>
+          <div class="sr-right">On track</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">FLIGHTS CLIMBED</div>
+            <div class="sr-val">14</div>
+          </div>
+          <div class="sr-right">+3 floors</div>
+        </div>
+      </div>
+    </div><!-- /tab-activity -->
+
+    <!-- ══ TRENDS TAB ══ -->
+    <div id="tab-trends" class="tab-panel">
+      <div class="header">
+        <div>
+          <div class="greeting">Trends</div>
+          <div class="date">Last 7 days</div>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">AVG SLEEP</div>
+            <div class="sr-val" style="color:var(--sleep)">7h 11m</div>
+          </div>
+          <div class="sr-right">↑ vs baseline</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">AVG HRV</div>
+            <div class="sr-val" style="color:var(--hrv)">68 ms</div>
+          </div>
+          <div class="sr-right">↑ trending up</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">AVG RESTING HR</div>
+            <div class="sr-val" style="color:var(--heart)">54 bpm</div>
+          </div>
+          <div class="sr-right">↓ improving</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">AVG STEPS</div>
+            <div class="sr-val" style="color:var(--steps)">9,214</div>
+          </div>
+          <div class="sr-right">→ on target</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">AVG RECOVERY</div>
+            <div class="sr-val" style="color:var(--green)">79 / 100</div>
+          </div>
+          <div class="sr-right">Good week</div>
+        </div>
+      </div>
+    </div><!-- /tab-trends -->
+
+    <!-- ══ SETTINGS TAB ══ -->
+    <div id="tab-settings" class="tab-panel">
+      <div class="header">
+        <div>
+          <div class="greeting">Settings</div>
+          <div class="date">Owen  •  owen65387@gmail.com</div>
+        </div>
+      </div>
+      <div class="stat-list">
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">CONNECTED DEVICE</div>
+            <div class="sr-val" style="font-size:16px">Apple Watch Series 9</div>
+          </div>
+          <div class="sr-right" style="color:var(--green)">●  Synced</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">NOTIFICATIONS</div>
+            <div class="sr-val" style="font-size:16px">Daily Summary</div>
+          </div>
+          <div class="sr-right">9:00 AM</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">GOALS</div>
+            <div class="sr-val" style="font-size:16px">Steps · Sleep · Exercise</div>
+          </div>
+          <div class="sr-right">›</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">DATA SOURCE</div>
+            <div class="sr-val" style="font-size:16px">Apple Health</div>
+          </div>
+          <div class="sr-right">›</div>
+        </div>
+        <div class="card stat-row">
+          <div class="sr-left">
+            <div class="sr-label">APP VERSION</div>
+            <div class="sr-val" style="font-size:16px">1.0.0 (Preview)</div>
+          </div>
+          <div class="sr-right">—</div>
+        </div>
+      </div>
+    </div><!-- /tab-settings -->
+
+    <!-- ══ DETAIL OVERLAY ══ -->
+    <div class="detail-overlay" id="detailOverlay" onclick="handleOverlayClick(event)">
+      <div class="detail-sheet" id="detailSheet">
+        <div class="detail-handle"></div>
+        <div class="detail-header">
+          <div class="detail-title" id="detailTitle">Detail</div>
+          <button type="button" class="detail-close" onclick="closeDetail()">✕</button>
+        </div>
+        <div class="detail-stat-big" id="detailStatBig"></div>
+        <div class="detail-rows" id="detailRows"></div>
       </div>
     </div>
 
-    <!-- Section header -->
-    <div class="sec-head">
-      <div class="section-label">TODAY AT A GLANCE</div>
-      <div class="link">View Trends ›</div>
+    <!-- ══ FLOATING TAB BAR ══ -->
+    <div class="tabbar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
+        <div class="tic">▦</div>Dashboard
+      </button>
+      <button type="button" class="tab-btn" data-tab="sleep" role="tab" aria-selected="false">
+        <div class="tic">🌙</div>Sleep
+      </button>
+      <button type="button" class="tab-btn" data-tab="heart" role="tab" aria-selected="false">
+        <div class="tic">❤</div>Heart
+      </button>
+      <button type="button" class="tab-btn" data-tab="activity" role="tab" aria-selected="false">
+        <div class="tic">🏃</div>Activity
+      </button>
+      <button type="button" class="tab-btn" data-tab="trends" role="tab" aria-selected="false">
+        <div class="tic">📈</div>Trends
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+        <div class="tic">⚙</div>Settings
+      </button>
     </div>
 
-    <!-- Metric grid -->
-    <div class="grid">
-      <!-- Sleep -->
-      <div class="card metric">
-        <div class="top">
-          <div class="glow-ic" style="background:rgba(139,124,255,0.16); color:var(--sleep); box-shadow:0 0 10px rgba(139,124,255,0.5)">🌙</div>
-          <div class="chev">›</div>
-        </div>
-        <div class="mlabel">SLEEP</div>
-        <div class="mval">7h 23m</div>
-        <div class="mstatus" style="color:var(--sleep)">Score 82</div>
-        <div class="spark">
-          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
-            <g fill="var(--sleep)" opacity="0.85">
-              <rect x="2"  y="10" width="6" height="12" rx="2"/><rect x="12" y="6"  width="6" height="16" rx="2"/>
-              <rect x="22" y="12" width="6" height="10" rx="2"/><rect x="32" y="4"  width="6" height="18" rx="2"/>
-              <rect x="42" y="9"  width="6" height="13" rx="2"/><rect x="52" y="2"  width="6" height="20" rx="2"/>
-              <rect x="62" y="8"  width="6" height="14" rx="2"/><rect x="72" y="11" width="6" height="11" rx="2"/>
-              <rect x="82" y="5"  width="6" height="17" rx="2"/><rect x="92" y="9"  width="6" height="13" rx="2"/>
-              <rect x="102" y="3" width="6" height="19" rx="2"/><rect x="112" y="7" width="6" height="15" rx="2"/>
-            </g>
-          </svg>
-        </div>
-      </div>
+  </div><!-- /phone -->
 
-      <!-- Resting HR -->
-      <div class="card metric">
-        <div class="top">
-          <div class="glow-ic" style="background:rgba(255,94,126,0.16); color:var(--heart); box-shadow:0 0 10px rgba(255,94,126,0.5)">❤</div>
-          <div class="chev">›</div>
-        </div>
-        <div class="mlabel">RESTING HR</div>
-        <div class="mval">52<small>bpm</small></div>
-        <div class="mstatus" style="color:var(--heart)">Excellent</div>
-        <div class="spark">
-          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
-            <polyline fill="none" stroke="var(--heart)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              points="2,14 18,12 34,15 50,10 66,13 82,8 98,11 116,6"/>
-            <circle cx="116" cy="6" r="3" fill="var(--heart)"/>
-          </svg>
-        </div>
-      </div>
+  <script>
+    // ── Metric detail data ──
+    const METRIC_DETAILS = {
+      sleep: {
+        title: 'Sleep',
+        value: '7h 23m',
+        unit: '',
+        label: 'Last night · Score 82',
+        color: '#8B7CFF',
+        rows: [
+          { key: 'Deep Sleep',       val: '1h 44m  (23%)' },
+          { key: 'REM Sleep',        val: '1h 52m  (25%)' },
+          { key: 'Light Sleep',      val: '3h 47m  (51%)' },
+          { key: 'Sleep Efficiency', val: '91%' },
+          { key: 'Bedtime',          val: '10:38 PM' },
+          { key: 'Wake Time',        val: '6:01 AM' },
+          { key: '7-day Avg',        val: '7h 11m' },
+        ]
+      },
+      heart: {
+        title: 'Resting Heart Rate',
+        value: '52',
+        unit: 'bpm',
+        label: 'Today · Excellent',
+        color: '#FF5E7E',
+        rows: [
+          { key: '7-day Avg',        val: '54 bpm' },
+          { key: 'Personal Baseline',val: '55 bpm' },
+          { key: 'Peak HR Today',    val: '148 bpm' },
+          { key: 'Avg HR Today',     val: '68 bpm' },
+          { key: 'VO₂ Max',          val: '52.4  (Excellent)' },
+        ]
+      },
+      hrv: {
+        title: 'HRV',
+        value: '72',
+        unit: 'ms',
+        label: 'Last night · Good',
+        color: '#35E5C8',
+        rows: [
+          { key: '7-day Avg',        val: '68 ms' },
+          { key: 'Personal Baseline',val: '65 ms' },
+          { key: 'Trend',            val: '↑ Improving' },
+          { key: 'Measurement Time', val: 'During sleep' },
+        ]
+      },
+      steps: {
+        title: 'Steps',
+        value: '8,957',
+        unit: '',
+        label: 'Today · 7.1 km',
+        color: '#35E58A',
+        rows: [
+          { key: 'Distance',         val: '7.1 km' },
+          { key: 'Daily Goal',       val: '10,000 steps' },
+          { key: 'Progress',         val: '90%' },
+          { key: '7-day Avg',        val: '9,214 steps' },
+          { key: 'Floors Climbed',   val: '14' },
+        ]
+      },
+      energy: {
+        title: 'Active Energy',
+        value: '612',
+        unit: 'kcal',
+        label: 'Today · Moderate',
+        color: '#FF9F43',
+        rows: [
+          { key: 'Daily Goal',       val: '700 kcal' },
+          { key: 'Progress',         val: '87%' },
+          { key: 'Resting Energy',   val: '1,840 kcal' },
+          { key: 'Total Energy',     val: '2,452 kcal' },
+          { key: '7-day Avg Active', val: '578 kcal' },
+        ]
+      },
+      exercise: {
+        title: 'Exercise',
+        value: '38',
+        unit: 'min',
+        label: 'Today · Goal met',
+        color: '#36B8FF',
+        rows: [
+          { key: 'Goal',             val: '30 min' },
+          { key: 'Status',           val: '✓ Goal met' },
+          { key: 'Last Workout',     val: 'Morning Run' },
+          { key: 'Avg Heart Rate',   val: '142 bpm' },
+          { key: '7-day Total',      val: '4h 12m' },
+        ]
+      }
+    };
 
-      <!-- HRV -->
-      <div class="card metric">
-        <div class="top">
-          <div class="glow-ic" style="background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 10px rgba(53,229,200,0.5)">〜</div>
-          <div class="chev">›</div>
-        </div>
-        <div class="mlabel">HRV</div>
-        <div class="mval">72<small>ms</small></div>
-        <div class="mstatus" style="color:var(--hrv)">Good</div>
-        <div class="spark">
-          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
-            <polyline fill="none" stroke="var(--hrv)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              points="2,12 18,14 34,9 50,13 66,7 82,10 98,6 116,5"/>
-            <circle cx="116" cy="5" r="3" fill="var(--hrv)"/>
-          </svg>
-        </div>
-      </div>
+    // ── Tab switching ──
+    function switchTab(name) {
+      const panel = document.getElementById('tab-' + name);
+      if (!panel) {
+        console.warn('Missing tab panel: tab-' + name);
+        return;
+      }
 
-      <!-- Steps -->
-      <div class="card metric">
-        <div class="top">
-          <div class="glow-ic" style="background:rgba(53,229,138,0.16); color:var(--steps); box-shadow:0 0 10px rgba(53,229,138,0.5)">👟</div>
-          <div class="chev">›</div>
-        </div>
-        <div class="mlabel">STEPS</div>
-        <div class="mval">8,957</div>
-        <div class="mstatus" style="color:var(--steps)">7.1 km</div>
-        <div class="spark">
-          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
-            <g fill="var(--steps)" opacity="0.85">
-              <rect x="2"  y="14" width="6" height="8"  rx="2"/><rect x="12" y="8"  width="6" height="14" rx="2"/>
-              <rect x="22" y="11" width="6" height="11" rx="2"/><rect x="32" y="6"  width="6" height="16" rx="2"/>
-              <rect x="42" y="13" width="6" height="9"  rx="2"/><rect x="52" y="4"  width="6" height="18" rx="2"/>
-              <rect x="62" y="9"  width="6" height="13" rx="2"/><rect x="72" y="12" width="6" height="10" rx="2"/>
-              <rect x="82" y="7"  width="6" height="15" rx="2"/><rect x="92" y="10" width="6" height="12" rx="2"/>
-              <rect x="102" y="5" width="6" height="17" rx="2"/><rect x="112" y="9" width="6" height="13" rx="2"/>
-            </g>
-          </svg>
-        </div>
-      </div>
+      document.querySelectorAll('.tab-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-btn').forEach(function(b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
 
-      <!-- Active Energy -->
-      <div class="card metric">
-        <div class="top">
-          <div class="glow-ic" style="background:rgba(255,159,67,0.16); color:var(--energy); box-shadow:0 0 10px rgba(255,159,67,0.5)">🔥</div>
-          <div class="chev">›</div>
-        </div>
-        <div class="mlabel">ACTIVE ENERGY</div>
-        <div class="mval">612<small>kcal</small></div>
-        <div class="mstatus" style="color:var(--energy)">Moderate</div>
-        <div class="spark">
-          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
-            <g fill="var(--energy)" opacity="0.85">
-              <rect x="2"  y="12" width="6" height="10" rx="2"/><rect x="12" y="9"  width="6" height="13" rx="2"/>
-              <rect x="22" y="14" width="6" height="8"  rx="2"/><rect x="32" y="7"  width="6" height="15" rx="2"/>
-              <rect x="42" y="11" width="6" height="11" rx="2"/><rect x="52" y="5"  width="6" height="17" rx="2"/>
-              <rect x="62" y="10" width="6" height="12" rx="2"/><rect x="72" y="13" width="6" height="9"  rx="2"/>
-              <rect x="82" y="6"  width="6" height="16" rx="2"/><rect x="92" y="11" width="6" height="11" rx="2"/>
-              <rect x="102" y="8" width="6" height="14" rx="2"/><rect x="112" y="12" width="6" height="10" rx="2"/>
-            </g>
-          </svg>
-        </div>
-      </div>
+      panel.classList.add('active');
 
-      <!-- Exercise -->
-      <div class="card metric">
-        <div class="top">
-          <div class="glow-ic" style="background:rgba(54,184,255,0.16); color:var(--activity); box-shadow:0 0 10px rgba(54,184,255,0.5)">🏃</div>
-          <div class="chev">›</div>
-        </div>
-        <div class="mlabel">EXERCISE</div>
-        <div class="mval">38<small>min</small></div>
-        <div class="mstatus" style="color:var(--activity)">Goal met</div>
-        <div class="spark">
-          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
-            <g fill="var(--activity)" opacity="0.85">
-              <rect x="2"  y="15" width="6" height="7"  rx="2"/><rect x="12" y="10" width="6" height="12" rx="2"/>
-              <rect x="22" y="13" width="6" height="9"  rx="2"/><rect x="32" y="8"  width="6" height="14" rx="2"/>
-              <rect x="42" y="12" width="6" height="10" rx="2"/><rect x="52" y="6"  width="6" height="16" rx="2"/>
-              <rect x="62" y="11" width="6" height="11" rx="2"/><rect x="72" y="14" width="6" height="8"  rx="2"/>
-              <rect x="82" y="9"  width="6" height="13" rx="2"/><rect x="92" y="12" width="6" height="10" rx="2"/>
-              <rect x="102" y="7" width="6" height="15" rx="2"/><rect x="112" y="11" width="6" height="11" rx="2"/>
-            </g>
-          </svg>
-        </div>
-      </div>
-    </div>
+      var btn = document.querySelector('.tab-btn[data-tab="' + name + '"]');
+      if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+      }
 
-    <!-- Insight -->
-    <div class="insight">
-      <div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 12px rgba(53,229,200,0.5)">✦</div>
-      <div>
-        <div class="label">INSIGHT</div>
-        <div class="msg">Your HRV is trending up this week. Great recovery!</div>
-      </div>
-      <div class="chev">›</div>
-    </div>
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    <div class="note">Static visual preview · mock data · matches the SwiftUI redesign</div>
+    // ── Detail overlay ──
+    function openDetail(key) {
+      var data = METRIC_DETAILS[key];
+      if (!data) {
+        console.warn('Missing metric detail: ' + key);
+        return;
+      }
 
-    <!-- Floating tab bar -->
-    <div class="tabbar">
-      <div class="tab active"><div class="tic">▦</div>Dashboard</div>
-      <div class="tab"><div class="tic">🌙</div>Sleep</div>
-      <div class="tab"><div class="tic">❤</div>Heart</div>
-      <div class="tab"><div class="tic">🏃</div>Activity</div>
-      <div class="tab"><div class="tic">📈</div>Trends</div>
-      <div class="tab"><div class="tic">⚙</div>Settings</div>
-    </div>
+      document.getElementById('detailTitle').textContent = data.title;
 
-  </div>
+      var bigEl = document.getElementById('detailStatBig');
+      bigEl.innerHTML =
+        '<div class="dsb-val" style="color:' + data.color + '">' +
+          data.value +
+          (data.unit ? '<span class="dsb-unit">' + data.unit + '</span>' : '') +
+        '</div>' +
+        '<div class="dsb-label">' + data.label + '</div>';
+
+      var rowsEl = document.getElementById('detailRows');
+      rowsEl.innerHTML = data.rows.map(function(r) {
+        return '<div class="detail-row">' +
+          '<span class="dr-key">' + r.key + '</span>' +
+          '<span class="dr-val">' + r.val + '</span>' +
+        '</div>';
+      }).join('');
+
+      document.getElementById('detailOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail() {
+      document.getElementById('detailOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleOverlayClick(event) {
+      if (event.target === document.getElementById('detailOverlay')) {
+        closeDetail();
+      }
+    }
+
+    // ── Event listeners ──
+    document.addEventListener('DOMContentLoaded', function() {
+      // Tab buttons
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      // Keyboard on metric cards (Enter / Space)
+      document.querySelectorAll('.metric[role="button"]').forEach(function(card) {
+        card.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
+
+      // Close overlay on Escape
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeDetail();
+      });
+    });
+  </script>
 </body>
 </html>
