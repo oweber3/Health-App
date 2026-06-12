@@ -85,6 +85,8 @@ struct SleepTrend {
     // `durationHours`; these are additive and may be nil when unavailable.
     var sleepStart: Date? = nil
     var sleepEnd: Date? = nil
+    /// Per-night sleep score (0–100) when the night had stage data.
+    var score: Int? = nil
 }
 
 // MARK: - Sleep Debt

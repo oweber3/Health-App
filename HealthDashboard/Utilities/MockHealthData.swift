@@ -160,10 +160,13 @@ enum MockHealthData {
                 .flatMap { cal.date(byAdding: .minute, value: bedJitter[i % bedJitter.count], to: $0) }
             let wake = cal.date(bySettingHour: 7, minute: 5, second: 0, of: item.date)
                 .flatMap { cal.date(byAdding: .minute, value: wakeJitter[i % wakeJitter.count], to: $0) }
+            // Score loosely tracks duration with some night-to-night spread.
+            let score = min(100, max(35, Int(item.value * 11) + [4, -6, 8, -2, 6, -8, 2][i % 7]))
             return SleepTrend(date: item.date,
                               durationHours: item.value,
                               sleepStart: bed,
-                              sleepEnd: wake)
+                              sleepEnd: wake,
+                              score: score)
         }
     }
 

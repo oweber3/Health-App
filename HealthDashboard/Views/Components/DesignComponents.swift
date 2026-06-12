@@ -509,6 +509,188 @@ struct ChartLegendItem: View {
     }
 }
 
+// MARK: - Selectable daily trend chart
+
+/// One day's value in a selectable trend chart.
+struct DailyChartPoint: Identifiable {
+    let id = UUID()
+    let date: Date
+    let value: Double
+}
+
+/// The app's standard interactive trend chart card: labeled axes with units,
+/// tap/drag day selection with a selected-day readout, an optional dashed
+/// personal-baseline line, an optional "usual range" band, and horizontal
+/// scrolling for long histories. Sleep, Heart, Activity, and detail screens
+/// all use this so charts read identically everywhere.
+struct SelectableTrendCard: View {
+    enum Style { case bars, line }
+
+    let title: String
+    var unit: String = ""
+    let points: [DailyChartPoint]
+    var style: Style = .line
+    var color: Color = Theme.activity
+    var format: TrendValueFormat = .generic(unit: "", decimals: 0)
+    var baseline: Double? = nil
+    var baselineLabel: String? = nil
+    var normalRange: ClosedRange<Double>? = nil
+    var normalRangeLabel: String? = nil
+    var emptyMessage: String = "No data recorded for this range."
+    var height: CGFloat = 180
+
+    @State private var selection: Date?
+
+    private var selectedPoint: DailyChartPoint? {
+        guard let selection else { return nil }
+        let calendar = Calendar.current
+        return points.first { calendar.isDate($0.date, inSameDayAs: selection) }
+            ?? points.min { abs($0.date.timeIntervalSince(selection)) < abs($1.date.timeIntervalSince(selection)) }
+    }
+
+    /// Long ranges scroll horizontally; about a month stays visible at once.
+    private var isScrollable: Bool { points.count > 35 }
+
+    var body: some View {
+        ChartCard(title: title, unit: unit, selectionText: selectionLine) {
+            if points.isEmpty {
+                Text(emptyMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 80, alignment: .center)
+            } else {
+                chart
+            }
+        } footer: {
+            if !points.isEmpty && (baseline != nil || normalRange != nil) {
+                HStack(spacing: 12) {
+                    if let baseline {
+                        ChartLegendItem(marker: .dashedLine,
+                                        text: baselineLabel ?? "Baseline \(format.axis(baseline))",
+                                        color: color)
+                    }
+                    if normalRange != nil {
+                        ChartLegendItem(marker: .band,
+                                        text: normalRangeLabel ?? "Usual range",
+                                        color: color)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+    }
+
+    private var selectionLine: Text? {
+        guard let p = selectedPoint ?? points.last else { return nil }
+        let day = p.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        var text = Text("\(day) · ").foregroundColor(.secondary)
+            + Text(format.display(p.value)).bold().foregroundColor(.primary)
+        if let baseline {
+            text = text + Text(" · baseline \(format.axis(baseline))").foregroundColor(.secondary)
+        }
+        return text
+    }
+
+    @ViewBuilder
+    private var chart: some View {
+        let base = Chart {
+            if let normalRange {
+                RectangleMark(yStart: .value("Range low", normalRange.lowerBound),
+                              yEnd: .value("Range high", normalRange.upperBound))
+                    .foregroundStyle(color.opacity(0.09))
+            }
+
+            ForEach(points) { p in
+                switch style {
+                case .bars:
+                    BarMark(x: .value("Day", p.date, unit: .day),
+                            y: .value("Value", p.value))
+                        .foregroundStyle(color.opacity(isSelected(p) ? 1 : 0.65))
+                        .cornerRadius(3)
+                case .line:
+                    LineMark(x: .value("Day", p.date, unit: .day),
+                             y: .value("Value", p.value))
+                        .foregroundStyle(color)
+                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                        .interpolationMethod(.catmullRom)
+                }
+            }
+
+            if style == .line, let p = selectedPoint ?? points.last {
+                PointMark(x: .value("Day", p.date, unit: .day),
+                          y: .value("Value", p.value))
+                    .foregroundStyle(color)
+                    .symbolSize(50)
+            }
+
+            if let baseline {
+                RuleMark(y: .value("Baseline", baseline))
+                    .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+                    .foregroundStyle(color.opacity(0.55))
+            }
+
+            if let p = selectedPoint {
+                RuleMark(x: .value("Selected", p.date, unit: .day))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .foregroundStyle(.secondary.opacity(0.4))
+            }
+        }
+        .chartXSelection(value: $selection)
+        .chartYScale(domain: yDomain)
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+                AxisGridLine().foregroundStyle(.secondary.opacity(0.15))
+                AxisValueLabel {
+                    if let v = value.as(Double.self) {
+                        Text(format.axis(v))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 5)) { _ in
+                AxisGridLine().foregroundStyle(.secondary.opacity(0.08))
+                AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(height: height)
+
+        if isScrollable {
+            base
+                .chartScrollableAxes(.horizontal)
+                .chartXVisibleDomain(length: 30 * 24 * 3600)
+        } else {
+            base
+        }
+    }
+
+    private func isSelected(_ p: DailyChartPoint) -> Bool {
+        guard let s = selectedPoint else { return p.id == points.last?.id }
+        return p.id == s.id
+    }
+
+    private var yDomain: ClosedRange<Double> {
+        var lo = points.map(\.value).min() ?? 0
+        var hi = points.map(\.value).max() ?? 1
+        if let baseline {
+            lo = Swift.min(lo, baseline)
+            hi = Swift.max(hi, baseline)
+        }
+        if let normalRange {
+            lo = Swift.min(lo, normalRange.lowerBound)
+            hi = Swift.max(hi, normalRange.upperBound)
+        }
+        if style == .bars { lo = 0 }
+        guard hi > lo else { return (lo - 1)...(hi + 1) }
+        let pad = (hi - lo) * 0.15
+        return (style == .bars ? 0 : lo - pad)...(hi + pad)
+    }
+}
+
 // MARK: - Loading state
 
 /// A glass placeholder card shown while HealthKit queries are in flight.

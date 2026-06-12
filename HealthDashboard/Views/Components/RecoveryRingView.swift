@@ -18,6 +18,10 @@ struct RecoveryRingView: View {
     var centerSymbol: String? = nil
     /// When false the ring renders fully filled (e.g. static previews).
     var animated: Bool = true
+    /// Overrides the recovery gradient with one solid color (sleep score etc.).
+    var solidTint: Color? = nil
+    /// Small caption under the number ("of 100" by default, "SCORE" etc.).
+    var caption: String = "of 100"
 
     @State private var animatedTrim: CGFloat = 0
 
@@ -35,10 +39,10 @@ struct RecoveryRingView: View {
             Circle()
                 .stroke(Color.white.opacity(0.08), lineWidth: lineWidth)
 
-            // Gradient progress.
+            // Gradient (or solid tint) progress.
             Circle()
                 .trim(from: 0, to: animatedTrim)
-                .stroke(Theme.recoveryRing,
+                .stroke(solidTint.map(AnyShapeStyle.init) ?? AnyShapeStyle(Theme.recoveryRing),
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .shadow(color: accent.opacity(0.5), radius: 6)
@@ -55,7 +59,7 @@ struct RecoveryRingView: View {
                     .font(.system(size: diameter * 0.30, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                     .monospacedDigit()
-                Text("of 100")
+                Text(caption)
                     .font(.system(size: diameter * 0.075, weight: .medium))
                     .foregroundStyle(.secondary)
             }

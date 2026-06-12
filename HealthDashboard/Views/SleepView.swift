@@ -4,25 +4,32 @@ import Charts
 struct SleepView: View {
     @StateObject private var vm = SleepViewModel()
     @EnvironmentObject private var journal: HealthJournalStore
+    @State private var range: TrendRange = .week
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 16) {
                     if vm.isLoading && vm.todayMetrics == nil {
-                        ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                        LoadingCardView(message: "Reading sleep data", height: 220)
                     } else {
                         TappableChartCard(detail: .sleep(vm.todayMetrics, avgHours: vm.averageDurationHours, trends: vm.trends)) {
-                            lastNightCard
+                            sleepHeroCard
                         }
-                        sleepDebtCard
-                        lastNightTagsCard
+                        recoveryImpactCallout
                         sleepStagesCard
-                        TappableChartCard(detail: .sleep(vm.todayMetrics, avgHours: vm.averageDurationHours, trends: vm.trends)) {
-                            sleepTrendChart
-                        }
-                        sleepConsistencyCard
-                        consistencyCard
+
+                        SectionHeaderView("Quality & consistency")
+                            .padding(.top, 4)
+                        qualityTiles
+
+                        SectionHeaderView("Trends")
+                            .padding(.top, 4)
+                        RangeSelectorView(selection: $range)
+                        durationTrendChart
+                        scoreTrendChart
+
+                        lastNightTagsCard
                     }
                 }
                 .padding()
@@ -43,62 +50,156 @@ struct SleepView: View {
         .task { await vm.load() }
     }
 
-    // MARK: Last Night Summary
+    // MARK: Last Night hero
 
-    private var lastNightCard: some View {
+    /// Sleep duration relative to the personal 7-day average, used by the
+    /// status pill and the recovery-impact callout.
+    private var sleepDelta: (text: String, helped: Bool)? {
+        guard let s = vm.todayMetrics, let avg = vm.averageDurationHours else { return nil }
+        let deltaMin = Int(((s.totalSleepDuration / 3600 - avg) * 60).rounded())
+        if abs(deltaMin) <= 20 { return ("close to your usual", true) }
+        return deltaMin > 0
+            ? ("\(deltaMin) min above your usual", true)
+            : ("\(abs(deltaMin)) min below your usual", false)
+    }
+
+    private var sleepHeroCard: some View {
         Group {
             if let s = vm.todayMetrics {
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Label("Last Night", systemImage: "moon.stars.fill")
-                            .font(.subheadline.weight(.medium))
+                        Text("LAST NIGHT")
+                            .font(.caption.weight(.bold))
+                            .tracking(1.4)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text("Score \(s.score)")
-                            .font(.callout.weight(.semibold))
-                            .foregroundStyle(.indigo)
+                        if let delta = sleepDelta {
+                            StatusPill(text: delta.helped ? "Above baseline" : "Below baseline",
+                                       color: delta.helped ? Theme.recoveryGreen : Theme.warning)
+                        }
                     }
 
-                    Spacer().frame(height: 16)
-
-                    HStack {
-                        VStack(alignment: .leading) {
+                    HStack(alignment: .center, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 8) {
                             Text(s.totalSleepDuration.hoursAndMinutes)
-                                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                            Text("of sleep")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if s.timeInBed > 0 {
-                            VStack(alignment: .trailing) {
-                                Text(s.timeInBed.hoursAndMinutes)
-                                    .font(.system(.title2, design: .rounded, weight: .semibold))
+                                .font(.system(size: 40, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .minimumScaleFactor(0.7)
+                            if s.timeInBed > 0 {
+                                Text("of \(s.timeInBed.hoursAndMinutes) in bed · \(efficiencyText(s))")
+                                    .font(.subheadline)
                                     .foregroundStyle(.secondary)
-                                Text("in bed")
-                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            if let start = s.sleepStart, let end = s.sleepEnd {
+                                HStack(spacing: 12) {
+                                    Label(start.timeString, systemImage: "bed.double")
+                                    Label(end.timeString, systemImage: "sunrise")
+                                }
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
                             }
                         }
-                    }
-
-                    if let start = s.sleepStart, let end = s.sleepEnd {
-                        Divider().padding(.vertical, 10)
-                        HStack {
-                            Label(start.timeString, systemImage: "bed.double")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Label(end.timeString, systemImage: "sunrise")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
+                        Spacer(minLength: 0)
+                        RecoveryRingView(score: s.score,
+                                         accent: Theme.sleep,
+                                         lineWidth: 11,
+                                         diameter: 108,
+                                         animated: true,
+                                         solidTint: Theme.sleep,
+                                         caption: "SCORE")
                     }
                 }
                 .padding(18)
-                .glassCardBackground(cornerRadius: 20)
+                .glassCardBackground(cornerRadius: Theme.heroRadius)
             } else {
                 HealthEmptyStateView.sleep
             }
         }
+    }
+
+    private func efficiencyText(_ s: SleepMetrics) -> String {
+        guard s.timeInBed > 0 else { return "" }
+        return "\(Int((s.totalSleepDuration / s.timeInBed) * 100))% efficiency"
+    }
+
+    // MARK: Recovery impact
+
+    private var recoveryImpactCallout: some View {
+        Group {
+            if let delta = sleepDelta {
+                CalloutCard(
+                    title: delta.helped ? "Sleep helped recovery today" : "Sleep lowered recovery today",
+                    message: "Last night was \(delta.text) sleep. "
+                        + (delta.helped
+                           ? "That supports your recovery score today."
+                           : "Recovery may be lower today — an earlier night can help."),
+                    symbol: delta.helped ? "checkmark.circle" : "moon.zzz",
+                    color: delta.helped ? Theme.recoveryGreen : Theme.warning)
+            }
+        }
+    }
+
+    // MARK: Quality & consistency tiles
+
+    private var qualityTiles: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                consistencyTile
+                debtTile
+            }
+            HStack(spacing: 12) {
+                bedtimeTile
+                wakeTile
+            }
+        }
+    }
+
+    private var consistencyTile: some View {
+        NavigationLink {
+            MetricDetailView(content: .sleepConsistency(avgHours: vm.averageDurationHours,
+                                                        today: vm.todayMetrics))
+        } label: {
+            if let c = vm.consistencySummary, c.status != .insufficientData,
+               let score = c.consistencyScore {
+                StatTileView(label: "Consistency", value: "\(score)", unit: "/100",
+                             subtitle: "\(c.status.displayTitle) · last \(c.availableDays) nights",
+                             valueColor: score >= 70 ? Theme.recoveryGreen : Theme.warning)
+            } else {
+                StatTileView(label: "Consistency", value: "--",
+                             subtitle: "Needs 5 nights with times")
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var debtTile: some View {
+        Group {
+            if let debt = vm.sleepDebtSummary, debt.hasEnoughData {
+                StatTileView(label: "Sleep debt",
+                             value: debt.debt7DayHours < 0.1 ? "0h" : Self.debtText(debt.debt7DayHours),
+                             subtitle: "7-day vs your \(String(format: "%.1f", debt.normalSleepHours))h need",
+                             valueColor: debt.debt7DayHours < 1 ? Theme.recoveryGreen : Theme.warning)
+            } else {
+                StatTileView(label: "Sleep debt", value: "--",
+                             subtitle: "Needs 3 nights of data")
+            }
+        }
+    }
+
+    private var bedtimeTile: some View {
+        let c = vm.consistencySummary
+        return StatTileView(label: "Bedtime",
+                            value: Self.clock(c?.averageBedtimeMinutes),
+                            subtitle: c?.bedtimeDeviationMinutes.map { "Usually within ±\($0) min" }
+                                ?? "Not enough timing data")
+    }
+
+    private var wakeTile: some View {
+        let c = vm.consistencySummary
+        return StatTileView(label: "Wake time",
+                            value: Self.clock(c?.averageWakeTimeMinutes),
+                            subtitle: c?.wakeTimeDeviationMinutes.map { "Usually within ±\($0) min" }
+                                ?? "Not enough timing data")
     }
 
     // MARK: Sleep Stages
@@ -128,79 +229,36 @@ struct SleepView: View {
         }
     }
 
-    // MARK: 7-Day Chart
+    // MARK: Trend charts
 
-    private var sleepTrendChart: some View {
-        let pts = vm.trends.suffix(7).map {
-            CompactTrendPoint(date: $0.date, value: $0.durationHours)
-        }
-        return CompactTrendCard(title: "7-Day Sleep",
-                                systemImage: "bed.double.fill", color: .indigo,
-                                points: pts, format: .hours, style: .bar,
-                                noDataMessage: "Not enough sleep history")
+    private var rangedTrends: [SleepTrend] {
+        Array(vm.trends.suffix(range.days))
     }
 
-    // MARK: Sleep Debt
-
-    private var sleepDebtCard: some View {
-        Group {
-            if let debt = vm.sleepDebtSummary, debt.hasEnoughData {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Label("Sleep Debt", systemImage: "bed.double.fill")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                    }
-
-                    Text(debt.debt7DayHours < 0.1
-                         ? "No debt"
-                         : "\(Self.debtText(debt.debt7DayHours)) debt")
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .foregroundStyle(debt.debt7DayHours < 0.1 ? .green : .orange)
-
-                    Text("Compared with your normal \(String(format: "%.1f", debt.normalSleepHours))h sleep need")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    HStack(spacing: 10) {
-                        debtChip(label: "3D", hours: debt.debt3DayHours)
-                        debtChip(label: "7D", hours: debt.debt7DayHours)
-                        debtChip(label: "14D", hours: debt.debt14DayHours)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .glassCardBackground(cornerRadius: 20)
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Sleep Debt", systemImage: "bed.double.fill")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    Text("Not enough sleep history")
-                        .font(.headline)
-                    Text("Wear Apple Watch during sleep for at least 3 nights.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .glassCardBackground(cornerRadius: 20)
-            }
-        }
+    private var durationTrendChart: some View {
+        SelectableTrendCard(
+            title: "Sleep duration",
+            unit: "hours",
+            points: rangedTrends.map { DailyChartPoint(date: $0.date, value: $0.durationHours) },
+            style: .bars,
+            color: Theme.sleep,
+            format: .hours,
+            baseline: vm.averageDurationHours,
+            baselineLabel: vm.averageDurationHours.map { "7-day average \($0.hoursMinutesFromHours)" },
+            emptyMessage: "No sleep recorded in this range. Sleep usually needs Apple Watch worn overnight.")
     }
 
-    private func debtChip(label: String, hours: Double) -> some View {
-        VStack(spacing: 4) {
-            Text(label)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(hours < 0.1 ? "0h" : Self.debtText(hours))
-                .font(.callout.weight(.semibold))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(Color(.tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    private var scoreTrendChart: some View {
+        SelectableTrendCard(
+            title: "Sleep score",
+            unit: "0–100",
+            points: rangedTrends.compactMap { t in
+                t.score.map { DailyChartPoint(date: t.date, value: Double($0)) }
+            },
+            style: .line,
+            color: Color(hex: 0xB07CFF),
+            format: .generic(unit: "", decimals: 0),
+            emptyMessage: "Scores appear once nights include sleep stage data.")
     }
 
     /// Formats hours as "3h 20m" / "45m" / "2h".
@@ -213,91 +271,9 @@ struct SleepView: View {
         return "\(h)h \(m)m"
     }
 
-    // MARK: Sleep Consistency (timing-based)
-
-    private var sleepConsistencyCard: some View {
-        Group {
-            if let c = vm.consistencySummary, c.status != .insufficientData,
-               let score = c.consistencyScore {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Label("Sleep Consistency", systemImage: "calendar.badge.clock")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text(c.status.displayTitle)
-                            .font(.callout.weight(.semibold))
-                            .foregroundStyle(.teal)
-                    }
-
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("\(score)")
-                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        Text("/ 100")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Divider()
-
-                    HStack {
-                        consistencyMetric(title: "Avg bedtime",
-                                          value: Self.clock(c.averageBedtimeMinutes),
-                                          symbol: "bed.double")
-                        Spacer()
-                        consistencyMetric(title: "Avg wake",
-                                          value: Self.clock(c.averageWakeTimeMinutes),
-                                          symbol: "sunrise")
-                    }
-                    HStack {
-                        consistencyMetric(title: "Bedtime range",
-                                          value: Self.deviation(c.bedtimeDeviationMinutes),
-                                          symbol: "arrow.left.and.right")
-                        Spacer()
-                        consistencyMetric(title: "Wake range",
-                                          value: Self.deviation(c.wakeTimeDeviationMinutes),
-                                          symbol: "arrow.left.and.right")
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .glassCardBackground(cornerRadius: 20)
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Sleep Consistency", systemImage: "calendar.badge.clock")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    Text("Not enough timing data")
-                        .font(.headline)
-                    Text("Need at least 5 nights with sleep start and wake time.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .glassCardBackground(cornerRadius: 20)
-            }
-        }
-    }
-
-    private func consistencyMetric(title: String, value: String, symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(title, systemImage: symbol)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.callout.weight(.semibold))
-        }
-    }
-
     private static func clock(_ minutesAfterNoon: Int?) -> String {
         guard let m = minutesAfterNoon else { return "--" }
         return SleepAnalysisService.clockString(fromMinutesAfterNoon: m)
-    }
-
-    private static func deviation(_ minutes: Int?) -> String {
-        guard let m = minutes else { return "--" }
-        return "±\(m) min"
     }
 
     // MARK: Last Night Tags
@@ -327,22 +303,6 @@ struct SleepView: View {
         .glassCardBackground(cornerRadius: 20)
     }
 
-    // MARK: Consistency
-
-    private var consistencyCard: some View {
-        Group {
-            if let avg = vm.averageDurationHours, let today = vm.todayMetrics {
-                let diff = today.totalSleepDuration / 3600 - avg
-                let diffText = diff >= 0
-                    ? "+\(String(format: "%.1f", diff))h vs. avg"
-                    : "\(String(format: "%.1f", diff))h vs. avg"
-                TappableMetricCard(title: "7-Day Average", value: "\(String(format: "%.1f", avg))h",
-                           unit: "sleep", symbol: "chart.xyaxis.line", color: .teal,
-                           subtitle: diffText,
-                           detail: .sleepConsistency(avgHours: avg, today: today))
-            }
-        }
-    }
 }
 
 // MARK: - Sleep stage segmented bar

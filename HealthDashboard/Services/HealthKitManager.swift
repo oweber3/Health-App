@@ -161,7 +161,8 @@ final class HealthKitManager: ObservableObject {
                 trends.append(SleepTrend(date: day,
                                          durationHours: metrics.totalSleepDuration / 3600,
                                          sleepStart: metrics.sleepStart,
-                                         sleepEnd: metrics.sleepEnd))
+                                         sleepEnd: metrics.sleepEnd,
+                                         score: metrics.score))
             }
         }
         return trends.sorted { $0.date < $1.date }
