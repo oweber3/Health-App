@@ -48,6 +48,7 @@
 		A161 /* RecoveryRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A061 /* RecoveryRingView.swift */; };
 		A162 /* FloatingTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A062 /* FloatingTabBarView.swift */; };
 		A163 /* DashboardComponentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A063 /* DashboardComponentsView.swift */; };
+		A164 /* DesignComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A064 /* DesignComponents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -93,6 +94,7 @@
 		A061 /* RecoveryRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/RecoveryRingView.swift"; sourceTree = "<group>"; };
 		A062 /* FloatingTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/FloatingTabBarView.swift"; sourceTree = "<group>"; };
 		A063 /* DashboardComponentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/DashboardComponentsView.swift"; sourceTree = "<group>"; };
+		A064 /* DesignComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/DesignComponents.swift"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -155,6 +157,7 @@
 				A061 /* RecoveryRingView.swift */,
 				A062 /* FloatingTabBarView.swift */,
 				A063 /* DashboardComponentsView.swift */,
+				A064 /* DesignComponents.swift */,
 				A020 /* InsightRowView.swift */,
 				A037 /* MainFactorsCard.swift */,
 				A036 /* HealthEmptyStateView.swift */,
@@ -287,6 +290,7 @@
 				A161 /* RecoveryRingView.swift in Sources */,
 				A162 /* FloatingTabBarView.swift in Sources */,
 				A163 /* DashboardComponentsView.swift in Sources */,
+				A164 /* DesignComponents.swift in Sources */,
 				A120 /* InsightRowView.swift in Sources */,
 				A150 /* CompactTrendCard.swift in Sources */,
 				A128 /* HealthStatusCardsView.swift in Sources */,

@@ -35,7 +35,7 @@ struct DashboardHeaderView: View {
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(greeting), \(name) 👋")
+                Text("\(greeting), \(name)")
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .foregroundStyle(.primary)
                     .minimumScaleFactor(0.7)
