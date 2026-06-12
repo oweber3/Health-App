@@ -37,9 +37,12 @@ struct CheckInView: View {
                     saveButton
                 }
                 .padding()
+                .padding(.bottom, Theme.tabBarClearance)
             }
+            .scrollIndicators(.hidden)
             .navigationTitle("Daily Check-In")
             .navigationBarTitleDisplayMode(.large)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 if dismissOnSave {
                     ToolbarItem(placement: .topBarLeading) {

@@ -24,10 +24,23 @@ struct SettingsView: View {
                 permissionsSection
                 healthStatusSection
                 scoringSection
+                privacySection
                 debugSection
                 aboutSection
             }
+            .scrollContentBackground(.hidden)
+            .listRowBackground(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Theme.cardTint))
+                    .padding(.vertical, 2)
+            )
             .navigationTitle("Settings")
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .bottom) {
+                Color.clear.frame(height: Theme.tabBarClearance)
+            }
         }
         .task {
             permStatus = hk.authorizationStatus()
@@ -188,6 +201,22 @@ struct SettingsView: View {
         debugSteps  = Double(act.steps)
         debugEnergy = act.activeEnergyBurned
         debugSleep  = s
+    }
+
+    // MARK: Privacy
+
+    private var privacySection: some View {
+        Section("Privacy") {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Your data stays on this device", systemImage: "lock.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.green)
+                Text("Health Dashboard reads Apple Health data locally to estimate your personal trends. Nothing is uploaded, shared, or sent to any server.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 2)
+        }
     }
 
     // MARK: About

@@ -8,1807 +8,405 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     :root {
-      /* iOS system colors (dark) */
-      --bg:        #000000;
-      --card:      #1C1C1E;  /* secondarySystemBackground */
-      --card2:     #2C2C2E;  /* tertiarySystemBackground  */
-      --separator: #38383A;
-      --primary:   #FFFFFF;
-      --secondary: #98989F;
-      --tertiary:  #6C6C70;
-      /* Accents — system, used sparingly */
-      --blue:   #0A84FF;
-      --green:  #30D158;
-      --indigo: #5E5CE6;
-      --pink:   #FF6482;
-      --orange: #FF9F0A;
-      --teal:   #64D2FF;
-      --red:    #FF453A;
-      --purple: #BF5AF2;
-      --yellow: #FFD60A;
-      --tab-bg: rgba(22,22,24,0.82);
-      --tab-h:  82px;
+      --purple: #7B61FF;
+      --blue:   #36B8FF;
+      --green:  #35E58A;
+      --sleep:  #8B7CFF;
+      --heart:  #FF5E7E;
+      --hrv:    #35E5C8;
+      --steps:  #35E58A;
+      --energy: #FF9F43;
+      --activity:#36B8FF;
+      --warning:#FFA63D;
+      --bad:    #FF5C5C;
+      --neutral:#9AA3B2;
+
+      --text:    #FFFFFF;
+      --text2:   rgba(255,255,255,0.62);
+      --text3:   rgba(255,255,255,0.40);
+      --card:    rgba(255,255,255,0.05);
+      --card-br: rgba(255,255,255,0.10);
+      --radius:  24px;
     }
 
-    /* ── Light theme palette ──
-       Applied for the explicit "Light" choice and for "System" when the OS
-       reports a light appearance (see the prefers-color-scheme block below). */
-    .theme-light {
-      --bg:        #F2F2F7;  /* systemGroupedBackground */
-      --card:      #FFFFFF;  /* secondarySystemBackground */
-      --card2:     #E5E5EA;  /* tertiarySystemBackground  */
-      --separator: #D1D1D6;
-      --primary:   #000000;
-      --secondary: #6C6C70;
-      --tertiary:  #AEAEB2;
-      --blue:   #007AFF;
-      --green:  #34C759;
-      --indigo: #5856D6;
-      --pink:   #FF2D55;
-      --orange: #FF9500;
-      --teal:   #32ADE6;
-      --red:    #FF3B30;
-      --purple: #AF52DE;
-      --yellow: #E5B800;
-      --tab-bg: rgba(249,249,251,0.82);
-    }
-
-    @media (prefers-color-scheme: light) {
-      .theme-system {
-        --bg:        #F2F2F7;
-        --card:      #FFFFFF;
-        --card2:     #E5E5EA;
-        --separator: #D1D1D6;
-        --primary:   #000000;
-        --secondary: #6C6C70;
-        --tertiary:  #AEAEB2;
-        --blue:   #007AFF;
-        --green:  #34C759;
-        --indigo: #5856D6;
-        --pink:   #FF2D55;
-        --orange: #FF9500;
-        --teal:   #32ADE6;
-        --red:    #FF3B30;
-        --purple: #AF52DE;
-        --yellow: #E5B800;
-        --tab-bg: rgba(249,249,251,0.82);
-      }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: #05070d;
     }
 
     body {
-      background: var(--bg);
-      color: var(--primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background:
+        radial-gradient(420px 420px at 12% 4%, rgba(123,97,255,0.22), transparent 60%),
+        radial-gradient(460px 460px at 96% 26%, rgba(54,184,255,0.18), transparent 60%),
+        linear-gradient(180deg, #0B1020 0%, #05070D 55%, #000000 100%);
+      background-attachment: fixed;
+      padding: 0;
     }
 
-    /* ── Tab panels ── */
-    .tab-panel { display: none; padding-bottom: var(--tab-h); min-height: 100dvh; }
-    .tab-panel.active { display: block; }
-    .scroll { padding: 0 16px calc(var(--tab-h) + 8px); }
+    /* Phone frame on larger screens; edge-to-edge on phones. */
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      position: relative;
+      padding: 0 16px calc(120px + env(safe-area-inset-bottom));
+      padding-top: max(20px, env(safe-area-inset-top));
+    }
 
-    /* ── Large title header ── */
-    .header { padding: 24px 16px 8px; }
-    .header .title { font-size: 34px; font-weight: 700; letter-spacing: 0.37px; }
-    .header .subtitle { font-size: 15px; color: var(--secondary); margin-top: 2px; }
+    @media (min-width: 480px) {
+      body { padding: 24px 0; align-items: center; }
+      .phone {
+        min-height: auto;
+        border-radius: 44px;
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 40px 90px rgba(0,0,0,0.6);
+        overflow: hidden;
+        padding-top: 26px;
+      }
+    }
 
-    /* ── Cards ── */
+    /* ── Header ── */
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
+    .greeting { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+    .date { color: var(--text2); font-size: 14px; margin-top: 6px; }
+    .sync {
+      flex: none; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--card-br);
+      backdrop-filter: blur(20px);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text); font-size: 18px; cursor: pointer;
+    }
+
+    /* ── Card primitives ── */
     .card {
       background: var(--card);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
+      border: 1px solid var(--card-br);
+      border-radius: var(--radius);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
     }
-    .card-lg { border-radius: 22px; padding: 20px; }
-    .card-title { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+    .section-label { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: var(--text2); }
 
-    /* ── Tappable affordance (kept subtle — cards must not look like links) ── */
-    .tappable { cursor: pointer; transition: opacity .15s ease, transform .15s ease; }
-    .tappable:active { opacity: 0.6; transform: scale(0.985); }
+    /* ── Recovery hero ── */
+    .hero { padding: 22px; margin-bottom: 18px; border-radius: 28px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .hero-top .info { color: var(--text3); font-size: 16px; }
+    .hero-main { display: flex; align-items: center; gap: 12px; }
+    .hero-left { flex: 1; }
+    .score { font-size: 56px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+    .score span { font-size: 22px; font-weight: 700; color: var(--text2); margin-left: 2px; }
+    .readiness { color: var(--text2); font-size: 14px; font-weight: 600; margin: 10px 0 12px; }
 
-    /* ── Two-column grid ── */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 14px; font-size: 12px; font-weight: 700;
+      background: rgba(53,229,138,0.14); border: 1px solid rgba(53,229,138,0.30); color: var(--green);
+    }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-    /* ── Metric tile ── */
-    .tile { background: var(--card); border-radius: 18px; padding: 16px; min-height: 96px; display: flex; flex-direction: column; }
-    .tile-head { display: flex; align-items: center; gap: 6px; }
-    .tile-head svg { width: 15px; height: 15px; }
-    .tile-name { font-size: 15px; color: var(--secondary); }
-    .tile-value { margin-top: 10px; font-size: 24px; font-weight: 600; font-family: -apple-system, "SF Pro Rounded", sans-serif; letter-spacing: -0.4px; }
-    .tile-unit { font-size: 15px; font-weight: 400; color: var(--secondary); margin-left: 2px; }
-    .tile-sub { font-size: 13px; color: var(--secondary); margin-top: 4px; }
-
-    /* ── Recovery card ── */
-    .recovery-row { display: flex; align-items: center; gap: 20px; }
-    .ring { width: 104px; height: 104px; flex-shrink: 0; position: relative; }
+    .ring { position: relative; width: 132px; height: 132px; flex: none; }
+    .ring::before {
+      content: ""; position: absolute; inset: 13px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(53,229,138,0.25), transparent 70%); filter: blur(6px);
+    }
     .ring svg { transform: rotate(-90deg); }
-    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .ring-score { font-size: 38px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; line-height: 1; }
-    .ring-of { font-size: 12px; color: var(--secondary); margin-top: 2px; }
-    .recovery-status { font-size: 20px; font-weight: 600; }
-    .recovery-detail { font-size: 15px; color: var(--secondary); margin-top: 6px; line-height: 1.3; }
-    .card-head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .conf-chip { font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 20px; }
+    .ring .label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring .label .big { font-size: 40px; font-weight: 800; letter-spacing: -1px; }
+    .ring .label .small { font-size: 11px; color: var(--text2); }
+    .ring .label .ic { font-size: 14px; color: var(--green); margin-bottom: 2px; }
 
-    /* ── Body Battery ── */
-    .battery { margin-top: 18px; }
-    .battery-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .battery-label { font-size: 15px; color: var(--secondary); display: flex; align-items: center; gap: 6px; }
-    .battery-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .battery-track { height: 10px; border-radius: 6px; background: var(--card2); overflow: hidden; }
-    .battery-fill { height: 100%; border-radius: 6px; }
+    .hero-summary { color: var(--text2); font-size: 14px; line-height: 1.45; margin-top: 16px; }
+    .divider { height: 1px; background: var(--card-br); margin: 16px 0; }
 
-    /* ── Status stat rows (Fatigue / Strain / Illness signal) ── */
-    .stat-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
-    .stat-row:not(:last-child) { border-bottom: 1px solid var(--separator); }
-    .stat-row svg { width: 17px; height: 17px; flex-shrink: 0; }
-    .stat-name { flex: 1; font-size: 15px; }
-    .stat-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .stat-of { font-size: 12px; color: var(--secondary); margin-left: 2px; }
+    .factors { display: flex; }
+    .factor { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .factor + .factor { border-left: 1px solid var(--card-br); }
+    .factor .fic { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .factor .ftitle { font-size: 11px; color: var(--text2); }
+    .factor .fval { font-size: 13px; font-weight: 700; }
 
-    /* ── Sleep debt ── */
-    .debt-main { font-size: 34px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; }
-    .debt-chips { display: flex; gap: 10px; margin-top: 14px; }
-    .debt-chip { flex: 1; background: var(--card2); border-radius: 12px; padding: 10px 0; text-align: center; }
-    .debt-chip .k { font-size: 12px; font-weight: 600; color: var(--secondary); }
-    .debt-chip .v { font-size: 16px; font-weight: 600; margin-top: 4px; font-family: -apple-system, "SF Pro Rounded", sans-serif; }
+    /* ── Section header ── */
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 2px 14px; }
+    .sec-head .link { font-size: 13px; font-weight: 700; color: var(--activity); }
 
-    /* ── Consistency metrics ── */
-    .consist-score { font-size: 34px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; }
-    .consist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--separator); }
-    .consist-grid .lbl { font-size: 13px; color: var(--secondary); }
-    .consist-grid .val { font-size: 16px; font-weight: 600; margin-top: 3px; }
-
-    /* ── Tag chips ── */
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 13px; font-weight: 500;
-      padding: 6px 12px; border-radius: 20px;
-      background: var(--card2); color: var(--secondary);
+    /* ── Metric grid ── */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .metric { padding: 16px; border-radius: var(--radius); min-height: 150px; display: flex; flex-direction: column; }
+    .metric .top { display: flex; justify-content: space-between; align-items: center; }
+    .glow-ic {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
     }
-    .chip.on { background: rgba(94,92,230,0.20); color: #B3B1F2; }
-    .chip svg { width: 13px; height: 13px; }
+    .metric .chev { color: var(--text3); font-size: 12px; }
+    .metric .mlabel { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: var(--text2); margin-top: 12px; }
+    .metric .mval { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-top: 4px; }
+    .metric .mval small { font-size: 14px; font-weight: 600; color: var(--text2); margin-left: 2px; }
+    .metric .mstatus { font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .spark { margin-top: auto; padding-top: 10px; }
 
-    /* ── 1–5 rating controls ── */
-    .rating { margin-bottom: 14px; }
-    .rating:last-child { margin-bottom: 0; }
-    .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .rating-name { font-size: 15px; font-weight: 500; }
-    .rating-cap { font-size: 12px; color: var(--secondary); }
-    .rating-dots { display: flex; gap: 8px; }
-    .dot {
-      flex: 1; height: 40px; border-radius: 10px;
-      background: var(--card2); color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 600;
+    /* ── Insight ── */
+    .insight {
+      display: flex; align-items: center; gap: 14px; padding: 18px; margin-top: 18px; border-radius: var(--radius);
+      background:
+        linear-gradient(90deg, rgba(53,229,200,0.16), transparent),
+        var(--card);
+      border: 1px solid rgba(53,229,200,0.25);
     }
-    .dot.on { background: var(--indigo); color: #fff; }
+    .insight .label { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: var(--hrv); }
+    .insight .msg { font-size: 14px; font-weight: 600; margin-top: 3px; line-height: 1.4; }
+    .insight .chev { margin-left: auto; color: var(--text3); }
 
-    /* ── Why rows ── */
-    .why { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
-    .why:first-of-type { padding-top: 0; }
-    .why:not(:last-child) { border-bottom: 1px solid var(--separator); }
-    .why svg { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; }
-    .why-title { font-size: 15px; font-weight: 500; }
-    .why-detail { font-size: 13px; color: var(--secondary); margin-top: 2px; line-height: 1.3; }
-
-    /* ── Insight rows ── */
-    .insight { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
-    .insight:first-of-type { padding-top: 0; }
-    .insight:not(:last-child) { border-bottom: 1px solid var(--separator); }
-    .insight svg { width: 17px; height: 17px; margin-top: 1px; flex-shrink: 0; }
-    .insight span { font-size: 15px; line-height: 1.35; }
-
-    /* ── Charts ── */
-    .chart-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .chart-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .chart-head .label { font-size: 15px; font-weight: 600; }
-    .bars { display: flex; align-items: flex-end; gap: 6px; height: 150px; }
-    .bars .bar { flex: 1; border-radius: 4px 4px 0 0; min-height: 4px; }
-    .bars + .axis { display: flex; justify-content: space-between; margin-top: 8px; }
-    .axis span { font-size: 11px; color: var(--secondary); flex: 1; text-align: center; }
-    .line-chart svg { width: 100%; height: 150px; }
-
-    /* ── Compact trend numeric references (Latest / Avg / Range + y-axis) ── */
-    .ctrend-stats { display: flex; gap: 8px 18px; flex-wrap: wrap; margin: 2px 0 12px; }
-    .ctrend-stats .s { min-width: 0; }
-    .ctrend-stats .s .k { font-size: 11px; color: var(--secondary); }
-    .ctrend-stats .s .v { font-size: 14px; font-weight: 600; color: var(--secondary); margin-top: 1px; }
-    .ctrend-stats .s.main .v {
-      font-size: 22px; font-weight: 600; color: var(--primary);
-      font-family: -apple-system, "SF Pro Rounded", sans-serif; letter-spacing: -0.3px;
+    /* ── Floating tab bar ── */
+    .tabbar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom));
+      width: calc(100% - 28px); max-width: 402px;
+      display: flex; gap: 2px; padding: 8px 6px; border-radius: 30px;
+      background: rgba(20,24,34,0.7); border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
     }
-    .ctrend-plot { position: relative; padding-right: 36px; }
-    .ctrend-plot .bars { height: 150px; }
-    .ctrend-plot + .axis { display: flex; justify-content: space-between; margin-top: 8px; padding-right: 36px; }
-    .ctrend-plot + .axis span { font-size: 11px; color: var(--secondary); flex: 1; text-align: center; }
-    .ctrend-levels { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
-    .ctrend-levels .lvl { display: flex; align-items: center; gap: 6px; }
-    .ctrend-levels .lvl::before { content: ""; flex: 1; border-top: 1px solid var(--separator); opacity: .45; }
-    .ctrend-levels .lvl span { font-size: 10px; color: var(--secondary); min-width: 30px; text-align: right; }
-    .ctrend-foot { font-size: 12px; color: var(--secondary); margin-top: 10px; }
-    .bl-meta { font-size: 11px; color: var(--secondary); margin-top: 8px; }
-
-    /* ── Stages bar ── */
-    .stages { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; margin-top: 4px; }
-    .stages div { border-radius: 3px; }
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
-    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary); }
-    .legend-dot { width: 9px; height: 9px; border-radius: 2px; }
-
-    /* ── Row (list) ── */
-    .row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
-    .row:not(:last-child) { border-bottom: 1px solid var(--separator); }
-    .row-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--card2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .row-icon svg { width: 17px; height: 17px; }
-    .row-label { flex: 1; font-size: 16px; }
-    .row-value { font-size: 15px; color: var(--secondary); }
-    .group { background: var(--card); border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
-    .group-title { font-size: 13px; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.4px; margin: 18px 4px 8px; font-weight: 600; }
-
-    /* ── Workout row ── */
-    .workout { display: flex; align-items: center; gap: 14px; }
-    .workout-badge { width: 40px; height: 40px; border-radius: 12px; background: rgba(48,209,88,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .workout-badge svg { width: 22px; height: 22px; }
-    .workout-main { flex: 1; }
-    .workout-name { font-size: 16px; font-weight: 600; }
-    .workout-meta { font-size: 13px; color: var(--secondary); margin-top: 2px; }
-    .workout-cal { font-size: 15px; font-weight: 600; color: var(--secondary); }
-
-    /* ── Segmented control ── */
-    .segmented { display: flex; background: var(--card2); border-radius: 9px; padding: 2px; margin-bottom: 16px; }
-    .segmented button { flex: 1; border: none; background: none; color: var(--primary); font-size: 14px; font-weight: 500; padding: 7px; border-radius: 7px; cursor: pointer; }
-    .segmented button.on { background: #636366; color: #FFFFFF; }
-    .theme-light .segmented button.on,
-    .theme-system .segmented button.on { background: #FFFFFF; color: #000000; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
-    @media (prefers-color-scheme: dark) {
-      .theme-system .segmented button.on { background: #636366; color: #FFFFFF; box-shadow: none; }
+    @media (min-width: 480px) { .tabbar { position: absolute; } }
+    .tab {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 0; border-radius: 16px; color: var(--neutral); font-size: 9px; font-weight: 700; cursor: pointer;
     }
-    .set-label { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .tab .tic { font-size: 17px; }
+    .tab.active { color: var(--blue); background: rgba(54,184,255,0.16); box-shadow: 0 0 12px rgba(54,184,255,0.35); }
 
-    /* ── Main Factors (merged Why? + Readiness Insights) ── */
-    .mf-toggle { display: none; background: none; border: none; color: var(--blue);
-      font-size: 13px; font-weight: 600; padding: 10px 0 0; cursor: pointer; }
-    .mf-footer { font-size: 12px; color: var(--tertiary); margin-top: 10px; line-height: 1.35; }
-
-    /* ── Compact density ──
-       Tightens spacing and card heights so more fits above the fold. Critical
-       numbers stay visible; only optional subtitles / secondary lines drop. */
-    .density-compact .card { padding: 12px; margin-bottom: 10px; }
-    .density-compact .card-lg { padding: 16px; }
-    .density-compact .grid { gap: 10px; margin-bottom: 10px; }
-    .density-compact .tile { min-height: 72px; padding: 12px; }
-    .density-compact .tile-value { margin-top: 6px; }
-    .density-compact .tile-sub { display: none; }
-    .density-compact .card-title { margin-bottom: 10px; }
-    .density-compact #main-factors .why-detail { display: none; }
-    .density-compact #main-factors .why { padding: 9px 0; }
-    .density-compact #main-factors .mf-extra { display: none; }
-    .density-compact #main-factors.expanded .mf-extra { display: flex; }
-    .density-compact #main-factors .mf-toggle { display: block; }
-
-    /* ── Tab bar ── */
-    .tab-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; height: var(--tab-h);
-      background: var(--tab-bg);
-      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-      border-top: 0.5px solid var(--separator);
-      display: flex; padding-bottom: env(safe-area-inset-bottom);
-    }
-    .tab-btn {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; background: none; border: none; color: var(--secondary); cursor: pointer; padding-top: 8px;
-    }
-    .tab-btn.active { color: var(--blue); }
-    .tab-btn svg { width: 25px; height: 25px; }
-    .tab-btn span { font-size: 10px; font-weight: 500; }
-
-    /* ── Detail overlay (reusable metric detail screen) ── */
-    .detail-overlay {
-      position: fixed; inset: 0; z-index: 100;
-      background: var(--bg);
-      display: flex; flex-direction: column;
-      transform: translateX(100%);
-      transition: transform .28s cubic-bezier(.32,.72,0,1);
-      visibility: hidden;
-    }
-    .detail-overlay.open { transform: translateX(0); visibility: visible; }
-    .detail-nav {
-      display: flex; align-items: center; gap: 2px;
-      padding: 14px 12px 6px; padding-top: max(14px, env(safe-area-inset-top));
-    }
-    .detail-back {
-      display: flex; align-items: center; gap: 2px;
-      background: none; border: none; color: var(--blue);
-      font-size: 17px; cursor: pointer; padding: 4px 8px;
-    }
-    .detail-back svg { width: 18px; height: 18px; }
-    .detail-scroll { flex: 1; overflow-y: auto; padding: 4px 16px 40px; }
-    .detail-header-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .detail-badge { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
-    .detail-htitle { font-size: 17px; font-weight: 600; flex: 1; }
-    .detail-status { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; }
-    .detail-value { font-size: 40px; font-weight: 700; font-family: -apple-system, "SF Pro Rounded", sans-serif; letter-spacing: -0.6px; }
-    .detail-value .u { font-size: 20px; font-weight: 500; color: var(--secondary); margin-left: 4px; }
-    .detail-rows { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--separator); display: flex; flex-direction: column; gap: 8px; }
-    .detail-rows .dr { display: flex; justify-content: space-between; font-size: 15px; }
-    .detail-rows .dr .k { color: var(--secondary); }
-    .detail-rows .dr .v { font-weight: 500; }
-    .section-title { font-size: 15px; font-weight: 600; color: var(--secondary); margin-bottom: 10px; }
-    .section-body { font-size: 15px; color: var(--secondary); line-height: 1.4; }
-    .improve-item { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; color: var(--secondary); line-height: 1.35; margin-top: 8px; }
-    .improve-item:first-child { margin-top: 0; }
-    .improve-item .chk { flex-shrink: 0; margin-top: 1px; }
-    .not-enough { font-size: 15px; color: var(--secondary); line-height: 1.4; }
-
-    /* ── Improved interactive trend card (reusable) ── */
-    .trend-head { display: flex; align-items: baseline; justify-content: space-between; }
-    .trend-head .t { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; }
-    .trend-head .t .dot { width: 8px; height: 8px; border-radius: 50%; }
-    .trend-head .r { font-size: 12px; font-weight: 600; color: var(--secondary); }
-    .trend-ranges { display: flex; gap: 6px; margin: 12px 0 10px; }
-    .trend-ranges button {
-      flex: 1; padding: 7px 0; border: none; border-radius: 20px; cursor: pointer;
-      font-size: 12px; font-weight: 600; background: var(--card2); color: var(--secondary);
-      font-family: inherit;
-    }
-    .trend-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
-    .trend-scroll::-webkit-scrollbar { height: 0; }
-    .trend-plot { position: relative; height: 172px; display: flex; align-items: flex-end; }
-    .tcol {
-      flex: 0 0 44px; width: 44px; height: 172px; cursor: pointer; border-radius: 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    }
-    .tcol.sel { background: rgba(255,255,255,0.06); }
-    .tcol .tval { font-size: 9px; height: 14px; line-height: 14px; color: var(--secondary); white-space: nowrap; }
-    .tcol.sel .tval { font-weight: 700; }
-    .tbarwrap { height: 150px; display: flex; align-items: flex-end; }
-    .tbar { width: 18px; border-radius: 4px 4px 0 0; min-height: 3px; }
-    .trend-axis { display: flex; margin-top: 6px; }
-    .tax { flex: 0 0 44px; width: 44px; text-align: center; }
-    .tax .d { font-size: 10px; color: var(--secondary); display: block; }
-    .tax .w { font-size: 9px; color: var(--secondary); opacity: .7; display: block; }
-    .tax.sel .d { color: var(--primary); font-weight: 600; }
-    .tavg { position: absolute; left: 0; height: 0; border-top: 1px dashed rgba(152,152,159,.5); pointer-events: none; }
-    .tavg .lbl { position: absolute; left: 0; top: -7px; font-size: 9px; font-weight: 600; color: var(--secondary); background: var(--card); padding: 0 3px; }
-    .trend-sel { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--separator); }
-    .trend-sel .d { font-size: 15px; font-weight: 600; }
-    .trend-sel .v { font-size: 15px; font-weight: 700; }
-    .trend-cmp { font-size: 13px; color: var(--secondary); margin-top: 4px; line-height: 1.35; }
-    .trend-summary { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; }
-    .trend-summary .s .k { font-size: 11px; color: var(--secondary); }
-    .trend-summary .s .v { font-size: 14px; font-weight: 600; margin-top: 1px; }
-    .trend-interp { font-size: 13px; color: var(--secondary); line-height: 1.4; margin-top: 14px; }
-
-    /* ── Baseline cards (Baseline tab) ── */
-    .bl-head { display: flex; align-items: center; gap: 8px; }
-    .bl-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
-    .bl-title { font-size: 15px; font-weight: 600; flex: 1; }
-    .bl-status { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 20px; }
-    .bl-chevron { color: var(--tertiary); font-size: 17px; line-height: 1; }
-    .bl-stats { display: flex; gap: 12px; margin-top: 12px; }
-    .bl-stat { flex: 1; min-width: 0; }
-    .bl-stat .k { font-size: 11px; color: var(--secondary); }
-    .bl-stat .v { font-size: 14px; font-weight: 600; margin-top: 2px; line-height: 1.25; }
-    .bl-interp { font-size: 13px; color: var(--secondary); line-height: 1.35; margin-top: 10px; }
-    .bl-spark { margin-top: 10px; position: relative; padding-right: 32px; }
-    .bl-spark svg { width: 100%; height: 56px; display: block; }
-    .bl-yaxis { position: absolute; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
-    .bl-yaxis span { font-size: 9px; color: var(--secondary); text-align: right; line-height: 1; min-width: 28px; }
-    .bl-meta { font-size: 11px; color: var(--secondary); margin-top: 8px; }
-    .bl-bars { display: flex; align-items: flex-end; gap: 4px; height: 56px; margin-top: 10px; position: relative; padding-right: 32px; }
-    .bl-bars .bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 3px; }
-    .bl-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(152,152,159,.5); pointer-events: none; }
-    .bl-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--tertiary); }
+    .note { text-align: center; color: var(--text3); font-size: 11px; margin: 26px 0 0; }
   </style>
 </head>
-<body class="theme-system">
+<body>
+  <div class="phone">
 
-<!-- ════════════ DASHBOARD ════════════ -->
-<div id="tab-dashboard" class="tab-panel active">
-  <div class="header">
-    <div class="title">Dashboard</div>
-    <div class="subtitle">Today</div>
-  </div>
-  <div class="scroll">
-
-    <!-- Recovery / Body Battery -->
-    <div class="card card-lg">
-      <div class="card-head-row">
-        <div class="card-title" style="margin:0">Recovery</div>
-        <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">High confidence</div>
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <div class="greeting">Good morning,<br>Owen 👋</div>
+        <div class="date">May 8  •  Thursday</div>
       </div>
-      <div class="recovery-row tappable" onclick="openDetail('recovery')">
+      <div class="sync" title="Sync">⟳</div>
+    </div>
+
+    <!-- Recovery hero -->
+    <div class="card hero">
+      <div class="hero-top">
+        <div class="section-label">RECOVERY</div>
+        <div class="info">ⓘ</div>
+      </div>
+      <div class="hero-main">
+        <div class="hero-left">
+          <div class="score">84<span>/100</span></div>
+          <div class="readiness">Readiness Score</div>
+          <div class="pill"><span class="dot"></span>Good</div>
+        </div>
         <div class="ring">
-          <svg width="104" height="104" viewBox="0 0 104 104">
-            <circle cx="52" cy="52" r="47" fill="none" stroke="rgba(255,159,10,0.15)" stroke-width="10"/>
-            <circle cx="52" cy="52" r="47" fill="none" stroke="var(--orange)" stroke-width="10"
-              stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="206"/>
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <defs>
+              <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7B61FF"/>
+                <stop offset="50%" stop-color="#36B8FF"/>
+                <stop offset="100%" stop-color="#35E58A"/>
+              </linearGradient>
+            </defs>
+            <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="13"/>
+            <circle cx="66" cy="66" r="56" fill="none" stroke="url(#ring)" stroke-width="13"
+                    stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="56"/>
           </svg>
-          <div class="ring-center">
-            <div class="ring-score">30</div>
-            <div class="ring-of">of 100</div>
+          <div class="label">
+            <div class="ic">✦</div>
+            <div class="big">84</div>
+            <div class="small">of 100</div>
           </div>
         </div>
-        <div>
-          <div class="recovery-status">Unusual strain</div>
-          <div class="recovery-detail">Your data is outside your usual baseline — resting heart rate and HRV both look off.</div>
+      </div>
+      <div class="hero-summary">Your body is primed to perform. Sleep, HRV, and resting heart rate are all near your personal baseline.</div>
+      <div class="divider"></div>
+      <div class="factors">
+        <div class="factor">
+          <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔥</div>
+          <div class="ftitle">Strain</div>
+          <div class="fval">Low</div>
         </div>
-      </div>
-      <div class="battery tappable" onclick="openDetail('bodyBattery')">
-        <div class="battery-top">
-          <span class="battery-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="var(--teal)"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Body Battery</span>
-          <span class="battery-val">53</span>
+        <div class="factor">
+          <div class="fic" style="background:rgba(53,229,138,0.15); color:var(--green)">🔋</div>
+          <div class="ftitle">Fatigue</div>
+          <div class="fval">Low</div>
         </div>
-        <div class="battery-track"><div class="battery-fill" style="width:53%;background:var(--teal)"></div></div>
-      </div>
-    </div>
-
-    <!-- Daily Check-In -->
-    <div class="card">
-      <div class="card-head-row" style="margin-bottom:14px">
-        <div class="card-title" style="margin:0">Daily Check-In</div>
-        <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">Logged today</div>
-      </div>
-      <div class="rating">
-        <div class="rating-top"><span class="rating-name">Energy</span><span class="rating-cap">low → high</span></div>
-        <div class="rating-dots"><div class="dot">1</div><div class="dot">2</div><div class="dot on">3</div><div class="dot">4</div><div class="dot">5</div></div>
-      </div>
-      <div class="rating">
-        <div class="rating-top"><span class="rating-name">Mood</span><span class="rating-cap">poor → great</span></div>
-        <div class="rating-dots"><div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot on">4</div><div class="dot">5</div></div>
-      </div>
-      <div class="rating">
-        <div class="rating-top"><span class="rating-name">Soreness</span><span class="rating-cap">none → very sore</span></div>
-        <div class="rating-dots"><div class="dot">1</div><div class="dot">2</div><div class="dot on">3</div><div class="dot">4</div><div class="dot">5</div></div>
-      </div>
-      <div class="rating">
-        <div class="rating-top"><span class="rating-name">Stress</span><span class="rating-cap">low → very high</span></div>
-        <div class="rating-dots"><div class="dot">1</div><div class="dot on">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot">5</div></div>
-      </div>
-      <div style="margin-top:16px">
-        <div class="rating-name" style="margin-bottom:10px">Tags</div>
-        <div class="chips">
-          <span class="chip on">☕ Caffeine late</span>
-          <span class="chip on">🏋️ Hard workout</span>
-          <span class="chip">🍷 Alcohol</span>
-          <span class="chip">🌡️ Sick</span>
-          <span class="chip">⚡ Stressful day</span>
-          <span class="chip">✈️ Travel</span>
-          <span class="chip">💊 Adderall taken late</span>
-          <span class="chip">🛏️ Poor sleep environment</span>
+        <div class="factor">
+          <div class="fic" style="background:rgba(255,166,61,0.15); color:var(--warning)">〰</div>
+          <div class="ftitle">Illness</div>
+          <div class="fval" style="color:var(--warning)">Moderate</div>
         </div>
       </div>
     </div>
 
-    <!-- Today's Status -->
-    <div class="card">
-      <div class="card-title">Today's Status</div>
-      <div class="stat-row tappable" onclick="openDetail('fatigue')">
-        <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M15 3h-6a1 1 0 0 0-1 1v1H7a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1V4a1 1 0 0 0-1-1zm1 16H8v-6h8z"/></svg>
-        <span class="stat-name">Fatigue</span>
-        <span class="stat-val">83</span><span class="stat-of">/100</span>
-      </div>
-      <div class="stat-row tappable" onclick="openDetail('strain')">
-        <svg viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2z"/></svg>
-        <span class="stat-name">Strain</span>
-        <span class="stat-val">5</span><span class="stat-of">/100</span>
-      </div>
-      <div class="stat-row tappable" onclick="openDetail('illness')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg>
-        <span class="stat-name">Possible illness signal</span>
-        <span class="stat-val">50</span><span class="stat-of">/100</span>
-      </div>
-    </div>
-
-    <!-- Main Factors (merged Why? + Readiness Insights) -->
-    <div class="card" id="main-factors">
-      <div class="card-title">Main Factors</div>
-      <div class="why tappable mf-row" onclick="openDetail('hrv')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg>
-        <div>
-          <div class="why-title">HRV below your average</div>
-          <div class="why-detail">HRV is 18% below your 14-day average — lowering recovery.</div>
-        </div>
-      </div>
-      <div class="why tappable mf-row" onclick="openDetail('rhr')">
-        <svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg>
-        <div>
-          <div class="why-title">Resting heart rate elevated</div>
-          <div class="why-detail">Resting heart rate is 6 bpm above your 14-day baseline — a possible strain signal.</div>
-        </div>
-      </div>
-      <div class="why tappable mf-row" onclick="openDetail('sleep')">
-        <svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M2 11V6a1 1 0 0 1 2 0v3h6V8.5A2.5 2.5 0 0 1 12.5 6H18a4 4 0 0 1 4 4v8a1 1 0 0 1-2 0v-2H4v2a1 1 0 0 1-2 0z"/></svg>
-        <div>
-          <div class="why-title">Shorter sleep than usual</div>
-          <div class="why-detail">Sleep was 46 minutes shorter than your baseline — reduced recovery.</div>
-        </div>
-      </div>
-      <div class="why tappable mf-row mf-extra" onclick="openDetail('activityLoad')">
-        <svg viewBox="0 0 24 24" fill="var(--secondary)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-        <div>
-          <div class="why-title">Activity load is moderate today</div>
-          <div class="why-detail">Yesterday's load was around your usual range.</div>
-        </div>
-      </div>
-      <div class="why tappable mf-row mf-extra" onclick="openDetail('sleepScore')">
-        <svg viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg>
-        <div>
-          <div class="why-title">Sleep quality held up</div>
-          <div class="why-detail">Sleep score stayed in a healthy range overnight.</div>
-        </div>
-      </div>
-      <button class="mf-toggle" onclick="toggleFactors(this)">Show more</button>
-      <div class="mf-footer">Based on your recent sleep, heart, and activity trends.</div>
+    <!-- Section header -->
+    <div class="sec-head">
+      <div class="section-label">TODAY AT A GLANCE</div>
+      <div class="link">View Trends ›</div>
     </div>
 
     <!-- Metric grid -->
     <div class="grid">
-      <div class="tile tappable" onclick="openDetail('sleep')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--indigo)"><path d="M2 11V6a1 1 0 0 1 2 0v3h6V8.5A2.5 2.5 0 0 1 12.5 6H18a4 4 0 0 1 4 4v8a1 1 0 0 1-2 0v-2H4v2a1 1 0 0 1-2 0z"/></svg><span class="tile-name">Sleep</span></div>
-        <div class="tile-value">7h 22m</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('sleepScore')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--indigo)"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9zm6.5-1l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6L16.3 4l1.6-.6z"/></svg><span class="tile-name">Sleep Score</span></div>
-        <div class="tile-value">84</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('rhr')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--pink)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg><span class="tile-name">Resting Heart Rate</span></div>
-        <div class="tile-value">56<span class="tile-unit">bpm</span></div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('hrv')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg><span class="tile-name">HRV</span></div>
-        <div class="tile-value">44<span class="tile-unit">ms</span></div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('steps')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--blue)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg><span class="tile-name">Steps</span></div>
-        <div class="tile-value">8,241</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('activeEnergy')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2zm0 16a2.5 2.5 0 0 1-2.5-2.5c0-1.5 2.5-3 2.5-3s2.5 1.5 2.5 3A2.5 2.5 0 0 1 12 18z"/></svg><span class="tile-name">Active Energy</span></div>
-        <div class="tile-value">480<span class="tile-unit">kcal</span></div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('exercise')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--green)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zm2.9 6.6-2.1-1.1-.9-1.5a2 2 0 0 0-1.7-1c-.3 0-.5.1-.8.2L7 9.3v4.2h1.8v-3l1.6-.6-1.4 3.8 3.2 2.3 1 5.2 1.8-.3-1.1-5.8-2.3-1.7.7-2.7 1 1.7 3.4 1.9z"/></svg><span class="tile-name">Exercise Minutes</span></div>
-        <div class="tile-value">24<span class="tile-unit">min</span></div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('activityLoad')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l4-3"/></svg><span class="tile-name">Activity Load</span></div>
-        <div class="tile-value">Moderate</div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ════════════ SLEEP ════════════ -->
-<div id="tab-sleep" class="tab-panel">
-  <div class="header">
-    <div class="title">Sleep</div>
-    <div class="subtitle">Last Night</div>
-  </div>
-  <div class="scroll">
-
-    <div class="card card-lg tappable" onclick="openDetail('sleep')">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div>
-          <div class="tile-value" style="font-size:40px">7h 22m</div>
-          <div class="tile-sub">of sleep</div>
+      <!-- Sleep -->
+      <div class="card metric">
+        <div class="top">
+          <div class="glow-ic" style="background:rgba(139,124,255,0.16); color:var(--sleep); box-shadow:0 0 10px rgba(139,124,255,0.5)">🌙</div>
+          <div class="chev">›</div>
         </div>
-        <div style="text-align:right">
-          <div style="font-size:24px;font-weight:600;color:var(--secondary);font-family:-apple-system,'SF Pro Rounded',sans-serif">7h 48m</div>
-          <div class="tile-sub">in bed</div>
+        <div class="mlabel">SLEEP</div>
+        <div class="mval">7h 23m</div>
+        <div class="mstatus" style="color:var(--sleep)">Score 82</div>
+        <div class="spark">
+          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+            <g fill="var(--sleep)" opacity="0.85">
+              <rect x="2"  y="10" width="6" height="12" rx="2"/><rect x="12" y="6"  width="6" height="16" rx="2"/>
+              <rect x="22" y="12" width="6" height="10" rx="2"/><rect x="32" y="4"  width="6" height="18" rx="2"/>
+              <rect x="42" y="9"  width="6" height="13" rx="2"/><rect x="52" y="2"  width="6" height="20" rx="2"/>
+              <rect x="62" y="8"  width="6" height="14" rx="2"/><rect x="72" y="11" width="6" height="11" rx="2"/>
+              <rect x="82" y="5"  width="6" height="17" rx="2"/><rect x="92" y="9"  width="6" height="13" rx="2"/>
+              <rect x="102" y="3" width="6" height="19" rx="2"/><rect x="112" y="7" width="6" height="15" rx="2"/>
+            </g>
+          </svg>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--separator)">
-        <span style="font-size:15px;color:var(--secondary)">Bedtime 10:48 PM</span>
-        <span style="font-size:15px;color:var(--secondary)">Wake 6:10 AM</span>
-      </div>
-    </div>
 
-    <!-- Sleep Debt -->
-    <div class="card">
-      <div class="card-title" style="margin-bottom:10px;color:var(--secondary);font-weight:500;font-size:15px">⏰ Sleep Debt</div>
-      <div class="debt-main" style="color:var(--orange)">3h 20m debt</div>
-      <div class="tile-sub" style="margin-top:4px">Compared with your normal 7.3h sleep need</div>
-      <div class="debt-chips">
-        <div class="debt-chip"><div class="k">3D</div><div class="v">1h 05m</div></div>
-        <div class="debt-chip"><div class="k">7D</div><div class="v">3h 20m</div></div>
-        <div class="debt-chip"><div class="k">14D</div><div class="v">6h 40m</div></div>
-      </div>
-    </div>
-
-    <!-- Last Night Tags -->
-    <div class="card">
-      <div class="card-title" style="margin-bottom:10px;color:var(--secondary);font-weight:500;font-size:15px">🏷️ Last Night Tags</div>
-      <div class="chips">
-        <span class="chip on">☕ Caffeine late</span>
-        <span class="chip on">🏋️ Hard workout</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Sleep Stages</div>
-      <div class="stages">
-        <div style="flex:21;background:var(--indigo)"></div>
-        <div style="flex:46;background:var(--blue)"></div>
-        <div style="flex:21;background:var(--teal)"></div>
-        <div style="flex:2;background:#636366"></div>
-      </div>
-      <div class="legend">
-        <div class="legend-item tappable" onclick="openDetail('deep')"><span class="legend-dot" style="background:var(--indigo)"></span>Deep 1h 47m</div>
-        <div class="legend-item tappable" onclick="openDetail('core')"><span class="legend-dot" style="background:var(--blue)"></span>Core 3h 50m</div>
-        <div class="legend-item tappable" onclick="openDetail('rem')"><span class="legend-dot" style="background:var(--teal)"></span>REM 1h 45m</div>
-        <div class="legend-item tappable" onclick="openDetail('awake')"><span class="legend-dot" style="background:#636366"></span>Awake 12m</div>
-      </div>
-    </div>
-
-    <div class="card tappable" onclick="openDetail('sleepTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--indigo)"></span><span class="label">7-Day Sleep</span></div>
-      <div class="ctrend-stats">
-        <div class="s main"><div class="k">Latest</div><div class="v">7h 42m</div></div>
-        <div class="s"><div class="k">Avg</div><div class="v">7h 18m</div></div>
-        <div class="s"><div class="k">Range</div><div class="v">6h 12m–8h 05m</div></div>
-      </div>
-      <div class="ctrend-plot">
-        <div class="bars">
-          <div class="bar" style="height:69%;background:var(--indigo)"></div>
-          <div class="bar" style="height:74%;background:var(--indigo)"></div>
-          <div class="bar" style="height:66%;background:var(--indigo)"></div>
-          <div class="bar" style="height:78%;background:var(--indigo)"></div>
-          <div class="bar" style="height:71%;background:var(--indigo)"></div>
-          <div class="bar" style="height:76%;background:var(--indigo)"></div>
-          <div class="bar" style="height:74%;background:var(--indigo)"></div>
+      <!-- Resting HR -->
+      <div class="card metric">
+        <div class="top">
+          <div class="glow-ic" style="background:rgba(255,94,126,0.16); color:var(--heart); box-shadow:0 0 10px rgba(255,94,126,0.5)">❤</div>
+          <div class="chev">›</div>
         </div>
-        <div class="ctrend-levels"><div class="lvl"><span>8h</span></div><div class="lvl"><span>4h</span></div><div class="lvl"><span>0</span></div></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="ctrend-foot">Change +28m over 7 days</div>
-    </div>
-
-    <!-- Sleep Consistency -->
-    <div class="card">
-      <div class="card-head-row" style="margin-bottom:10px">
-        <div class="card-title" style="margin:0;color:var(--secondary);font-weight:500;font-size:15px">📅 Sleep Consistency</div>
-        <div class="conf-chip" style="color:var(--teal);background:rgba(100,210,255,0.15)">Good</div>
-      </div>
-      <div class="consist-score">82<span style="font-size:17px;font-weight:400;color:var(--secondary)"> / 100</span></div>
-      <div class="consist-grid">
-        <div><div class="lbl">Avg bedtime</div><div class="val">11:42 PM</div></div>
-        <div><div class="lbl">Avg wake</div><div class="val">7:18 AM</div></div>
-        <div><div class="lbl">Bedtime range</div><div class="val">±34 min</div></div>
-        <div><div class="lbl">Wake range</div><div class="val">±28 min</div></div>
-      </div>
-    </div>
-
-    <div class="grid" style="margin-bottom:0">
-      <div class="tile tappable" onclick="openDetail('sleepConsistency')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-5 6 4 4-6h4"/></svg><span class="tile-name">7-Day Average</span></div>
-        <div class="tile-value">7.3<span class="tile-unit">h</span></div>
-        <div class="tile-sub">+0.1h vs avg</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('sleepScore')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--indigo)"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg><span class="tile-name">Sleep Score</span></div>
-        <div class="tile-value">84</div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ════════════ HEART ════════════ -->
-<div id="tab-heart" class="tab-panel">
-  <div class="header">
-    <div class="title">Heart</div>
-    <div class="subtitle">Today</div>
-  </div>
-  <div class="scroll">
-
-    <div class="grid">
-      <div class="tile tappable" onclick="openDetail('rhr')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--pink)"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg><span class="tile-name">Resting HR</span></div>
-        <div class="tile-value">56<span class="tile-unit">bpm</span></div>
-        <div class="tile-sub">-2 bpm vs avg</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('hrv')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-7 4 14 2-7h2l1.5 3H22"/></svg><span class="tile-name">HRV</span></div>
-        <div class="tile-value">44<span class="tile-unit">ms</span></div>
-        <div class="tile-sub">+3 ms vs avg</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('avgHR')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-4 3 8 2-4h8"/></svg><span class="tile-name">Avg HR</span></div>
-        <div class="tile-value">68<span class="tile-unit">bpm</span></div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('walkingHR')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--teal)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg><span class="tile-name">Walking HR</span></div>
-        <div class="tile-value">102<span class="tile-unit">bpm</span></div>
-      </div>
-    </div>
-
-    <div class="card line-chart tappable" onclick="openDetail('rhrTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--pink)"></span><span class="label">Resting HR — 7 Days</span></div>
-      <div class="ctrend-stats">
-        <div class="s main"><div class="k">Latest</div><div class="v">56 bpm</div></div>
-        <div class="s"><div class="k">Avg</div><div class="v">58 bpm</div></div>
-        <div class="s"><div class="k">Range</div><div class="v">54–62</div></div>
-      </div>
-      <div class="ctrend-plot">
-        <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-          <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-            points="10,61 58,34 106,20 154,75 202,130 250,89 290,102"/>
-          <line x1="0" y1="75" x2="300" y2="75" stroke="var(--separator)" stroke-width="1" stroke-dasharray="4"/>
-        </svg>
-        <div class="ctrend-levels"><div class="lvl"><span>62</span></div><div class="lvl"><span>58</span></div><div class="lvl"><span>54</span></div></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="ctrend-foot">Change −3 bpm over 7 days</div>
-    </div>
-
-    <div class="card line-chart tappable" onclick="openDetail('hrvTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--green)"></span><span class="label">HRV — 7 Days</span></div>
-      <div class="ctrend-stats">
-        <div class="s main"><div class="k">Latest</div><div class="v">44 ms</div></div>
-        <div class="s"><div class="k">Avg</div><div class="v">41 ms</div></div>
-        <div class="s"><div class="k">Range</div><div class="v">38–44</div></div>
-      </div>
-      <div class="ctrend-plot">
-        <svg viewBox="0 0 300 150" preserveAspectRatio="none">
-          <polygon fill="rgba(48,209,88,0.15)" points="10,130 58,93 106,112 154,57 202,75 250,38 290,20 290,150 10,150"/>
-          <polyline fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-            points="10,130 58,93 106,112 154,57 202,75 250,38 290,20"/>
-          <line x1="0" y1="75" x2="300" y2="75" stroke="var(--separator)" stroke-width="1" stroke-dasharray="4"/>
-        </svg>
-        <div class="ctrend-levels"><div class="lvl"><span>44</span></div><div class="lvl"><span>41</span></div><div class="lvl"><span>38</span></div></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="ctrend-foot">Change +6 ms over 7 days</div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ════════════ ACTIVITY ════════════ -->
-<div id="tab-activity" class="tab-panel">
-  <div class="header">
-    <div class="title">Activity</div>
-    <div class="subtitle">Today</div>
-  </div>
-  <div class="scroll">
-
-    <div class="grid">
-      <div class="tile tappable" onclick="openDetail('steps')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--blue)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg><span class="tile-name">Steps</span></div>
-        <div class="tile-value">8,241</div>
-        <div class="tile-sub">+428 vs avg</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('activeEnergy')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 2c1 3-1 5-2.5 6.5C8 10 7 12 7 14a5 5 0 0 0 10 0c0-2-1-4-2.5-5.5C13 7 13 4 12 2z"/></svg><span class="tile-name">Active Energy</span></div>
-        <div class="tile-value">480<span class="tile-unit">kcal</span></div>
-        <div class="tile-sub">+9 kcal vs avg</div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('exercise')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--green)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zm2.9 6.6-2.1-1.1-.9-1.5a2 2 0 0 0-1.7-1c-.3 0-.5.1-.8.2L7 9.3v4.2h1.8v-3l1.6-.6-1.4 3.8 3.2 2.3 1 5.2 1.8-.3-1.1-5.8-2.3-1.7.7-2.7 1 1.7 3.4 1.9z"/></svg><span class="tile-name">Exercise</span></div>
-        <div class="tile-value">24<span class="tile-unit">min</span></div>
-      </div>
-      <div class="tile tappable" onclick="openDetail('stand')">
-        <div class="tile-head"><svg viewBox="0 0 24 24" fill="var(--teal)"><path d="M12 2a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm-1 5h2v15h-2zM7 9l-3 2 1 2 3-2zm10 0l3 2-1 2-3-2z"/></svg><span class="tile-name">Stand</span></div>
-        <div class="tile-value">10<span class="tile-unit">hrs</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Workouts</div>
-      <div class="workout tappable" onclick="openDetail('workout')">
-        <div class="workout-badge"><svg viewBox="0 0 24 24" fill="var(--green)"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg></div>
-        <div class="workout-main">
-          <div class="workout-name">Running</div>
-          <div class="workout-meta">7:02 AM · 28 min</div>
+        <div class="mlabel">RESTING HR</div>
+        <div class="mval">52<small>bpm</small></div>
+        <div class="mstatus" style="color:var(--heart)">Excellent</div>
+        <div class="spark">
+          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+            <polyline fill="none" stroke="var(--heart)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              points="2,14 18,12 34,15 50,10 66,13 82,8 98,11 116,6"/>
+            <circle cx="116" cy="6" r="3" fill="var(--heart)"/>
+          </svg>
         </div>
-        <div class="workout-cal">310 kcal</div>
       </div>
-    </div>
 
-    <div class="card tappable" onclick="openDetail('stepsTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--blue)"></span><span class="label">Steps — 7 Days</span></div>
-      <div class="ctrend-stats">
-        <div class="s main"><div class="k">Latest</div><div class="v">8,241</div></div>
-        <div class="s"><div class="k">Avg</div><div class="v">7,350</div></div>
-        <div class="s"><div class="k">Range</div><div class="v">4,900–11,200</div></div>
-      </div>
-      <div class="ctrend-plot">
-        <div class="bars">
-          <div class="bar" style="height:62%;background:var(--blue)"></div>
-          <div class="bar" style="height:84%;background:var(--blue)"></div>
-          <div class="bar" style="height:48%;background:var(--blue)"></div>
-          <div class="bar" style="height:94%;background:var(--blue)"></div>
-          <div class="bar" style="height:66%;background:var(--blue)"></div>
-          <div class="bar" style="height:100%;background:var(--blue)"></div>
-          <div class="bar" style="height:78%;background:var(--blue)"></div>
+      <!-- HRV -->
+      <div class="card metric">
+        <div class="top">
+          <div class="glow-ic" style="background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 10px rgba(53,229,200,0.5)">〜</div>
+          <div class="chev">›</div>
         </div>
-        <div class="ctrend-levels"><div class="lvl"><span>11.2k</span></div><div class="lvl"><span>5.6k</span></div><div class="lvl"><span>0</span></div></div>
-      </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="ctrend-foot">Change +1,080 over 7 days</div>
-    </div>
-
-    <div class="card tappable" onclick="openDetail('energyTrend')">
-      <div class="chart-head"><span class="chart-dot" style="background:var(--orange)"></span><span class="label">Active Calories — 7 Days</span></div>
-      <div class="ctrend-stats">
-        <div class="s main"><div class="k">Latest</div><div class="v">480 kcal</div></div>
-        <div class="s"><div class="k">Avg</div><div class="v">430 kcal</div></div>
-        <div class="s"><div class="k">Range</div><div class="v">300–520</div></div>
-      </div>
-      <div class="ctrend-plot">
-        <div class="bars">
-          <div class="bar" style="height:64%;background:var(--orange)"></div>
-          <div class="bar" style="height:82%;background:var(--orange)"></div>
-          <div class="bar" style="height:55%;background:var(--orange)"></div>
-          <div class="bar" style="height:90%;background:var(--orange)"></div>
-          <div class="bar" style="height:68%;background:var(--orange)"></div>
-          <div class="bar" style="height:97%;background:var(--orange)"></div>
-          <div class="bar" style="height:76%;background:var(--orange)"></div>
+        <div class="mlabel">HRV</div>
+        <div class="mval">72<small>ms</small></div>
+        <div class="mstatus" style="color:var(--hrv)">Good</div>
+        <div class="spark">
+          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+            <polyline fill="none" stroke="var(--hrv)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              points="2,12 18,14 34,9 50,13 66,7 82,10 98,6 116,5"/>
+            <circle cx="116" cy="5" r="3" fill="var(--hrv)"/>
+          </svg>
         </div>
-        <div class="ctrend-levels"><div class="lvl"><span>520</span></div><div class="lvl"><span>260</span></div><div class="lvl"><span>0</span></div></div>
       </div>
-      <div class="axis"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="ctrend-foot">Change +35 kcal over 7 days</div>
+
+      <!-- Steps -->
+      <div class="card metric">
+        <div class="top">
+          <div class="glow-ic" style="background:rgba(53,229,138,0.16); color:var(--steps); box-shadow:0 0 10px rgba(53,229,138,0.5)">👟</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mlabel">STEPS</div>
+        <div class="mval">8,957</div>
+        <div class="mstatus" style="color:var(--steps)">7.1 km</div>
+        <div class="spark">
+          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+            <g fill="var(--steps)" opacity="0.85">
+              <rect x="2"  y="14" width="6" height="8"  rx="2"/><rect x="12" y="8"  width="6" height="14" rx="2"/>
+              <rect x="22" y="11" width="6" height="11" rx="2"/><rect x="32" y="6"  width="6" height="16" rx="2"/>
+              <rect x="42" y="13" width="6" height="9"  rx="2"/><rect x="52" y="4"  width="6" height="18" rx="2"/>
+              <rect x="62" y="9"  width="6" height="13" rx="2"/><rect x="72" y="12" width="6" height="10" rx="2"/>
+              <rect x="82" y="7"  width="6" height="15" rx="2"/><rect x="92" y="10" width="6" height="12" rx="2"/>
+              <rect x="102" y="5" width="6" height="17" rx="2"/><rect x="112" y="9" width="6" height="13" rx="2"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Active Energy -->
+      <div class="card metric">
+        <div class="top">
+          <div class="glow-ic" style="background:rgba(255,159,67,0.16); color:var(--energy); box-shadow:0 0 10px rgba(255,159,67,0.5)">🔥</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mlabel">ACTIVE ENERGY</div>
+        <div class="mval">612<small>kcal</small></div>
+        <div class="mstatus" style="color:var(--energy)">Moderate</div>
+        <div class="spark">
+          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+            <g fill="var(--energy)" opacity="0.85">
+              <rect x="2"  y="12" width="6" height="10" rx="2"/><rect x="12" y="9"  width="6" height="13" rx="2"/>
+              <rect x="22" y="14" width="6" height="8"  rx="2"/><rect x="32" y="7"  width="6" height="15" rx="2"/>
+              <rect x="42" y="11" width="6" height="11" rx="2"/><rect x="52" y="5"  width="6" height="17" rx="2"/>
+              <rect x="62" y="10" width="6" height="12" rx="2"/><rect x="72" y="13" width="6" height="9"  rx="2"/>
+              <rect x="82" y="6"  width="6" height="16" rx="2"/><rect x="92" y="11" width="6" height="11" rx="2"/>
+              <rect x="102" y="8" width="6" height="14" rx="2"/><rect x="112" y="12" width="6" height="10" rx="2"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Exercise -->
+      <div class="card metric">
+        <div class="top">
+          <div class="glow-ic" style="background:rgba(54,184,255,0.16); color:var(--activity); box-shadow:0 0 10px rgba(54,184,255,0.5)">🏃</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="mlabel">EXERCISE</div>
+        <div class="mval">38<small>min</small></div>
+        <div class="mstatus" style="color:var(--activity)">Goal met</div>
+        <div class="spark">
+          <svg width="100%" height="22" viewBox="0 0 120 22" preserveAspectRatio="none">
+            <g fill="var(--activity)" opacity="0.85">
+              <rect x="2"  y="15" width="6" height="7"  rx="2"/><rect x="12" y="10" width="6" height="12" rx="2"/>
+              <rect x="22" y="13" width="6" height="9"  rx="2"/><rect x="32" y="8"  width="6" height="14" rx="2"/>
+              <rect x="42" y="12" width="6" height="10" rx="2"/><rect x="52" y="6"  width="6" height="16" rx="2"/>
+              <rect x="62" y="11" width="6" height="11" rx="2"/><rect x="72" y="14" width="6" height="8"  rx="2"/>
+              <rect x="82" y="9"  width="6" height="13" rx="2"/><rect x="92" y="12" width="6" height="10" rx="2"/>
+              <rect x="102" y="7" width="6" height="15" rx="2"/><rect x="112" y="11" width="6" height="11" rx="2"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insight -->
+    <div class="insight">
+      <div class="glow-ic" style="width:44px;height:44px;font-size:19px;background:rgba(53,229,200,0.16); color:var(--hrv); box-shadow:0 0 12px rgba(53,229,200,0.5)">✦</div>
+      <div>
+        <div class="label">INSIGHT</div>
+        <div class="msg">Your HRV is trending up this week. Great recovery!</div>
+      </div>
+      <div class="chev">›</div>
+    </div>
+
+    <div class="note">Static visual preview · mock data · matches the SwiftUI redesign</div>
+
+    <!-- Floating tab bar -->
+    <div class="tabbar">
+      <div class="tab active"><div class="tic">▦</div>Dashboard</div>
+      <div class="tab"><div class="tic">🌙</div>Sleep</div>
+      <div class="tab"><div class="tic">❤</div>Heart</div>
+      <div class="tab"><div class="tic">🏃</div>Activity</div>
+      <div class="tab"><div class="tic">📈</div>Trends</div>
+      <div class="tab"><div class="tic">⚙</div>Settings</div>
     </div>
 
   </div>
-</div>
-
-<!-- ════════════ BASELINE ════════════ -->
-<div id="tab-baseline" class="tab-panel">
-  <div class="header">
-    <div class="title">Baseline</div>
-    <div class="subtitle">Today vs normal</div>
-  </div>
-  <div class="scroll">
-
-    <!-- Today vs Normal -->
-    <div class="card card-lg">
-      <div class="card-head-row">
-        <div class="card-title" style="margin:0">Today vs Normal</div>
-        <div class="conf-chip" style="color:var(--green);background:rgba(48,209,88,0.15)">High confidence</div>
-      </div>
-      <div style="font-size:15px;color:var(--secondary);line-height:1.4">
-        Recovery is lower mainly because HRV is below your 14-day baseline and resting heart rate is above your normal range. Sleep was also shorter than usual.
-      </div>
-      <div style="font-size:12px;color:var(--tertiary);margin-top:8px">Strong personal baseline</div>
-    </div>
-
-    <!-- Today's Recommendation -->
-    <div class="card card-lg">
-      <div class="card-title" style="margin-bottom:8px">Today’s Recommendation</div>
-      <div style="font-size:20px;font-weight:600">Prioritize recovery</div>
-      <div style="font-size:15px;color:var(--secondary);line-height:1.4;margin-top:6px">
-        Today’s data sits well below your usual range. Rest, light movement, and an earlier night may help.
-      </div>
-      <div style="font-size:11px;color:var(--tertiary);margin-top:8px">This is based on personal trends, not a diagnosis.</div>
-    </div>
-
-    <!-- Recovery baseline -->
-    <div class="card tappable" onclick="openDetail('recovery')">
-      <div class="bl-head">
-        <div class="bl-icon" style="background:rgba(10,132,255,0.15)">❤️</div>
-        <div class="bl-title">Recovery</div>
-        <div class="bl-status" style="color:var(--red);background:rgba(255,69,58,0.15)">Very low</div>
-        <span class="bl-chevron">›</span>
-      </div>
-      <div class="bl-stats">
-        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--blue)">30</div></div>
-        <div class="bl-stat"><div class="k">Baseline</div><div class="v">75</div></div>
-        <div class="bl-stat"><div class="k">Difference</div><div class="v">45 pts below normal</div><div class="k" style="margin-top:2px">60% below baseline</div></div>
-      </div>
-      <div class="bl-interp">Recovery is below your usual range. HRV, resting heart rate, and sleep all sit outside your usual baseline today.</div>
-      <div class="bl-spark">
-        <svg viewBox="0 0 300 56" preserveAspectRatio="none">
-          <line x1="0" y1="18" x2="300" y2="18" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>
-          <polygon fill="rgba(10,132,255,0.15)" points="6,20 28,14 50,24 72,10 94,18 116,12 138,16 160,22 182,12 204,18 226,10 248,16 270,24 294,48 294,56 6,56"/>
-          <polyline fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            points="6,20 28,14 50,24 72,10 94,18 116,12 138,16 160,22 182,12 204,18 226,10 248,16 270,24 294,48"/>
-        </svg>
-        <div class="bl-yaxis"><span>82</span><span>30</span></div>
-      </div>
-      <div class="bl-meta">Avg 68  ·  Range 30–82</div>
-      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
-    </div>
-
-    <!-- Sleep baseline -->
-    <div class="card tappable" onclick="openDetail('sleepTrend')">
-      <div class="bl-head">
-        <div class="bl-icon" style="background:rgba(94,92,230,0.15)">🛌</div>
-        <div class="bl-title">Sleep</div>
-        <div class="bl-status" style="color:var(--orange);background:rgba(255,159,10,0.15)">Below baseline</div>
-        <span class="bl-chevron">›</span>
-      </div>
-      <div class="bl-stats">
-        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--indigo)">6h 42m</div></div>
-        <div class="bl-stat"><div class="k">Baseline</div><div class="v">7h 28m</div></div>
-        <div class="bl-stat"><div class="k">Difference</div><div class="v">46m below normal</div><div class="k" style="margin-top:2px">10% below baseline</div></div>
-      </div>
-      <div class="bl-interp">Shorter than your usual sleep. This may lower recovery today.</div>
-      <div class="bl-bars">
-        <div class="bl-avg" style="bottom:42px"></div>
-        <div class="bar" style="height:46px;background:var(--indigo)"></div>
-        <div class="bar" style="height:48px;background:var(--indigo)"></div>
-        <div class="bar" style="height:39px;background:var(--indigo)"></div>
-        <div class="bar" style="height:46px;background:var(--indigo)"></div>
-        <div class="bar" style="height:43px;background:var(--indigo)"></div>
-        <div class="bar" style="height:41px;background:var(--indigo)"></div>
-        <div class="bar" style="height:47px;background:var(--indigo)"></div>
-        <div class="bar" style="height:44px;background:var(--indigo)"></div>
-        <div class="bar" style="height:40px;background:var(--indigo)"></div>
-        <div class="bar" style="height:45px;background:var(--indigo)"></div>
-        <div class="bar" style="height:42px;background:var(--indigo)"></div>
-        <div class="bar" style="height:41px;background:var(--indigo)"></div>
-        <div class="bar" style="height:46px;background:var(--indigo)"></div>
-        <div class="bar" style="height:34px;background:var(--indigo)"></div>
-        <div class="bl-yaxis"><span>8h</span><span>0</span></div>
-      </div>
-      <div class="bl-meta">Avg 7h 12m  ·  Range 6h 05m–7h 48m</div>
-      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
-    </div>
-
-    <!-- HRV baseline -->
-    <div class="card tappable" onclick="openDetail('hrvTrend')">
-      <div class="bl-head">
-        <div class="bl-icon" style="background:rgba(48,209,88,0.15)">〰️</div>
-        <div class="bl-title">HRV</div>
-        <div class="bl-status" style="color:var(--orange);background:rgba(255,159,10,0.15)">Below baseline</div>
-        <span class="bl-chevron">›</span>
-      </div>
-      <div class="bl-stats">
-        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--green)">37 ms</div></div>
-        <div class="bl-stat"><div class="k">Baseline</div><div class="v">45 ms</div></div>
-        <div class="bl-stat"><div class="k">Difference</div><div class="v">8 ms below normal</div><div class="k" style="margin-top:2px">18% below baseline</div></div>
-      </div>
-      <div class="bl-interp">Below your usual HRV range. This can reflect fatigue, stress, hard training, alcohol, illness, or poor sleep.</div>
-      <div class="bl-spark">
-        <svg viewBox="0 0 300 56" preserveAspectRatio="none">
-          <line x1="0" y1="22" x2="300" y2="22" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>
-          <polygon fill="rgba(48,209,88,0.15)" points="6,28 28,18 50,24 72,14 94,20 116,10 138,18 160,16 182,22 204,12 226,18 248,14 270,20 294,44 294,56 6,56"/>
-          <polyline fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            points="6,28 28,18 50,24 72,14 94,20 116,10 138,18 160,16 182,22 204,12 226,18 248,14 270,20 294,44"/>
-        </svg>
-        <div class="bl-yaxis"><span>52</span><span>36</span></div>
-      </div>
-      <div class="bl-meta">Avg 44 ms  ·  Range 36–52 ms</div>
-      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
-    </div>
-
-    <!-- Resting HR baseline -->
-    <div class="card tappable" onclick="openDetail('rhrTrend')">
-      <div class="bl-head">
-        <div class="bl-icon" style="background:rgba(255,100,130,0.15)">❤️</div>
-        <div class="bl-title">Resting Heart Rate</div>
-        <div class="bl-status" style="color:var(--orange);background:rgba(255,159,10,0.15)">Above baseline</div>
-        <span class="bl-chevron">›</span>
-      </div>
-      <div class="bl-stats">
-        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--pink)">62 bpm</div></div>
-        <div class="bl-stat"><div class="k">Baseline</div><div class="v">56 bpm</div></div>
-        <div class="bl-stat"><div class="k">Difference</div><div class="v">+6 bpm above normal</div></div>
-      </div>
-      <div class="bl-interp">Above your usual resting heart rate. This can reduce recovery confidence.</div>
-      <div class="bl-spark">
-        <svg viewBox="0 0 300 56" preserveAspectRatio="none">
-          <line x1="0" y1="32" x2="300" y2="32" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>
-          <polyline fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            points="6,26 28,34 50,30 72,38 94,32 116,36 138,28 160,34 182,30 204,36 226,32 248,34 270,28 294,10"/>
-        </svg>
-        <div class="bl-yaxis"><span>62</span><span>52</span></div>
-      </div>
-      <div class="bl-meta">Avg 56 bpm  ·  Range 52–62 bpm</div>
-      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
-    </div>
-
-    <!-- Steps baseline -->
-    <div class="card tappable" onclick="openDetail('stepsTrend')">
-      <div class="bl-head">
-        <div class="bl-icon" style="background:rgba(255,159,10,0.15)">👟</div>
-        <div class="bl-title">Steps</div>
-        <div class="bl-status" style="color:var(--blue);background:rgba(10,132,255,0.15)">Typical</div>
-        <span class="bl-chevron">›</span>
-      </div>
-      <div class="bl-stats">
-        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--orange)">8,241</div></div>
-        <div class="bl-stat"><div class="k">Baseline</div><div class="v">7,950</div></div>
-        <div class="bl-stat"><div class="k">Difference</div><div class="v">291 above normal</div><div class="k" style="margin-top:2px">4% above baseline</div></div>
-      </div>
-      <div class="bl-interp">Right around your usual daily movement.</div>
-      <div class="bl-bars">
-        <div class="bl-avg" style="bottom:38px"></div>
-        <div class="bar" style="height:34px;background:var(--orange)"></div>
-        <div class="bar" style="height:46px;background:var(--orange)"></div>
-        <div class="bar" style="height:28px;background:var(--orange)"></div>
-        <div class="bar" style="height:50px;background:var(--orange)"></div>
-        <div class="bar" style="height:36px;background:var(--orange)"></div>
-        <div class="bar" style="height:53px;background:var(--orange)"></div>
-        <div class="bar" style="height:42px;background:var(--orange)"></div>
-        <div class="bar" style="height:38px;background:var(--orange)"></div>
-        <div class="bar" style="height:25px;background:var(--orange)"></div>
-        <div class="bar" style="height:47px;background:var(--orange)"></div>
-        <div class="bar" style="height:43px;background:var(--orange)"></div>
-        <div class="bar" style="height:33px;background:var(--orange)"></div>
-        <div class="bar" style="height:55px;background:var(--orange)"></div>
-        <div class="bar" style="height:41px;background:var(--orange)"></div>
-        <div class="bl-yaxis"><span>12k</span><span>0</span></div>
-      </div>
-      <div class="bl-meta">Avg 7,900  ·  Range 3,200–12,400</div>
-      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
-    </div>
-
-    <!-- Active Energy baseline -->
-    <div class="card tappable" onclick="openDetail('energyTrend')">
-      <div class="bl-head">
-        <div class="bl-icon" style="background:rgba(255,100,130,0.15)">🔥</div>
-        <div class="bl-title">Active Energy</div>
-        <div class="bl-status" style="color:var(--blue);background:rgba(10,132,255,0.15)">Typical</div>
-        <span class="bl-chevron">›</span>
-      </div>
-      <div class="bl-stats">
-        <div class="bl-stat"><div class="k">Today</div><div class="v" style="color:var(--pink)">460 kcal</div></div>
-        <div class="bl-stat"><div class="k">Baseline</div><div class="v">482 kcal</div></div>
-        <div class="bl-stat"><div class="k">Difference</div><div class="v">22 kcal below normal</div><div class="k" style="margin-top:2px">5% below baseline</div></div>
-      </div>
-      <div class="bl-interp">A lighter day than usual — that can help recovery.</div>
-      <div class="bl-bars">
-        <div class="bl-avg" style="bottom:36px"></div>
-        <div class="bar" style="height:32px;background:var(--pink)"></div>
-        <div class="bar" style="height:44px;background:var(--pink)"></div>
-        <div class="bar" style="height:27px;background:var(--pink)"></div>
-        <div class="bar" style="height:48px;background:var(--pink)"></div>
-        <div class="bar" style="height:35px;background:var(--pink)"></div>
-        <div class="bar" style="height:52px;background:var(--pink)"></div>
-        <div class="bar" style="height:40px;background:var(--pink)"></div>
-        <div class="bar" style="height:37px;background:var(--pink)"></div>
-        <div class="bar" style="height:24px;background:var(--pink)"></div>
-        <div class="bar" style="height:46px;background:var(--pink)"></div>
-        <div class="bar" style="height:42px;background:var(--pink)"></div>
-        <div class="bar" style="height:30px;background:var(--pink)"></div>
-        <div class="bar" style="height:50px;background:var(--pink)"></div>
-        <div class="bar" style="height:34px;background:var(--pink)"></div>
-        <div class="bl-yaxis"><span>640</span><span>0</span></div>
-      </div>
-      <div class="bl-meta">Avg 478 kcal  ·  Range 240–640</div>
-      <div class="bl-foot"><span>14-day baseline · 14 days</span><span>View details ›</span></div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ════════════ SETTINGS ════════════ -->
-<div id="tab-settings" class="tab-panel">
-  <div class="header">
-    <div class="title">Settings</div>
-  </div>
-  <div class="scroll">
-
-    <div class="group-title">Display</div>
-    <div class="card">
-      <div class="set-label">Appearance</div>
-      <div class="segmented" id="seg-appearance">
-        <button onclick="setAppearance('system',this)">System</button>
-        <button onclick="setAppearance('light',this)">Light</button>
-        <button onclick="setAppearance('dark',this)">Dark</button>
-      </div>
-      <div class="set-label" style="margin-top:14px">Card Density</div>
-      <div class="segmented" id="seg-density" style="margin-bottom:4px">
-        <button onclick="setDensity('normal',this)">Normal</button>
-        <button onclick="setDensity('compact',this)">Compact</button>
-      </div>
-      <div style="font-size:12px;color:var(--tertiary);margin-top:12px;line-height:1.4">
-        Appearance sets light, dark, or system theme. Compact density fits more on screen by tightening spacing.
-      </div>
-    </div>
-
-    <div class="group-title">Health Permissions</div>
-    <div class="group">
-      <div class="row"><div class="row-label">Sleep Analysis</div><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg></div>
-      <div class="row"><div class="row-label">Resting Heart Rate</div><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg></div>
-      <div class="row"><div class="row-label">Heart Rate Variability</div><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg></div>
-      <div class="row"><div class="row-label">Step Count</div><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg></div>
-      <div class="row"><div class="row-label">Active Energy</div><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--green)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg></div>
-    </div>
-
-    <div class="group-title">Health Status</div>
-    <div class="card tappable" onclick="openDetail('aboutStatus')">
-      <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--orange)">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--orange)"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6zm0 6a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-3 0v-3A1.5 1.5 0 0 1 12 8zm0 9.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
-        Not a medical diagnosis
-      </div>
-      <div style="font-size:13px;color:var(--secondary);line-height:1.4;margin-top:6px">
-        Recovery, Body Battery, and the status labels are personal trend estimates that compare today against your own baseline. They are not a medical diagnosis and not medical advice. Missing data lowers confidence.
-      </div>
-    </div>
-    <div class="group">
-      <div class="row tappable" onclick="openDetail('aboutStatus')">
-        <div class="row-icon"><svg viewBox="0 0 24 24" fill="var(--secondary)"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2c0-3 3-2.7 3-5a2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 2.5-3 2.8-3 5z"/></svg></div>
-        <div class="row-label">How Your Status Is Estimated</div>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--tertiary)"><path d="M9 6l6 6-6 6"/></svg>
-      </div>
-    </div>
-
-    <div class="group-title">How Recovery Works</div>
-    <div class="card tappable" onclick="openDetail('recovery')">
-      <div style="font-size:15px;color:var(--secondary);line-height:1.4">
-        The Recovery score (0–100) starts at 70 and adjusts using how far today's sleep, HRV, resting heart rate, and activity load sit from your personal 14-day baseline (a z-score). Every weight is tunable in the calculation layer.
-      </div>
-    </div>
-
-    <div class="group-title">About</div>
-    <div class="card">
-      <div style="font-size:16px;font-weight:600">Health Dashboard</div>
-      <div style="font-size:14px;color:var(--secondary);margin-top:4px">Reads Apple Health data locally. No data ever leaves your device.</div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ════════════ REUSABLE DETAIL OVERLAY ════════════ -->
-<div id="detail-overlay" class="detail-overlay">
-  <div class="detail-nav">
-    <button class="detail-back" onclick="closeDetail()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-      Back
-    </button>
-  </div>
-  <div id="detail-scroll" class="detail-scroll"></div>
-</div>
-
-<!-- ════════════ TAB BAR ════════════ -->
-<nav class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('dashboard',this)">
-    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-    <span>Dashboard</span>
-  </button>
-  <button class="tab-btn" onclick="switchTab('sleep',this)">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 11V6a1 1 0 0 1 2 0v3h6V8.5A2.5 2.5 0 0 1 12.5 6H18a4 4 0 0 1 4 4v8a1 1 0 0 1-2 0v-2H4v2a1 1 0 0 1-2 0z"/></svg>
-    <span>Sleep</span>
-  </button>
-  <button class="tab-btn" onclick="switchTab('heart',this)">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.45-1.32C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.55 11.18z"/></svg>
-    <span>Heart</span>
-  </button>
-  <button class="tab-btn" onclick="switchTab('activity',this)">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 5.5a2 2 0 1 0-2-2 2 2 0 0 0 2 2zM9.8 8.9 7 10.3v3.2h1.8v-2l1.6-.7-1.4 7.2-4.4-.9-.3 1.8 6.2 1.3 1.2-5.2 1.9 1.8V22h1.8v-6l-1.9-1.8.6-3c1.2 1.4 3 2.3 5 2.3v-1.8c-1.7 0-3.2-.9-4-2.2l-.9-1.5c-.4-.6-1-1-1.7-1z"/></svg>
-    <span>Activity</span>
-  </button>
-  <button class="tab-btn" onclick="switchTab('baseline',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M6 15l4-5 3 4 5-8"/><circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="14" r="1.4" fill="currentColor" stroke="none"/></svg>
-    <span>Baseline</span>
-  </button>
-  <button class="tab-btn" onclick="switchTab('settings',this)">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.49.49 0 0 0-.48-.41h-3.84a.49.49 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
-    <span>Settings</span>
-  </button>
-</nav>
-
-<script>
-  // ── Tab switching ──
-  function switchTab(name, btn) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
-    btn.classList.add('active');
-    window.scrollTo(0, 0);
-  }
-  document.querySelectorAll('.segmented button').forEach(b => {
-    b.addEventListener('click', () => {
-      b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-    });
-  });
-
-  // ── Appearance (System / Light / Dark) + Card Density (Normal / Compact) ──
-  // Persisted in localStorage and applied via body classes so the whole preview
-  // re-themes / re-densifies live, mirroring the native @AppStorage settings.
-  function applyTheme(mode) {
-    document.body.classList.remove('theme-system', 'theme-light', 'theme-dark');
-    document.body.classList.add('theme-' + mode);
-  }
-  function applyDensity(mode) {
-    document.body.classList.toggle('density-compact', mode === 'compact');
-  }
-  function markSelected(segId, mode) {
-    const seg = document.getElementById(segId);
-    if (!seg) return;
-    seg.querySelectorAll('button').forEach(b => {
-      const on = (b.getAttribute('onclick') || '').indexOf("'" + mode + "'") !== -1;
-      b.classList.toggle('on', on);
-    });
-  }
-  function setAppearance(mode) {
-    applyTheme(mode);
-    try { localStorage.setItem('appAppearance', mode); } catch (e) {}
-    markSelected('seg-appearance', mode);
-  }
-  function setDensity(mode) {
-    applyDensity(mode);
-    try { localStorage.setItem('cardDensity', mode); } catch (e) {}
-    markSelected('seg-density', mode);
-  }
-  function toggleFactors(btn) {
-    const card = document.getElementById('main-factors');
-    if (!card) return;
-    const expanded = card.classList.toggle('expanded');
-    btn.textContent = expanded ? 'Show less' : 'Show more';
-  }
-  (function initPreferences() {
-    let appearance = 'system', density = 'normal';
-    try {
-      appearance = localStorage.getItem('appAppearance') || 'system';
-      density = localStorage.getItem('cardDensity') || 'normal';
-    } catch (e) {}
-    applyTheme(appearance);
-    applyDensity(density);
-    markSelected('seg-appearance', appearance);
-    markSelected('seg-density', density);
-  })();
-
-  // ── Reusable metric-detail data ──
-  // Mirrors the native HealthMetricType + MetricDetailContent system. Each entry
-  // is rendered by renderDetail() into the same six-card layout the app uses.
-  const NOT_ENOUGH = "Not enough trend data yet. Keep wearing your device so the app can build a longer history.";
-  const C = { blue:'var(--blue)', green:'var(--green)', indigo:'var(--indigo)', pink:'var(--pink)',
-              orange:'var(--orange)', teal:'var(--teal)', red:'var(--red)', purple:'var(--purple)',
-              yellow:'var(--yellow)', secondary:'var(--secondary)' };
-
-  // ── Shared demo trend data ──
-  // ~30 days of mildly-trending sample values (mirrors the native MockHealthData
-  // series), turned into dated points ending today. Preview/demo only.
-  function datedSeries(values){
-    const today = new Date(); today.setHours(0,0,0,0);
-    const n = values.length;
-    return values.map((v,i) => {
-      const dt = new Date(today); dt.setDate(today.getDate() - (n - 1 - i));
-      return { date: dt, v: v };
-    });
-  }
-  const SLEEP_VALS  = [7.2,6.6,7.8,7.1,6.4,7.9,7.3,6.8,8.1,7.0,6.9,7.5,6.3,7.7,7.2,6.7,7.4,8.0,6.5,7.6,7.1,6.9,7.8,7.3,6.6,7.5,7.0,6.8,7.6,7.4];
-  const RHR_VALS    = [60,59,61,58,57,59,56,58,55,57,59,56,58,57,55,56,58,54,57,56,55,57,56,58,55,56,54,57,56,55];
-  const HRV_VALS    = [38,41,39,43,42,40,44,41,46,43,40,45,42,44,47,43,41,48,44,45,46,43,45,42,47,44,49,45,46,47];
-  const STEP_VALS   = [6900,8800,5400,9600,7100,10200,8241,7600,4900,9100,8300,6500,11200,7800,5900,9400,8000,7200,10500,6800,8600,7400,9900,5600,8900,7700,10100,6300,9200,8400];
-  const ENERGY_VALS = [410,520,360,560,430,600,480,450,330,540,500,390,640,470,350,560,480,440,610,400,510,430,590,340,530,460,600,380,550,500];
-  const REC_VALS    = [71,74,68,80,73,79,78,66,82,75,70,77,64,81,76,69,78,83,67,80,74,72,79,65,77,73,84,68,81,76];
-  const SCORE_VALS  = [82,79,85,77,88,80,84,76,90,83,81,87,74,86,82,78,85,89,75,84,80,83,88,73,86,81,90,77,85,84];
-  const BATT_VALS   = [62,55,70,58,48,72,60,52,75,57,53,68,45,71,59,50,66,73,47,64,56,60,69,44,67,58,74,49,65,61];
-  const FATIGUE_VALS= [38,46,30,52,60,28,40,55,22,44,49,32,64,26,42,57,34,20,62,36,48,45,29,66,33,47,18,58,31,39];
-  const STRAIN_VALS = [42,55,28,60,35,68,48,40,22,58,52,30,72,46,26,62,50,38,70,33,54,44,64,24,56,47,66,29,59,51];
-  const ILLNESS_VALS= [30,28,45,26,55,32,40,50,22,35,38,29,60,25,42,48,33,20,58,31,44,36,27,62,34,41,18,52,28,37];
-
-  const SLEEP_PTS  = datedSeries(SLEEP_VALS);
-  const RHR_PTS    = datedSeries(RHR_VALS);
-  const HRV_PTS    = datedSeries(HRV_VALS);
-  const STEP_PTS   = datedSeries(STEP_VALS);
-  const ENERGY_PTS = datedSeries(ENERGY_VALS);
-  const REC_PTS    = datedSeries(REC_VALS);
-
-  // Reusable trend configs. `kind` controls value formatting/units; `higher`
-  // marks direction for the plain-language interpretation (null = neutral).
-  const TREND = {
-    recovery: { points:REC_PTS,    color:C.blue,   kind:'score',   title:'Recovery Trend',      higher:true,  style:'area' },
-    sleep:    { points:SLEEP_PTS,  color:C.indigo, kind:'hours',   title:'Sleep Trend',         higher:true,  style:'bar'  },
-    sleepC:   { points:SLEEP_PTS,  color:C.teal,   kind:'hours',   title:'Sleep Trend',         higher:true,  style:'bar'  },
-    rhr:      { points:RHR_PTS,    color:C.pink,   kind:'integer', title:'Resting HR Trend',    higher:false, style:'line', unit:' bpm' },
-    hrv:      { points:HRV_PTS,    color:C.green,  kind:'integer', title:'HRV Trend',           higher:true,  style:'area', unit:' ms'  },
-    steps:    { points:STEP_PTS,   color:C.orange, kind:'integer', title:'Steps Trend',         higher:true,  style:'bar'  },
-    energy:   { points:ENERGY_PTS, color:C.pink,   kind:'integer', title:'Active Energy Trend', higher:null,  style:'bar', unit:' kcal' },
-    energyT:  { points:ENERGY_PTS, color:C.orange, kind:'integer', title:'Active Energy Trend', higher:null,  style:'bar', unit:' kcal' },
-    sleepScore:{points:datedSeries(SCORE_VALS),   color:C.indigo, kind:'score', title:'Sleep Score Trend',  higher:true,  style:'bar'  },
-    battery:  { points:datedSeries(BATT_VALS),    color:C.teal,   kind:'score', title:'Body Battery Trend', higher:true,  style:'line' },
-    fatigue:  { points:datedSeries(FATIGUE_VALS), color:C.orange, kind:'score', title:'Fatigue Trend',      higher:false, style:'bar'  },
-    strain:   { points:datedSeries(STRAIN_VALS),  color:C.orange, kind:'score', title:'Strain Trend',       higher:false, style:'bar'  },
-    illness:  { points:datedSeries(ILLNESS_VALS), color:C.red,    kind:'score', title:'Illness Signal Trend',higher:false, style:'line' },
-  };
-
-  const METRIC_DETAILS = {
-    recovery: {
-      title:'Recovery', icon:'❤️', accent:C.green, value:'30', unit:'of 100',
-      status:'Unusual strain', statusColor:C.red,
-      rows:[['Status','Unusual strain'],['Confidence','High'],['Readiness','Very low']],
-      explanation:"Recovery is an overall estimate of how recovered and ready your body looks today. It combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
-      trend:TREND.recovery,
-      interpretation:"Today's data sits outside your usual baseline. Higher recovery means your body looks more ready for strain; lower recovery suggests prioritizing rest, easier training, and good sleep tonight.",
-      improve:["Protect 7–9 hours of sleep on a consistent schedule.","Balance hard training days with easier recovery days.","Limit alcohol and late caffeine; stay hydrated."],
-      source:'Apple Health'
-    },
-    bodyBattery: {
-      title:'Body Battery', icon:'⚡️', accent:C.teal, value:'53', unit:'of 100',
-      status:'Moderate', statusColor:C.teal, rows:[['Confidence','High']],
-      explanation:"Body Battery estimates how much energy you have available right now. It goes up with good sleep and recovery (higher HRV) and goes down with strain and activity. Think of it as a rough fuel gauge for the day.",
-      trend:TREND.battery,
-      interpretation:"A higher value means more energy available; a lower value suggests pacing yourself and recharging with rest and sleep.",
-      improve:["Bank good sleep — it's the biggest recharge.","Take short breaks and walks instead of long pushes.","Avoid heavy strain when the battery is already low."],
-      source:'Apple Health'
-    },
-    fatigue: {
-      title:'Fatigue', icon:'🪫', accent:C.orange, value:'83', unit:'of 100',
-      status:'High', statusColor:C.red,
-      explanation:"Fatigue estimates how tired your data looks today. It rises when sleep is short, HRV is low, resting heart rate is elevated, or recent activity load has been high relative to your usual baseline.",
-      trend:TREND.fatigue,
-      interpretation:"Lower fatigue is better. A high reading suggests your body is carrying load — consider an easier day.",
-      improve:["Prioritize an early, consistent bedtime.","Keep an easy or rest day when fatigue is high.","Manage stress with light movement and downtime."]
-    },
-    strain: {
-      title:'Strain', icon:'🔥', accent:C.orange, value:'5', unit:'of 100',
-      status:'Low', statusColor:C.green,
-      explanation:"Strain estimates the physical load placed on your body today from activity — steps, active energy, exercise minutes, and workouts — compared with your typical day.",
-      trend:TREND.strain,
-      interpretation:"Moderate strain is healthy. Very high strain repeated day after day without recovery can hold back your progress.",
-      improve:["Follow harder days with lighter ones.","Fuel and hydrate around demanding sessions.","Let recovery guide how hard you go."]
-    },
-    illness: {
-      title:'Possible Illness Signal', icon:'🩺', accent:C.red, value:'50', unit:'of 100',
-      status:'Moderate', statusColor:C.orange, rows:[['Confidence','High']],
-      explanation:"A possible illness signal appears when several metrics drift outside your usual baseline at the same time (for example resting heart rate up while HRV is down). It is a wellness signal only — not a diagnosis.",
-      trend:TREND.illness,
-      interpretation:"A higher signal simply means today's data sits further from your usual baseline. It is not a diagnosis. If you feel unwell, rest and consider speaking with a healthcare professional.",
-      improve:["Rest and keep activity easy until you feel normal.","Hydrate, eat well, and sleep extra if you can.","If symptoms appear, contact a healthcare professional."]
-    },
-    sleep: {
-      title:'Sleep', icon:'🛌', accent:C.indigo, value:'7h 22m', unit:'',
-      status:'Normal', statusColor:C.blue,
-      rows:[['Time in bed','7h 48m'],['Efficiency','94%'],['Bedtime','10:48 PM'],['Wake','6:10 AM'],['Sleep score','84']],
-      explanation:"Sleep shows how long you actually slept last night, how long you were in bed, your sleep efficiency, and the breakdown of your sleep stages. Consistent, sufficient sleep is the single biggest driver of recovery.",
-      trend:TREND.sleep,
-      interpretation:"Most adults do best with about 7–9 hours. Sleeping well below your own average is a good reason to wind down earlier tonight.",
-      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
-      source:'Apple Health'
-    },
-    sleepScore: {
-      title:'Sleep Score', icon:'🌙', accent:C.indigo, value:'84', unit:'of 100',
-      status:'Excellent', statusColor:C.green, rows:[['Sleep duration','7h 22m'],['Awake','12m']],
-      explanation:"Sleep Score (0–100) summarizes the quality of last night's sleep. It is based on total sleep duration, bedtime consistency, time spent awake, and the balance of your deep, REM, and core sleep stages.",
-      trend:TREND.sleepScore,
-      interpretation:"A higher score reflects longer, more consistent, less interrupted sleep with a healthy stage balance.",
-      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
-      source:'Apple Health'
-    },
-    sleepConsistency: {
-      title:'Sleep Consistency', icon:'🕰️', accent:C.teal, value:'7.3h', unit:'avg',
-      status:'Consistent', statusColor:C.green, rows:[['Last night','7h 22m'],['vs 7-day avg','+0.1h']],
-      explanation:"Sleep consistency compares last night's duration and timing against your recent 7-day average. Going to bed and waking at similar times each day helps stabilize your recovery.",
-      trend:TREND.sleepC,
-      interpretation:"Staying close to your average duration and bedtime supports steadier recovery. Large swings can leave you feeling off.",
-      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed."]
-    },
-    deep: {
-      title:'Deep Sleep', icon:'💤', accent:C.indigo, value:'1h 47m', unit:'',
-      status:'24% of night', statusColor:C.indigo, rows:[['Percent of sleep','24%']],
-      explanation:"Deep sleep (slow-wave sleep) is when the body does most of its physical repair — muscle recovery, immune support, and hormone regulation. It usually makes up roughly 13–23% of a night.",
-      trend:null,
-      interpretation:"Last night this stage was 1h 47m, about 24% of your total sleep. Stage amounts vary night to night — look at the trend over time rather than any single night.",
-      improve:["Keep the room cool and dark.","Get daytime movement and sunlight.","Avoid alcohol, which suppresses deep sleep."],
-      source:'Apple Health'
-    },
-    rem: {
-      title:'REM Sleep', icon:'👁️', accent:C.teal, value:'1h 45m', unit:'',
-      status:'24% of night', statusColor:C.teal, rows:[['Percent of sleep','24%']],
-      explanation:"REM sleep supports memory, learning, and mood regulation. It usually makes up roughly 20–25% of a night and tends to increase toward morning.",
-      trend:null,
-      interpretation:"Last night this stage was 1h 45m, about 24% of your total sleep. Stage amounts vary night to night — look at the trend over time rather than any single night.",
-      improve:["Allow enough total sleep — REM is heaviest near morning.","Keep a steady wake time.","Limit alcohol, which reduces REM."],
-      source:'Apple Health'
-    },
-    core: {
-      title:'Core Sleep', icon:'🌑', accent:C.blue, value:'3h 50m', unit:'',
-      status:'52% of night', statusColor:C.blue, rows:[['Percent of sleep','52%']],
-      explanation:"Core (light) sleep is the largest portion of the night and acts as the bridge between deeper stages. It still plays an important role in recovery and memory.",
-      trend:null,
-      interpretation:"Last night this stage was 3h 50m, about 52% of your total sleep. Stage amounts vary night to night — look at the trend over time rather than any single night.",
-      improve:["Aim for sufficient total time in bed.","Reduce nighttime disruptions and noise."],
-      source:'Apple Health'
-    },
-    awake: {
-      title:'Awake Time', icon:'☀️', accent:C.yellow, value:'12m', unit:'',
-      status:'3% of night', statusColor:C.yellow, rows:[['Percent of sleep','3%']],
-      explanation:"Awake time is the time you spent awake after first falling asleep. A small amount is completely normal; a lot of awake time can lower sleep efficiency and your sleep score.",
-      trend:null,
-      interpretation:"Last night this was 12m, about 3% of your total sleep. A little awake time is normal — caffeine, alcohol, late screens, or a warm room can all add to it.",
-      improve:["Keep the bedroom cool, dark, and quiet.","Avoid late caffeine and alcohol.","Get up at a consistent time each morning."],
-      source:'Apple Health'
-    },
-    rhr: {
-      title:'Resting Heart Rate', icon:'❤️', accent:C.pink, value:'56', unit:'bpm',
-      status:'Normal', statusColor:C.blue, rows:[['7-day baseline','58 bpm']],
-      explanation:"Resting heart rate is your heart rate at complete rest, usually measured overnight. A lower resting heart rate generally reflects good fitness and recovery.",
-      trend:TREND.rhr,
-      interpretation:"A resting heart rate elevated above your baseline can reflect poor recovery, stress, illness, alcohol, dehydration, or hard training. Lower than usual is generally a good sign.",
-      improve:["Prioritize sleep and hydration.","Limit alcohol and late caffeine.","Build easy aerobic fitness over time."],
-      source:'Apple Health'
-    },
-    hrv: {
-      title:'Heart Rate Variability', icon:'〰️', accent:C.green, value:'44', unit:'ms',
-      status:'Normal', statusColor:C.blue, rows:[['7-day baseline','41 ms']],
-      explanation:"Heart rate variability (HRV) measures the small beat-to-beat variation in your heart rhythm. Higher HRV usually suggests better recovery and a relaxed nervous system, while lower HRV can suggest stress or fatigue.",
-      trend:TREND.hrv,
-      interpretation:"HRV above your baseline usually reflects good recovery. HRV well below baseline can reflect stress, fatigue, illness, alcohol, or insufficient sleep.",
-      improve:["Protect consistent, sufficient sleep.","Manage stress with breathing or light movement.","Limit alcohol and overtraining."],
-      source:'Apple Health'
-    },
-    avgHR: {
-      title:'Average Heart Rate', icon:'💗', accent:C.pink, value:'68', unit:'bpm',
-      explanation:"Average heart rate is your mean heart rate across the day, including movement and activity. It naturally rises with exertion, stress, and caffeine.",
-      trend:null,
-      interpretation:"A higher average can reflect a more active or more stressful day. Compare it with how hard you actually worked.",
-      improve:["Build aerobic base with easy cardio.","Manage stress and caffeine intake.","Stay hydrated."],
-      source:'Apple Health'
-    },
-    walkingHR: {
-      title:'Walking Heart Rate', icon:'🚶', accent:C.teal, value:'102', unit:'bpm',
-      explanation:"Walking heart rate is your average heart rate while walking at a normal pace. Over time, a lower walking heart rate at the same effort can indicate improving fitness.",
-      trend:null,
-      interpretation:"At a steady pace, a lower walking heart rate over time often signals improving fitness.",
-      improve:["Keep up regular easy-paced walks.","Build aerobic fitness gradually.","Stay hydrated and well-rested."],
-      source:'Apple Health'
-    },
-    steps: {
-      title:'Steps', icon:'👟', accent:C.orange, value:'8,241', unit:'',
-      status:'On track', statusColor:C.green, rows:[['7-day avg','7,813'],['vs 7-day avg','105%']],
-      explanation:"Steps count how much you've moved on foot today. Regular steps support cardiovascular health, recovery, and a stable mood.",
-      trend:TREND.steps,
-      interpretation:"More steps generally support recovery and mood. Very high steps on top of hard training adds to your load.",
-      improve:["Take short walks through the day.","Use stairs and walking meetings when you can.","Set a realistic daily target and build up."],
-      source:'Apple Health'
-    },
-    activeEnergy: {
-      title:'Active Energy', icon:'🔥', accent:C.pink, value:'480', unit:'kcal',
-      rows:[['7-day avg','471 kcal'],['vs 7-day avg','102%']],
-      explanation:"Active energy is the calories you've burned through movement and exercise today, on top of your baseline resting metabolism.",
-      trend:TREND.energy,
-      interpretation:"Higher active energy means a more demanding day, which adds to strain and lowers tomorrow's recovery if you don't rest.",
-      improve:["Add movement you enjoy and can sustain.","Mix easy and harder days.","Recover well after demanding days."],
-      source:'Apple Health'
-    },
-    exercise: {
-      title:'Exercise Minutes', icon:'🏃', accent:C.green, value:'24', unit:'min',
-      status:'Moderate', statusColor:C.blue,
-      explanation:"Exercise minutes count the time spent at a brisk-walk intensity or above. They contribute to your activity load and overall fitness.",
-      trend:null,
-      interpretation:"Regular exercise minutes build fitness. Balance hard days with easier ones so you keep recovering.",
-      improve:["Aim for regular brisk activity most days.","Increase gradually to avoid overload.","Pair effort with good recovery."],
-      source:'Apple Health'
-    },
-    stand: {
-      title:'Stand Hours', icon:'🧍', accent:C.teal, value:'10', unit:'hrs',
-      status:'On track', statusColor:C.green,
-      explanation:"Stand hours count how many hours today you stood up and moved for at least a minute. Breaking up long sitting periods supports circulation and energy.",
-      trend:null,
-      interpretation:"Aim to stand and move most hours of the day. Long unbroken sitting can leave you feeling sluggish.",
-      improve:["Stand and move for a minute each hour.","Take walking breaks during long sitting.","Set hourly stand reminders."],
-      source:'Apple Health'
-    },
-    activityLoad: {
-      title:'Activity Load', icon:'📊', accent:C.teal, value:'Moderate', unit:'',
-      status:'Moderate', statusColor:C.teal, rows:[['Active energy today','480 kcal']],
-      explanation:"Activity load is a qualitative estimate of how demanding your recent movement has been, drawn from active energy, exercise minutes, and steps. High load is factored into recovery and strain.",
-      trend:null,
-      interpretation:"Light to moderate load is sustainable. Sustained high load without recovery can lower readiness.",
-      improve:["Alternate higher and lower load days.","Let recovery scores guide intensity.","Refuel and hydrate after hard days."]
-    },
-    workout: {
-      title:'Workout', icon:'🏃', accent:C.orange, value:'Running', unit:'',
-      status:'28 min', statusColor:C.orange, rows:[['Duration','28 min'],['Active energy','310 kcal'],['Started','7:02 AM']],
-      explanation:"A summary of a single workout — its type, duration, and the active energy burned during the session.",
-      trend:null,
-      interpretation:"Running for 28 min, burning about 310 kcal. Use your workouts alongside recovery — stacking hard sessions on low-recovery days increases fatigue.",
-      improve:["Schedule hard sessions on higher-recovery days.","Warm up, cool down, and refuel.","Build volume gradually."],
-      source:'Apple Health'
-    },
-    aboutStatus: {
-      title:'How Your Status Is Estimated', icon:'🛡️', accent:C.orange, value:'Personal trend', unit:'',
-      status:'Not a diagnosis', statusColor:C.orange,
-      explanation:"Instead of generic “normal” numbers, the app learns your personal baseline over the last 14 days and measures how far today sits from it using a z-score (today minus your average, divided by your variation). Resting heart rate, HRV, sleep duration, sleep consistency, and activity load are each compared this way, then combined into Recovery, Body Battery, Fatigue, Strain, and the illness signal.",
-      trend:null,
-      interpretation:"These scores are personal trend estimates only — they compare today against your own recent baseline. They do not diagnose any medical condition and are not medical advice. A “possible illness signal” means your data is outside your usual baseline, not that you are sick.",
-      improve:["Keep wearing your device so the baseline stays accurate.","Treat low confidence as “still learning,” not a verdict.","If you feel unwell, talk to a qualified healthcare professional."]
-    },
-    // Baseline-tab chart-led details (reuse metric copy, lead with the chart)
-    recoveryTrend: {
-      title:'Recovery', icon:'❤️', accent:C.blue, value:'78', unit:'of 100',
-      explanation:"Recovery combines your sleep, resting heart rate, HRV, recent activity load, strain, and any possible illness signals into a single 0–100 score, compared against your own personal baseline.",
-      trend:TREND.recovery,
-      interpretation:"Watch the multi-day trend rather than any single day. A steady or rising line means you're recovering well; a falling line suggests accumulating fatigue.",
-      improve:["Protect 7–9 hours of sleep on a consistent schedule.","Balance hard training days with easier recovery days.","Limit alcohol and late caffeine; stay hydrated."],
-      source:'Apple Health'
-    },
-    sleepTrend: {
-      title:'Sleep', icon:'🛌', accent:C.indigo, value:'7h 18m', unit:'avg',
-      explanation:"Your sleep duration over the last several days. Consistent, sufficient sleep is the single biggest driver of recovery.",
-      trend:TREND.sleep,
-      interpretation:"Look for a steady line near your target. Repeated short nights are the most common cause of low recovery.",
-      improve:["Keep a consistent bed and wake time, even on weekends.","Wind down with dim light and no screens before bed.","Avoid late caffeine, alcohol, and large meals."],
-      source:'Apple Health'
-    },
-    rhrTrend: {
-      title:'Resting Heart Rate', icon:'❤️', accent:C.pink, value:'57', unit:'avg bpm',
-      explanation:"Your resting heart rate over the last several days. A lower, stable resting heart rate generally reflects good fitness and recovery.",
-      trend:TREND.rhr,
-      interpretation:"A rising multi-day trend can reflect poor recovery, stress, illness, alcohol, dehydration, or hard training.",
-      improve:["Prioritize sleep and hydration.","Limit alcohol and late caffeine.","Build easy aerobic fitness over time."],
-      source:'Apple Health'
-    },
-    hrvTrend: {
-      title:'Heart Rate Variability', icon:'〰️', accent:C.green, value:'43', unit:'avg ms',
-      explanation:"Your HRV over the last several days. Higher HRV usually suggests better recovery; lower HRV can suggest stress or fatigue.",
-      trend:TREND.hrv,
-      interpretation:"A rising trend usually reflects improving recovery; a sustained drop can signal stress, fatigue, illness, or overtraining.",
-      improve:["Protect consistent, sufficient sleep.","Manage stress with breathing or light movement.","Limit alcohol and overtraining."],
-      source:'Apple Health'
-    },
-    stepsTrend: {
-      title:'Steps', icon:'👟', accent:C.orange, value:'8,034', unit:'avg',
-      explanation:"Your daily steps over the last several days. Regular steps support cardiovascular health, recovery, and a stable mood.",
-      trend:TREND.steps,
-      interpretation:"Aim for a consistent base of daily movement. Big spikes on top of hard training add to your load.",
-      improve:["Take short walks through the day.","Use stairs and walking meetings when you can.","Set a realistic daily target and build up."],
-      source:'Apple Health'
-    },
-    energyTrend: {
-      title:'Active Energy', icon:'🔥', accent:C.orange, value:'480', unit:'avg kcal',
-      explanation:"Your active calories over the last several days, burned through movement and exercise on top of your resting metabolism.",
-      trend:TREND.energyT,
-      interpretation:"Consistently high energy expenditure without recovery days adds to strain and lowers recovery.",
-      improve:["Add movement you enjoy and can sustain.","Mix easy and harder days.","Recover well after demanding days."],
-      source:'Apple Health'
-    }
-  };
-
-  // ── Detail rendering ──
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-  // ── Reusable interactive trend chart ──
-  // A single renderer used by every detail page: range selector, horizontally
-  // scrollable chart (bars or line/area), tap-to-select day, selected-day
-  // details, summary stats, an average line, and a plain-language read-out.
-  const TREND_COL = 44, TREND_PLOT = 150, TREND_TOP = 16;
-  const MIN_TREND_POINTS = 3;
-  let TSTATE = null;
-
-  function tFmt(v, kind, unit){
-    unit = unit || '';
-    if(kind === 'hours'){
-      let h = Math.floor(v), m = Math.round((v - h) * 60);
-      if(m === 60){ h++; m = 0; }
-      if(h === 0) return m + 'm';
-      if(m === 0) return h + 'h';
-      return h + 'h ' + m + 'm';
-    }
-    if(kind === 'decimal') return v.toFixed(1) + unit;
-    return Math.round(v).toLocaleString() + unit;   // integer / score
-  }
-  function tDateShort(d){ return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
-  function tWeekday(d){ return d.toLocaleDateString('en-US', {weekday:'short'}); }
-  function tDateLong(d){ return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }
-  function tMean(a){ return a.reduce((x,y)=>x+y, 0) / a.length; }
-
-  // Builds the Trend card. Returns the not-enough message when data is short.
-  function renderTrendCard(trend, accent){
-    if(!trend || !trend.points || trend.points.length < MIN_TREND_POINTS){
-      return section('Trend', '<div class="not-enough">'+NOT_ENOUGH+'</div>');
-    }
-    TSTATE = {
-      points: trend.points,
-      color:  trend.color || accent,
-      kind:   trend.kind || 'integer',
-      unit:   trend.unit || '',
-      title:  trend.title || 'Trend',
-      higher: (trend.higher === undefined ? null : trend.higher),
-      style:  trend.style || 'bar',
-      range:  7,
-      sel:    null
-    };
-    return '<div class="card" id="trend-card">'+trendBody()+'</div>';
-  }
-
-  function trendBody(){
-    const S = TSTATE, pts = S.points, n = pts.length;
-    const ranges = [7];
-    if(n >= 10) ranges.push(14);
-    if(n >= 16) ranges.push(30);
-    if(n >= 45) ranges.push(90);
-    if(!ranges.includes(S.range)) S.range = 7;
-
-    const vis  = pts.slice(-S.range);
-    let sel = S.sel;
-    if(sel == null || sel < 0 || sel >= vis.length) sel = vis.length - 1;
-    const vals = vis.map(p => p.v);
-    const avg = tMean(vals), best = Math.max.apply(null, vals), low = Math.min.apply(null, vals);
-
-    let lo, hi;
-    if(S.style === 'bar'){ lo = 0; hi = Math.max(best * 1.18, 1); }
-    else { const span = Math.max(best - low, Math.abs(best) * 0.1, 1); lo = Math.max(0, low - span*0.25); hi = best + span*0.25; }
-    if(hi <= lo) hi = lo + 1;
-    const frac = v => (v - lo) / (hi - lo);
-    const width = vis.length * TREND_COL;
-    const fv = v => tFmt(v, S.kind, S.unit);
-
-    // Header + range selector
-    let html = '<div class="trend-head"><div class="t"><span class="dot" style="background:'+S.color+'"></span>'+esc(S.title)+'</div><div class="r">'+S.range+'D</div></div>';
-    html += '<div class="trend-ranges">' + ranges.map(r =>
-      '<button class="'+(r===S.range?'on':'')+'"'+
-      (r===S.range?' style="background:'+hexShade(S.color)+';color:'+S.color+'"':'')+
-      ' onclick="tRange('+r+')">'+r+'D</button>').join('') + '</div>';
-
-    // Chart
-    let chart;
-    if(S.style === 'bar'){
-      const cols = vis.map((p,i) => {
-        const h = Math.max(frac(p.v) * TREND_PLOT, 3);
-        const isSel = i === sel;
-        const showVal = vis.length <= 10 || isSel;
-        return '<div class="tcol'+(isSel?' sel':'')+'" onclick="tPick('+i+')">'+
-          '<div class="tval"'+(isSel?' style="color:'+S.color+'"':'')+'>'+(showVal?fv(p.v):'')+'</div>'+
-          '<div class="tbarwrap"><div class="tbar" style="height:'+h+'px;background:'+S.color+';opacity:'+(isSel?1:0.85)+'"></div></div>'+
-        '</div>';
-      }).join('');
-      const avgLine = '<div class="tavg" style="width:'+width+'px;bottom:'+(frac(avg)*TREND_PLOT)+'px"><span class="lbl">Avg</span></div>';
-      chart = '<div class="trend-plot" style="width:'+width+'px">'+avgLine+cols+'</div>';
-    } else {
-      const svgH = TREND_PLOT + TREND_TOP;
-      const cx = i => i*TREND_COL + TREND_COL/2;
-      const cy = v => TREND_TOP + (TREND_PLOT - frac(v)*TREND_PLOT);
-      const poly = vis.map((p,i)=>cx(i)+','+cy(p.v)).join(' ');
-      const area = S.style === 'area'
-        ? '<polygon points="'+cx(0)+','+(svgH)+' '+poly+' '+cx(vis.length-1)+','+(svgH)+'" fill="'+S.color+'" opacity="0.15"/>' : '';
-      const avgY = cy(avg);
-      const avgSvg = '<line x1="0" y1="'+avgY+'" x2="'+width+'" y2="'+avgY+'" stroke="rgba(152,152,159,.5)" stroke-width="1" stroke-dasharray="4 3"/>'+
-                     '<text x="2" y="'+(avgY-3)+'" fill="var(--secondary)" font-size="9" font-weight="600">Avg</text>';
-      const selRect = '<rect x="'+(sel*TREND_COL)+'" y="0" width="'+TREND_COL+'" height="'+svgH+'" rx="6" fill="rgba(255,255,255,0.06)"/>';
-      const dots = vis.map((p,i)=>'<circle cx="'+cx(i)+'" cy="'+cy(p.v)+'" r="'+(i===sel?5:3)+'" fill="'+S.color+'"/>').join('');
-      const labels = vis.map((p,i)=>{
-        if(!(vis.length <= 10 || i === sel)) return '';
-        return '<text x="'+cx(i)+'" y="'+(cy(p.v)-9)+'" fill="'+(i===sel?S.color:'var(--secondary)')+'" font-size="9" font-weight="'+(i===sel?'700':'400')+'" text-anchor="middle">'+fv(p.v)+'</text>';
-      }).join('');
-      const hits = vis.map((p,i)=>'<rect x="'+(i*TREND_COL)+'" y="0" width="'+TREND_COL+'" height="'+svgH+'" fill="transparent" style="cursor:pointer" onclick="tPick('+i+')"/>').join('');
-      chart = '<svg width="'+width+'" height="'+svgH+'" style="display:block">'+selRect+avgSvg+area+
-              '<polyline points="'+poly+'" fill="none" stroke="'+S.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
-              dots+labels+hits+'</svg>';
-    }
-    const axis = '<div class="trend-axis" style="width:'+width+'px">'+ vis.map((p,i)=>
-      '<div class="tax'+(i===sel?' sel':'')+'"><span class="d">'+tDateShort(p.date)+'</span><span class="w">'+tWeekday(p.date)+'</span></div>').join('') +'</div>';
-    html += '<div class="trend-scroll" role="img" aria-label="'+esc(trendA11y(vis, avg, best, low, sel))+'"><div style="width:'+width+'px">'+chart+axis+'</div></div>';
-
-    // Selected day
-    const p = vis[sel], delta = p.v - avg;
-    html += '<div class="trend-sel"><span class="d">'+tDateLong(p.date)+'</span><span class="v" style="color:'+S.color+'">'+fv(p.v)+'</span></div>';
-    html += '<div class="trend-cmp">'+esc(tCompare(delta, avg))+'</div>';
-
-    // Summary stats
-    let prev = null;
-    if(n >= 2*S.range){ prev = tMean(pts.slice(-2*S.range, -S.range).map(x=>x.v)); }
-    let changeCell = '', changePct = null;
-    if(prev && prev !== 0){
-      changePct = Math.round((avg - prev) / Math.abs(prev) * 100);
-      if(changePct !== 0){
-        const up = changePct > 0;
-        const good = S.higher == null ? null : ((S.higher && up) || (!S.higher && !up));
-        const col = good == null ? 'var(--secondary)' : (good ? 'var(--green)' : 'var(--orange)');
-        changeCell = tStat('vs previous', '<span style="color:'+col+'">'+(up?'↑':'↓')+' '+Math.abs(changePct)+'%</span>');
-      }
-    }
-    html += '<div class="trend-summary">'+ tStat('Average', fv(avg)) + tStat('Best', fv(best)) +
-            tStat('Lowest', fv(low)) + tStat('Days', vis.length) + changeCell + '</div>';
-
-    // Interpretation
-    html += '<div class="trend-interp">'+ esc(tInterpret(avg, best, low, changePct)) +'</div>';
-    return html;
-  }
-
-  function tStat(k, v){ return '<div class="s"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
-
-  function tMag(v){
-    const S = TSTATE;
-    if(S.kind === 'hours') return tFmt(v, 'hours', '');
-    if(S.kind === 'decimal') return v.toFixed(1) + S.unit;
-    return Math.round(v).toLocaleString() + S.unit;
-  }
-  function tCompare(delta, avg){
-    const S = TSTATE, a = tFmt(avg, S.kind, S.unit);
-    if(Math.abs(delta) < avg*0.02 || Math.abs(delta) < 0.001) return 'Right around your '+S.range+'-day average of '+a+'.';
-    return tMag(Math.abs(delta)) + ' ' + (delta > 0 ? 'above' : 'below') + ' your '+S.range+'-day average of '+a+'.';
-  }
-  function tInterpret(avg, best, low, pct){
-    const S = TSTATE, fv = v => tFmt(v, S.kind, S.unit);
-    if(pct == null || Math.abs(pct) < 1)
-      return 'Your '+S.title.toLowerCase().replace(' trend','')+' has held steady over the last '+S.range+' days, near '+fv(avg)+'.';
-    const up = pct > 0, phrase = 'Trend: '+(up?'up':'down')+' '+Math.abs(pct)+'% vs the previous '+S.range+' days.';
-    if(S.higher == null) return phrase + ' ' + fv(best) + ' high, ' + fv(low) + ' low across the window.';
-    const improving = (S.higher && up) || (!S.higher && !up);
-    return phrase + (improving ? " That's a move in the right direction — keep it up."
-                               : " That's worth a closer look; small consistent habits help most.");
-  }
-  function trendA11y(vis, avg, best, low, sel){
-    const S = TSTATE, fv = v => tFmt(v, S.kind, S.unit);
-    let s = S.title+' over '+S.range+' days. Average '+fv(avg)+'. Highest '+fv(best)+'. Lowest '+fv(low)+'.';
-    const p = vis[sel]; if(p) s += ' Selected '+tDateLong(p.date)+': '+fv(p.v)+'.';
-    return s;
-  }
-
-  // Re-render the trend card in place. `anchorTrailing` scrolls to the most
-  // recent days (used on range change); otherwise the scroll position is kept.
-  function tRerender(anchorTrailing){
-    const card = document.getElementById('trend-card');
-    if(!card) return;
-    const old = card.querySelector('.trend-scroll');
-    const prevLeft = old ? old.scrollLeft : 0;
-    card.innerHTML = trendBody();
-    const sc = card.querySelector('.trend-scroll');
-    if(sc) sc.scrollLeft = anchorTrailing ? sc.scrollWidth : prevLeft;
-  }
-  function tRange(r){ TSTATE.range = r; TSTATE.sel = null; tRerender(true); }
-  function tPick(i){ TSTATE.sel = i; tRerender(false); }
-
-  function renderDetail(d){
-    let html = '';
-    // Header card
-    html += '<div class="card card-lg">';
-    html += '<div class="detail-header-row">';
-    html += '<div class="detail-badge" style="background:'+hexShade(d.accent)+';">'+ (d.icon||'•') +'</div>';
-    html += '<div class="detail-htitle">'+esc(d.title)+'</div>';
-    if(d.status){ html += '<div class="detail-status" style="color:'+(d.statusColor||C.secondary)+';background:'+hexShade(d.statusColor||C.secondary)+';">'+esc(d.status)+'</div>'; }
-    html += '</div>';
-    html += '<div class="detail-value">'+esc(d.value)+ (d.unit ? '<span class="u">'+esc(d.unit)+'</span>' : '') +'</div>';
-    if(d.rows && d.rows.length){
-      html += '<div class="detail-rows">';
-      d.rows.forEach(r => { html += '<div class="dr"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>'; });
-      html += '</div>';
-    }
-    html += '</div>';
-    // Explanation
-    html += section('What it means', '<div class="section-body">'+esc(d.explanation)+'</div>');
-    // Trend (reusable interactive trend card)
-    html += renderTrendCard(d.trend, d.accent);
-    // Interpretation
-    html += section('Why this reading', '<div class="section-body">'+esc(d.interpretation)+'</div>');
-    // How to improve
-    let imp = (d.improve||[]).map(x =>
-      '<div class="improve-item"><span class="chk" style="color:'+d.accent+'">✓</span><span>'+esc(x)+'</span></div>'
-    ).join('');
-    html += section('How to improve', imp);
-    // Source
-    if(d.source){
-      html += section('Source', '<div class="detail-rows" style="border-top:none;margin-top:0;padding-top:0"><div class="dr"><span class="k">From</span><span class="v">'+esc(d.source)+'</span></div></div>');
-    }
-    return html;
-  }
-
-  function section(title, body){
-    return '<div class="card"><div class="section-title">'+esc(title)+'</div>'+body+'</div>';
-  }
-
-  // Builds a translucent background tint from a CSS var() color reference.
-  function hexShade(varRef){
-    const map = {
-      'var(--blue)':'rgba(10,132,255,0.15)','var(--green)':'rgba(48,209,88,0.15)',
-      'var(--indigo)':'rgba(94,92,230,0.15)','var(--pink)':'rgba(255,100,130,0.15)',
-      'var(--orange)':'rgba(255,159,10,0.15)','var(--teal)':'rgba(100,210,255,0.15)',
-      'var(--red)':'rgba(255,69,58,0.15)','var(--purple)':'rgba(191,90,242,0.15)',
-      'var(--yellow)':'rgba(255,214,10,0.15)','var(--secondary)':'rgba(152,152,159,0.15)'
-    };
-    return map[varRef] || 'rgba(152,152,159,0.15)';
-  }
-
-  function openDetail(key){
-    const d = METRIC_DETAILS[key];
-    if(!d){ return; }
-    document.getElementById('detail-scroll').innerHTML = renderDetail(d);
-    document.getElementById('detail-scroll').scrollTo(0,0);
-    // Start the trend chart scrolled to the most recent days.
-    const sc = document.querySelector('#trend-card .trend-scroll');
-    if(sc) sc.scrollLeft = sc.scrollWidth;
-    document.getElementById('detail-overlay').classList.add('open');
-  }
-  function closeDetail(){
-    document.getElementById('detail-overlay').classList.remove('open');
-  }
-  // Browser back button closes the detail overlay if it's open.
-  window.addEventListener('keydown', e => { if(e.key === 'Escape') closeDetail(); });
-</script>
 </body>
 </html>

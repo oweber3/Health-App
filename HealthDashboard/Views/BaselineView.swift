@@ -42,9 +42,11 @@ struct BaselineView: View {
                     }
                 }
                 .padding()
+                .padding(.bottom, Theme.tabBarClearance)
             }
-            .background(Color(.systemBackground))
-            .navigationTitle("Baseline")
+            .scrollIndicators(.hidden)
+            .navigationTitle("Trends")
+            .toolbarBackground(.hidden, for: .navigationBar)
         }
         .task { await vm.load() }
     }

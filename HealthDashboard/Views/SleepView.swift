@@ -26,8 +26,11 @@ struct SleepView: View {
                     }
                 }
                 .padding()
+                .padding(.bottom, Theme.tabBarClearance)
             }
+            .scrollIndicators(.hidden)
             .navigationTitle("Sleep")
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { Task { await vm.load() } } label: {
@@ -91,7 +94,7 @@ struct SleepView: View {
                     }
                 }
                 .padding(18)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .glassCardBackground(cornerRadius: 20)
             } else {
                 HealthEmptyStateView.sleep
             }
@@ -105,6 +108,7 @@ struct SleepView: View {
             if let stages = vm.todayMetrics?.stages {
                 VStack(alignment: .leading, spacing: 12) {
                     SectionHeader(title: "Sleep Stages")
+                    SleepStageBar(stages: stages)
                     MetricGrid {
                         TappableMetricCard(title: "Deep", value: stages.deep.hoursAndMinutes,
                                    symbol: "zzz", color: .indigo,
@@ -167,7 +171,7 @@ struct SleepView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .glassCardBackground(cornerRadius: 20)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Sleep Debt", systemImage: "bed.double.fill")
@@ -181,7 +185,7 @@ struct SleepView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .glassCardBackground(cornerRadius: 20)
             }
         }
     }
@@ -257,7 +261,7 @@ struct SleepView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .glassCardBackground(cornerRadius: 20)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Sleep Consistency", systemImage: "calendar.badge.clock")
@@ -271,7 +275,7 @@ struct SleepView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .glassCardBackground(cornerRadius: 20)
             }
         }
     }
@@ -320,7 +324,7 @@ struct SleepView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .glassCardBackground(cornerRadius: 20)
     }
 
     // MARK: Consistency
@@ -338,6 +342,60 @@ struct SleepView: View {
                            detail: .sleepConsistency(avgHours: avg, today: today))
             }
         }
+    }
+}
+
+// MARK: - Sleep stage segmented bar
+
+/// A polished proportional bar showing the night's stage breakdown
+/// (Deep · Core · REM · Awake) with a small legend.
+struct SleepStageBar: View {
+    let stages: SleepStages
+
+    private struct Segment: Identifiable {
+        let id = UUID()
+        let label: String
+        let value: TimeInterval
+        let color: Color
+    }
+
+    private var segments: [Segment] {
+        [
+            Segment(label: "Deep",  value: stages.deep,  color: Theme.sleep),
+            Segment(label: "Core",  value: stages.core,  color: Theme.activity),
+            Segment(label: "REM",   value: stages.rem,   color: Color(hex: 0xB07CFF)),
+            Segment(label: "Awake", value: stages.awake, color: Theme.warning),
+        ]
+    }
+
+    private var total: TimeInterval { max(stages.total, 1) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            GeometryReader { geo in
+                HStack(spacing: 2) {
+                    ForEach(segments) { seg in
+                        Capsule()
+                            .fill(seg.color)
+                            .frame(width: max(2, geo.size.width * CGFloat(seg.value / total)))
+                    }
+                }
+            }
+            .frame(height: 14)
+
+            HStack(spacing: 14) {
+                ForEach(segments) { seg in
+                    HStack(spacing: 5) {
+                        Circle().fill(seg.color).frame(width: 7, height: 7)
+                        Text(seg.label)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .glassCard(cornerRadius: Theme.smallRadius, padding: 14)
     }
 }
 

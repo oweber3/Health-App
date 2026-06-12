@@ -435,10 +435,13 @@ struct MetricDetailView: View {
                 }
             }
             .padding()
+            .padding(.bottom, Theme.tabBarClearance)
         }
-        .background(Color(.systemBackground))
+        .scrollIndicators(.hidden)
+        .background(ScreenBackground())
         .navigationTitle(content.type.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
     }
 
     // MARK: Header
@@ -446,11 +449,7 @@ struct MetricDetailView: View {
     private var headerCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Image(systemName: content.type.symbolName)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(content.type.accent)
-                    .frame(width: 38, height: 38)
-                    .background(content.type.accent.opacity(0.15), in: Circle())
+                GlowIcon(systemName: content.type.symbolName, color: content.type.accent, size: 40)
                 Text(content.type.title)
                     .font(.headline)
                 Spacer(minLength: 0)

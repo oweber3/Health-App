@@ -27,8 +27,11 @@ struct HeartView: View {
                     }
                 }
                 .padding()
+                .padding(.bottom, Theme.tabBarClearance)
             }
+            .scrollIndicators(.hidden)
             .navigationTitle("Heart")
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { Task { await vm.load() } } label: {

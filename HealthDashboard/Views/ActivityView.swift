@@ -28,8 +28,11 @@ struct ActivityView: View {
                     }
                 }
                 .padding()
+                .padding(.bottom, Theme.tabBarClearance)
             }
+            .scrollIndicators(.hidden)
             .navigationTitle("Activity")
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { Task { await vm.load() } } label: {
@@ -69,7 +72,7 @@ struct ActivityView: View {
                 return d >= 0 ? "+\(Int(d)) vs avg" : "\(Int(d)) vs avg"
             }
             MetricCard(title: "Steps", value: steps.formatted(), unit: "",
-                       symbol: "figure.walk", color: .orange, subtitle: sub)
+                       symbol: "figure.walk", color: Theme.steps, subtitle: sub)
         }
     }
 
@@ -81,7 +84,7 @@ struct ActivityView: View {
                 return d >= 0 ? "+\(Int(d)) kcal vs avg" : "\(Int(d)) kcal vs avg"
             }
             MetricCard(title: "Active Cal", value: "\(kcal)", unit: "kcal",
-                       symbol: "flame.fill", color: .pink, subtitle: sub)
+                       symbol: "flame.fill", color: Theme.energy, subtitle: sub)
         }
     }
 
@@ -89,7 +92,7 @@ struct ActivityView: View {
         Group {
             let min = vm.todayMetrics?.exerciseMinutes ?? 0
             MetricCard(title: "Exercise", value: "\(min)", unit: "min",
-                       symbol: "bolt.fill", color: .yellow)
+                       symbol: "bolt.fill", color: Theme.activity)
         }
     }
 
@@ -128,7 +131,7 @@ struct ActivityView: View {
             CompactTrendPoint(date: $0.date, value: Double($0.steps))
         }
         return CompactTrendCard(title: "Steps — 7 Days",
-                                systemImage: "figure.walk", color: .orange,
+                                systemImage: "figure.walk", color: Theme.steps,
                                 points: pts, format: .steps, style: .bar,
                                 noDataMessage: "Not enough step history")
     }
@@ -140,7 +143,7 @@ struct ActivityView: View {
             CompactTrendPoint(date: $0.date, value: $0.activeEnergy)
         }
         return CompactTrendCard(title: "Active Calories — 7 Days",
-                                systemImage: "flame.fill", color: .pink,
+                                systemImage: "flame.fill", color: Theme.energy,
                                 points: pts, format: .calories, style: .bar,
                                 noDataMessage: "Not enough energy data")
     }
@@ -153,11 +156,7 @@ private struct WorkoutRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: workout.activityType.symbolName)
-                .font(.title3)
-                .foregroundStyle(.orange)
-                .frame(width: 36, height: 36)
-                .background(.orange.opacity(0.12), in: Circle())
+            GlowIcon(systemName: workout.activityType.symbolName, color: Theme.energy, size: 38)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(workout.activityName)
@@ -178,7 +177,7 @@ private struct WorkoutRow: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glassCardBackground(cornerRadius: 16)
     }
 }
 

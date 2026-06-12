@@ -1,35 +1,52 @@
 import SwiftUI
 
 struct ContentView: View {
-    @AppStorage(AppSettingsKey.appAppearance) private var appearanceRaw = AppAppearance.system.rawValue
+    @AppStorage(AppSettingsKey.appAppearance) private var appearanceRaw = AppAppearance.dark.rawValue
 
-    private var appearance: AppAppearance { AppAppearance(rawValue: appearanceRaw) ?? .system }
+    private var appearance: AppAppearance { AppAppearance(rawValue: appearanceRaw) ?? .dark }
 
     var body: some View {
         MainTabView()
             // System → nil (follow iOS); Light/Dark force the scheme app-wide.
+            // Defaults to Dark — the premium glass design is built dark-first.
             .preferredColorScheme(appearance.colorScheme)
     }
 }
 
 // MARK: - Main Tab View
+//
+// A custom floating glass tab bar replaces the system tab bar. The native
+// `TabView` is still used (so each tab keeps its own navigation state and lazy
+// loading), but its bar is hidden and our `FloatingTabBarView` is overlaid on
+// top, floating above the content and the home indicator.
 
 struct MainTabView: View {
+    @StateObject private var router = TabSelection()
+
     var body: some View {
-        TabView {
-            DashboardView()
-                .tabItem { Label("Dashboard", systemImage: "square.grid.2x2.fill") }
-            SleepView()
-                .tabItem { Label("Sleep", systemImage: "bed.double.fill") }
-            HeartView()
-                .tabItem { Label("Heart", systemImage: "heart.fill") }
-            ActivityView()
-                .tabItem { Label("Activity", systemImage: "figure.walk") }
-            BaselineView()
-                .tabItem { Label("Baseline", systemImage: "chart.xyaxis.line") }
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+        ZStack(alignment: .bottom) {
+            ScreenBackground()
+
+            TabView(selection: $router.selection) {
+                tab(DashboardView(), .dashboard)
+                tab(SleepView(),     .sleep)
+                tab(HeartView(),     .heart)
+                tab(ActivityView(),  .activity)
+                tab(BaselineView(),  .baseline)
+                tab(SettingsView(),  .settings)
+            }
+
+            FloatingTabBarView(selection: $router.selection)
         }
+        .environmentObject(router)
+    }
+
+    /// Wraps a tab's root view: tags it and hides the system tab bar so the
+    /// transparent gradient shows through behind our floating bar.
+    private func tab<V: View>(_ view: V, _ tab: AppTab) -> some View {
+        view
+            .tag(tab)
+            .toolbar(.hidden, for: .tabBar)
     }
 }
 

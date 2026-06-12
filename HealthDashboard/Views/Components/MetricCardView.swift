@@ -7,15 +7,15 @@ import SwiftUI
 // colors so it adapts naturally to light and dark mode.
 
 extension View {
-    /// Standard card surface: secondary system background, rounded corners, 16pt padding.
-    func cardSurface(cornerRadius: CGFloat = 18, padding: CGFloat = 16) -> some View {
+    /// Standard card surface — now a translucent "glass" card (ultra-thin
+    /// material + hairline border + soft shadow) from the shared design system.
+    /// Every card in the app routes through here, so the premium look stays
+    /// consistent everywhere. Default radius bumped to the design-system value.
+    func cardSurface(cornerRadius: CGFloat = Theme.cardRadius, padding: CGFloat = Theme.cardPadding) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                Color(.secondarySystemBackground),
-                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            )
+            .glassCardBackground(cornerRadius: cornerRadius)
     }
 }
 
@@ -36,23 +36,23 @@ struct MetricCard: View {
     private var density: CardDensity { CardDensity(rawValue: densityRaw) ?? .normal }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: density.isCompact ? 6 : 10) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(color)
-                Text(title)
-                    .font(.subheadline)
+        VStack(alignment: .leading, spacing: density.isCompact ? 8 : 12) {
+            HStack(spacing: 8) {
+                GlowIcon(systemName: symbol, color: color, size: density.isCompact ? 28 : 32)
+                Text(title.uppercased())
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.6)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.system(.title2, design: .rounded, weight: .semibold))
+                    .font(.system(.title2, design: .rounded, weight: .bold))
                     .foregroundStyle(.primary)
+                    .monospacedDigit()
                 if !unit.isEmpty {
                     Text(unit)
                         .font(.subheadline)
@@ -65,11 +65,11 @@ struct MetricCard: View {
             if let subtitle, !density.isCompact {
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(color)
             }
         }
         .frame(maxWidth: .infinity, minHeight: density.metricCardMinHeight, alignment: .leading)
-        .cardSurface(padding: density.cardPadding)
+        .cardSurface(cornerRadius: Theme.cardRadius, padding: density.cardPadding)
     }
 }
 

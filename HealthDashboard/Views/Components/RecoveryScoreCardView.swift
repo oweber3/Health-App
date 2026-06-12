@@ -12,58 +12,43 @@ struct RecoveryScoreCard: View {
     // Calm accent: blue/green for healthy states, warmer tones only when low.
     private var accent: Color {
         switch score.label {
-        case .recovered: return .green
-        case .normal:    return .blue
-        case .low:       return .orange
-        case .drained:   return .red
+        case .recovered: return Theme.recoveryGreen
+        case .normal:    return Theme.recoveryBlue
+        case .low:       return Theme.warning
+        case .drained:   return Theme.bad
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Recovery")
-                .font(.headline)
-                .foregroundStyle(.primary)
+            Text("RECOVERY")
+                .font(.caption.weight(.bold))
+                .tracking(1.4)
+                .foregroundStyle(.secondary)
 
-            HStack(spacing: 20) {
-                ring
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(score.label.rawValue)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.primary)
+            HStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(score.value)")
+                            .font(.system(size: 48, weight: .bold, design: .rounded))
+                            .foregroundStyle(.primary)
+                            .monospacedDigit()
+                        Text("/100")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    StatusPill(text: score.label.rawValue, color: accent)
                     Text(detail)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
                 Spacer(minLength: 0)
+                RecoveryRingView(score: score.value, accent: accent,
+                                 lineWidth: 12, diameter: 116, centerSymbol: "sparkles")
             }
         }
-        .cardSurface(cornerRadius: 22, padding: 20)
-    }
-
-    private var ring: some View {
-        ZStack {
-            Circle()
-                .stroke(accent.opacity(0.15), lineWidth: 10)
-            Circle()
-                .trim(from: 0, to: CGFloat(score.value) / 100)
-                .stroke(accent, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.easeOut(duration: 0.8), value: score.value)
-
-            VStack(spacing: 0) {
-                Text("\(score.value)")
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
-                Text("of 100")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(width: 104, height: 104)
+        .glassCard(cornerRadius: Theme.heroRadius, padding: 20)
     }
 }
 

@@ -15,8 +15,18 @@ struct HealthStatusExplanationView: View {
             confidenceSection
             tuningSection
         }
+        .scrollContentBackground(.hidden)
+        .background(ScreenBackground())
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Theme.cardTint))
+                .padding(.vertical, 2)
+        )
         .navigationTitle("About Your Status")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
     }
 
     // MARK: Disclaimer (most important)

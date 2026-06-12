@@ -44,6 +44,10 @@
 		A135 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A035 /* AppSettings.swift */; };
 		A136 /* HealthEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A036 /* HealthEmptyStateView.swift */; };
 		A137 /* MainFactorsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A037 /* MainFactorsCard.swift */; };
+		A160 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A060 /* DesignSystem.swift */; };
+		A161 /* RecoveryRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A061 /* RecoveryRingView.swift */; };
+		A162 /* FloatingTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A062 /* FloatingTabBarView.swift */; };
+		A163 /* DashboardComponentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A063 /* DashboardComponentsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -85,6 +89,10 @@
 		A035 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/AppSettings.swift"; sourceTree = "<group>"; };
 		A036 /* HealthEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/HealthEmptyStateView.swift"; sourceTree = "<group>"; };
 		A037 /* MainFactorsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/MainFactorsCard.swift"; sourceTree = "<group>"; };
+		A060 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Utilities/DesignSystem.swift"; sourceTree = "<group>"; };
+		A061 /* RecoveryRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/RecoveryRingView.swift"; sourceTree = "<group>"; };
+		A062 /* FloatingTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/FloatingTabBarView.swift"; sourceTree = "<group>"; };
+		A063 /* DashboardComponentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Components/DashboardComponentsView.swift"; sourceTree = "<group>"; };
 		A040 /* HealthDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -126,6 +134,7 @@
 				A006 /* DateHelpers.swift */,
 				A026 /* BaselineMath.swift */,
 				A035 /* AppSettings.swift */,
+				A060 /* DesignSystem.swift */,
 				A022 /* MockHealthData.swift */,
 				A007 /* DashboardViewModel.swift */,
 				A008 /* SleepViewModel.swift */,
@@ -143,6 +152,9 @@
 				A029 /* MetricDetailView.swift */,
 				A018 /* MetricCardView.swift */,
 				A019 /* RecoveryScoreCardView.swift */,
+				A061 /* RecoveryRingView.swift */,
+				A062 /* FloatingTabBarView.swift */,
+				A063 /* DashboardComponentsView.swift */,
 				A020 /* InsightRowView.swift */,
 				A037 /* MainFactorsCard.swift */,
 				A036 /* HealthEmptyStateView.swift */,
@@ -269,8 +281,12 @@
 				A137 /* MainFactorsCard.swift in Sources */,
 				A127 /* HealthStatusExplanationView.swift in Sources */,
 				A129 /* MetricDetailView.swift in Sources */,
+				A160 /* DesignSystem.swift in Sources */,
 				A118 /* MetricCardView.swift in Sources */,
 				A119 /* RecoveryScoreCardView.swift in Sources */,
+				A161 /* RecoveryRingView.swift in Sources */,
+				A162 /* FloatingTabBarView.swift in Sources */,
+				A163 /* DashboardComponentsView.swift in Sources */,
 				A120 /* InsightRowView.swift in Sources */,
 				A150 /* CompactTrendCard.swift in Sources */,
 				A128 /* HealthStatusCardsView.swift in Sources */,
