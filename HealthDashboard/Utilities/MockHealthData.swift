@@ -217,13 +217,23 @@ enum MockHealthData {
         let hrv: [Double] = [38, 41, 39, 43, 42, 40, 44, 41, 46, 43,
                              40, 45, 42, 44, 47, 43, 41, 48, 44, 45,
                              46, 43, 45, 42, 47, 44, 49, 45, 46, 47]
+        let avg: [Double] = [72, 70, 74, 69, 71, 68, 73, 70, 69, 72,
+                             71, 68, 70, 73, 69, 71, 70, 67, 72, 70,
+                             69, 71, 70, 68, 72, 69, 67, 71, 70, 68]
+        let walk: [Double] = [104, 101, 106, 99, 102, 98, 103, 100, 97, 102,
+                              101, 98, 100, 104, 99, 101, 100, 96, 103, 100,
+                              99, 101, 100, 97, 102, 99, 96, 101, 100, 98]
         let dates = lastNDays(days)
         return dates.enumerated().map { i, date in
             HeartTrend(date: date,
                        restingHR: rhr[i % rhr.count],
-                       hrv: hrv[i % hrv.count])
+                       hrv: hrv[i % hrv.count],
+                       averageHR: avg[i % avg.count],
+                       walkingHR: walk[i % walk.count])
         }
     }
+
+    static let overnightLowHeartRate: Double = 51
 
     static func activityTrends(days: Int = 7) -> [ActivityTrend] {
         let steps:  [Int]    = [6_900, 8_800, 5_400, 9_600, 7_100, 10_200, 8_241, 7_600, 4_900, 9_100,

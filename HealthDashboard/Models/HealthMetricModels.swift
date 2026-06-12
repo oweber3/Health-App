@@ -157,6 +157,9 @@ struct HeartTrend {
     let date: Date
     let restingHR: Double?
     let hrv: Double?
+    // Additive optional series for the Heart screen's extra charts.
+    var averageHR: Double? = nil
+    var walkingHR: Double? = nil
 }
 
 // MARK: - Activity

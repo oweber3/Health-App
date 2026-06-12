@@ -198,14 +198,36 @@ final class HealthKitManager: ObservableObject {
         var trends: [HeartTrend] = []
         for i in 0..<days {
             let day = Date.daysAgo(i)
-            async let rhr = fetchRestingHeartRate(for: day)
-            async let hrv = fetchHRV(for: day)
-            let (r, h) = await (rhr, hrv)
-            if r != nil || h != nil {
-                trends.append(HeartTrend(date: day, restingHR: r, hrv: h))
+            async let rhr  = fetchRestingHeartRate(for: day)
+            async let hrv  = fetchHRV(for: day)
+            async let avg  = fetchAverageHeartRate(for: day)
+            async let walk = fetchWalkingHeartRateAverage(for: day)
+            let (r, h, a, w) = await (rhr, hrv, avg, walk)
+            if r != nil || h != nil || a != nil || w != nil {
+                trends.append(HeartTrend(date: day, restingHR: r, hrv: h,
+                                         averageHR: a, walkingHR: w))
             }
         }
         return trends.sorted { $0.date < $1.date }
+    }
+
+    /// Lowest heart rate recorded overnight (midnight to 7 AM today) — a
+    /// useful recovery indicator when the watch is worn during sleep.
+    func fetchOvernightLowHeartRate(for date: Date = .startOfToday) async -> Double? {
+        guard let quantityType = HKObjectType.quantityType(forIdentifier: .heartRate) else { return nil }
+        let start = date
+        let end   = Calendar.current.date(byAdding: .hour, value: 7, to: date) ?? date
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+
+        return await withCheckedContinuation { continuation in
+            let query = HKStatisticsQuery(quantityType: quantityType,
+                                          quantitySamplePredicate: predicate,
+                                          options: .discreteMin) { _, stats, _ in
+                let unit = HKUnit.count().unitDivided(by: .minute())
+                continuation.resume(returning: stats?.minimumQuantity()?.doubleValue(for: unit))
+            }
+            store.execute(query)
+        }
     }
 
     // MARK: - Activity
