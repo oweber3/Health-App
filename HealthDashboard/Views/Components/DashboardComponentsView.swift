@@ -79,26 +79,28 @@ struct DashboardHeaderView: View {
 /// bottom. Each region links into the existing `MetricDetailView` system.
 struct RecoveryHeroCard: View {
     let result: HealthStatusResult
+    var lastUpdated: Date? = nil
 
     private var accent: Color { Color(statusColorName: result.status.colorName) }
 
+    private var confidenceSymbol: String {
+        switch result.confidence {
+        case .high:   return "checkmark.circle"
+        case .medium: return "circle.lefthalf.filled"
+        case .low:    return "hourglass"
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            // Header row
+        VStack(alignment: .leading, spacing: 16) {
+            // Header row: section label + status pill
             HStack {
                 Text("RECOVERY")
                     .font(.caption.weight(.bold))
                     .tracking(1.4)
                     .foregroundStyle(.secondary)
                 Spacer()
-                NavigationLink {
-                    MetricDetailView(content: .recovery(result))
-                } label: {
-                    Image(systemName: "info.circle")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
+                StatusPill(text: result.statusLabel, color: accent)
             }
 
             // Score + ring
@@ -116,10 +118,23 @@ struct RecoveryHeroCard: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
-                        Text("Readiness Score")
+                        Text("Recovery score")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.secondary)
-                        StatusPill(text: result.statusLabel, color: accent)
+                        // Confidence chip
+                        HStack(spacing: 5) {
+                            Image(systemName: confidenceSymbol)
+                                .font(.caption2.weight(.semibold))
+                            Text("\(result.confidence.displayName) confidence")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule().fill(Color.primary.opacity(0.06))
+                                .overlay(Capsule().strokeBorder(Theme.cardBorder, lineWidth: 1))
+                        )
                     }
                     Spacer(minLength: 0)
                     RecoveryRingView(score: result.recoveryScore,
@@ -131,10 +146,20 @@ struct RecoveryHeroCard: View {
             }
             .buttonStyle(.plain)
 
+            // Body battery gauge
+            NavigationLink {
+                MetricDetailView(content: .bodyBattery(result))
+            } label: {
+                ScoreBarView(label: "Body Battery", score: result.bodyBattery)
+            }
+            .buttonStyle(.plain)
+
             Text(result.summary)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            LastUpdatedLabel(date: lastUpdated)
 
             Divider().overlay(Theme.cardBorder)
 
@@ -202,7 +227,8 @@ struct RecoveryHeroCard: View {
 // MARK: - Metric mini card
 
 /// A colorful "at a glance" tile: glowing circular icon, uppercase label, large
-/// value, status text, optional comparison, and a thin decorative accent line.
+/// value with unit, baseline/target line, status label, and a real 7-day
+/// sparkline (with optional dashed baseline) when history is available.
 /// Tapping is handled by the caller (wrap in a NavigationLink).
 struct MetricMiniCard: View {
     let title: String
@@ -211,10 +237,16 @@ struct MetricMiniCard: View {
     let symbol: String
     var color: Color = Theme.activity
     var status: String? = nil
+    var statusColor: Color? = nil
+    var baselineText: String? = nil
     var comparison: String? = nil
+    /// Recent daily values (oldest first); the last 7 render as a sparkline.
+    var trend: [Double] = []
+    var trendStyle: SparklineView.Style = .line
+    var trendBaseline: Double? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 GlowIcon(systemName: symbol, color: color, size: 34)
                 Spacer(minLength: 0)
@@ -244,10 +276,19 @@ struct MetricMiniCard: View {
                 }
             }
 
+            if let baselineText {
+                Text(baselineText)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
             if let status {
                 Text(status)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(color)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(statusColor ?? color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             if let comparison {
                 Text(comparison)
@@ -255,14 +296,26 @@ struct MetricMiniCard: View {
                     .foregroundStyle(.tertiary)
             }
 
-            // Decorative accent line (style only — not a data series).
-            Capsule()
-                .fill(Theme.accentGradient(color))
-                .frame(height: 3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .opacity(0.8)
+            Spacer(minLength: 0)
+
+            if trend.count >= 2 {
+                SparklineView(values: Array(trend.suffix(7)),
+                              color: color,
+                              style: trendStyle,
+                              baseline: trendBaseline,
+                              height: 22)
+            } else {
+                // No history yet — keep a subtle accent line so the card
+                // height stays consistent with its neighbors.
+                Capsule()
+                    .fill(Theme.accentGradient(color))
+                    .frame(height: 3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(0.7)
+                    .padding(.vertical, 9)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
         .glassCard(cornerRadius: Theme.cardRadius, padding: 16)
     }
 }

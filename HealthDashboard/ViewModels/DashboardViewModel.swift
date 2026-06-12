@@ -14,6 +14,20 @@ final class DashboardViewModel: ObservableObject {
     @Published var permissionsGranted = false
     @Published var errorMessage: String?
 
+    // Baselines + recent history powering the glance cards' baselines,
+    // sparklines, and the status engine's personal-baseline comparison.
+    @Published var lastUpdated: Date?
+    @Published var rhrBaseline: Double?
+    @Published var hrvBaseline: Double?
+    @Published var sleepAvgHours: Double?
+    @Published var sleepTrends: [SleepTrend] = []
+    @Published var heartTrends: [HeartTrend] = []
+    @Published var activityTrends: [ActivityTrend] = []
+
+    /// History windows: 14 days feeds the baseline engine; the glance cards
+    /// show the most recent 7 as sparklines.
+    private let historyDays = 14
+
     private let hk = HealthKitManager.shared
 
     /// Qualitative activity load used by the dashboard ("Light" / "Moderate" / "High").
@@ -52,6 +66,13 @@ final class DashboardViewModel: ObservableObject {
         heartMetrics    = MockHealthData.heartMetrics
         activityMetrics = MockHealthData.activityMetrics
         insights        = MockHealthData.insights
+        rhrBaseline     = MockHealthData.restingHRBaseline
+        hrvBaseline     = MockHealthData.hrvBaseline
+        sleepAvgHours   = MockHealthData.sleepAverageHours
+        sleepTrends     = MockHealthData.sleepTrends(days: historyDays)
+        heartTrends     = MockHealthData.heartTrends(days: historyDays)
+        activityTrends  = MockHealthData.activityTrends(days: historyDays)
+        lastUpdated     = Date()
         isLoading       = false
     }
 
@@ -70,14 +91,19 @@ final class DashboardViewModel: ObservableObject {
         async let avgHR      = hk.fetchAverageHeartRate()
         async let walkHR     = hk.fetchWalkingHeartRateAverage()
         async let activity   = hk.fetchActivityMetrics()
-        async let rhrBaseline = hk.fetchRestingHRBaseline()
-        async let hrvBaseline = hk.fetchHRVBaseline()
+        async let rhrBaselineFetch = hk.fetchRestingHRBaseline()
+        async let hrvBaselineFetch = hk.fetchHRVBaseline()
         async let sleepAvg   = hk.fetchSleepAverage()
         async let kcalYesterday = hk.fetchActivityMetrics(for: .startOfYesterday)
+        async let sleepHistory = hk.fetchSleepTrends(days: historyDays)
+        async let heartHistory = hk.fetchHeartTrends(days: historyDays)
+        async let activityHistory = hk.fetchActivityTrends(days: historyDays)
 
         let (s, r, h, a, wh, act, rhrB, hrvB, sleepAv, yAct) = await (
-            sleep, rhr, hrv, avgHR, walkHR, activity, rhrBaseline, hrvBaseline, sleepAvg, kcalYesterday
+            sleep, rhr, hrv, avgHR, walkHR, activity,
+            rhrBaselineFetch, hrvBaselineFetch, sleepAvg, kcalYesterday
         )
+        let (sleepT, heartT, activityT) = await (sleepHistory, heartHistory, activityHistory)
 
         sleepMetrics   = s
         heartMetrics   = HeartMetrics(date: .startOfToday,
@@ -86,6 +112,12 @@ final class DashboardViewModel: ObservableObject {
                                        averageHeartRate: a,
                                        walkingHeartRateAverage: wh)
         activityMetrics = act
+        rhrBaseline    = rhrB
+        hrvBaseline    = hrvB
+        sleepAvgHours  = sleepAv
+        sleepTrends    = sleepT
+        heartTrends    = heartT
+        activityTrends = activityT
 
         // Sleep consistency deviation
         let sleepDev: Double? = {
@@ -105,17 +137,29 @@ final class DashboardViewModel: ObservableObject {
         )
         recoveryScore = LegacyRecoveryScoreCalculator.calculate(input: input)
 
-        // Health Status estimate. Real baseline *history* (and respiratory rate /
-        // wrist temperature) are wired in with HealthKit later — for now we feed
-        // today's fetched values with empty history, so the engine reports a
-        // low-confidence "Not enough baseline data" estimate rather than guessing.
+        // Health Status estimate, now fed with real trailing history so the
+        // engine can build personal baselines and report honest confidence.
+        // Respiratory rate / wrist temperature stay empty until wired in.
         var statusInput = HealthStatusInput()
-        statusInput.restingHeartRate = MetricSeries(today: r)
-        statusInput.hrv              = MetricSeries(today: h)
-        statusInput.sleepDuration    = MetricSeries(today: s.map { $0.totalSleepDuration / 3600 })
-        statusInput.activeEnergy     = MetricSeries(today: act.activeEnergyBurned > 0 ? act.activeEnergyBurned : nil)
+        statusInput.window = .fourteenDay
+        statusInput.restingHeartRate = MetricSeries(
+            today: r,
+            history: alignedHistory(heartT, date: \.date, value: \.restingHR))
+        statusInput.hrv = MetricSeries(
+            today: h,
+            history: alignedHistory(heartT, date: \.date, value: \.hrv))
+        statusInput.sleepDuration = MetricSeries(
+            today: s.map { $0.totalSleepDuration / 3600 },
+            history: alignedHistory(sleepT, date: \.date, value: { $0.durationHours }))
+        statusInput.activeEnergy = MetricSeries(
+            today: act.activeEnergyBurned > 0 ? act.activeEnergyBurned : nil,
+            history: alignedHistory(activityT, date: \.date,
+                                    value: { $0.activeEnergy > 0 ? $0.activeEnergy : nil }))
         statusInput.exerciseMinutes  = MetricSeries(today: Double(act.exerciseMinutes))
-        statusInput.steps            = MetricSeries(today: act.steps > 0 ? Double(act.steps) : nil)
+        statusInput.steps = MetricSeries(
+            today: act.steps > 0 ? Double(act.steps) : nil,
+            history: alignedHistory(activityT, date: \.date,
+                                    value: { $0.steps > 0 ? Double($0.steps) : nil }))
         statusInput.activeEnergyYesterday = yAct.activeEnergyBurned > 0 ? yAct.activeEnergyBurned : nil
         healthStatus = HealthStatusEngine.evaluate(statusInput)
 
@@ -123,7 +167,24 @@ final class DashboardViewModel: ObservableObject {
             sleep: s, heart: heartMetrics, activity: act,
             rhrBaseline: rhrB, hrvBaseline: hrvB, sleepAvgHours: sleepAv
         )
+        lastUpdated = Date()
         #endif
+    }
+
+    /// Maps sparse per-day trend entries onto a fixed oldest-to-newest day grid
+    /// (yesterday backwards, excluding today), with `nil` for missing days —
+    /// the shape `MetricSeries.history` expects.
+    private func alignedHistory<T>(_ items: [T],
+                                   date: (T) -> Date,
+                                   value: (T) -> Double?) -> [Double?] {
+        let cal = Calendar.current
+        var byDay: [Date: Double] = [:]
+        for item in items {
+            if let v = value(item) {
+                byDay[cal.startOfDay(for: date(item))] = v
+            }
+        }
+        return (1...historyDays).reversed().map { byDay[cal.startOfDay(for: Date.daysAgo($0))] }
     }
 }
 

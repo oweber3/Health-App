@@ -72,6 +72,11 @@ enum HealthStatusEngine {
                                   topInsight: insights.first,
                                   hasBaseline: hasBaseline)
 
+        // 7. Structured "Why this score?" rows for the dashboard.
+        let drivers = buildDrivers(signals: signals,
+                                   input: input,
+                                   hasBaseline: hasBaseline)
+
         return HealthStatusResult(
             recoveryScore: recovery,
             bodyBattery: battery,
@@ -81,6 +86,7 @@ enum HealthStatusEngine {
             status: status,
             confidence: confidence,
             insights: insights,
+            drivers: drivers,
             summary: summary
         )
     }
@@ -371,6 +377,132 @@ enum HealthStatusEngine {
 
         // Top 3 factors keep the card focused.
         return Array(insights.prefix(3))
+    }
+
+    // MARK: - Score drivers ("Why this score?")
+
+    /// Builds the four structured driver rows: sleep, HRV, resting heart rate,
+    /// and yesterday's activity strain. Each row reports today's value, the
+    /// baseline, and whether it pushed recovery up or down. Wording stays
+    /// baseline-relative and cautious.
+    private static func buildDrivers(signals: [HealthMetricKind: MetricSignal],
+                                     input: HealthStatusInput,
+                                     hasBaseline: Bool) -> [ScoreDriver] {
+
+        func hoursText(_ h: Double) -> String {
+            let total = Int((h * 60).rounded())
+            return "\(total / 60)h \(String(format: "%02d", total % 60))m"
+        }
+
+        // Generic builder for the three metric-backed drivers.
+        // `higherIsBetter` flips the helped/hurt direction for resting HR.
+        func driver(kind: HealthMetricKind,
+                    title: String,
+                    higherIsBetter: Bool,
+                    format: (Double) -> String,
+                    aboveDetail: (Double) -> String,
+                    belowDetail: (Double) -> String,
+                    nearDetail: String) -> ScoreDriver {
+
+            guard let s = signals[kind], let today = s.todayValue else {
+                return ScoreDriver(kind: kind, title: title,
+                                   symbolName: kind.symbolName,
+                                   todayText: "--",
+                                   baselineText: "No data today",
+                                   detail: "No \(title.lowercased()) data is available for today.",
+                                   impact: .unknown)
+            }
+            guard hasBaseline, s.baseline.isAvailable else {
+                return ScoreDriver(kind: kind, title: title,
+                                   symbolName: kind.symbolName,
+                                   todayText: format(today),
+                                   baselineText: "Building baseline",
+                                   detail: "Not enough history yet to compare today against your usual range.",
+                                   impact: .unknown)
+            }
+
+            let mean = s.baseline.mean
+            let z = s.zScore ?? 0
+            let impact: ScoreDriver.Impact
+            if abs(z) <= 0.25 {
+                impact = .neutral
+            } else if (z > 0) == higherIsBetter {
+                impact = .helped
+            } else {
+                impact = .hurt
+            }
+            let detail: String
+            if z > 0.25 { detail = aboveDetail(today - mean) }
+            else if z < -0.25 { detail = belowDetail(mean - today) }
+            else { detail = nearDetail }
+
+            return ScoreDriver(kind: kind, title: title,
+                               symbolName: kind.symbolName,
+                               todayText: format(today),
+                               baselineText: "Baseline \(format(mean))",
+                               detail: detail,
+                               impact: impact)
+        }
+
+        let sleep = driver(
+            kind: .sleepDuration, title: "Sleep", higherIsBetter: true,
+            format: hoursText,
+            aboveDetail: { "\(Int(($0 * 60).rounded())) min above your usual sleep — a positive recovery sign." },
+            belowDetail: { "\(Int(($0 * 60).rounded())) min below your usual sleep." },
+            nearDetail: "Close to your usual sleep duration.")
+
+        let hrv = driver(
+            kind: .hrv, title: "HRV", higherIsBetter: true,
+            format: { "\(Int($0.rounded())) ms" },
+            aboveDetail: { _ in "Above your usual range — usually a good recovery sign." },
+            belowDetail: { _ in "Below your usual range — recovery may be lower today." },
+            nearDetail: "Within your usual range.")
+
+        let rhr = driver(
+            kind: .restingHeartRate, title: "Resting HR", higherIsBetter: false,
+            format: { "\(Int($0.rounded())) bpm" },
+            aboveDetail: { "\(Int($0.rounded())) bpm above your baseline — can reflect strain or poor recovery." },
+            belowDetail: { "\(Int($0.rounded())) bpm below your baseline — within a good range." },
+            nearDetail: "Close to your usual resting heart rate.")
+
+        // Strain driver: yesterday's active energy vs the active-energy baseline.
+        let strain: ScoreDriver = {
+            let kcalText: (Double) -> String = { "\(Int($0.rounded())) kcal" }
+            guard let yesterday = input.activeEnergyYesterday else {
+                return ScoreDriver(kind: nil, title: "Strain",
+                                   symbolName: "flame.fill",
+                                   todayText: "--",
+                                   baselineText: "No data yesterday",
+                                   detail: "No activity data from yesterday to estimate strain.",
+                                   impact: .unknown)
+            }
+            let base = signals[.activeEnergy]?.baseline
+            guard hasBaseline, let base, base.isAvailable, base.standardDeviation > 0 else {
+                return ScoreDriver(kind: nil, title: "Strain",
+                                   symbolName: "flame.fill",
+                                   todayText: kcalText(yesterday),
+                                   baselineText: "Building baseline",
+                                   detail: "Not enough history yet to compare yesterday's load against your usual.",
+                                   impact: .unknown)
+            }
+            let z = BaselineMath.zScore(value: yesterday, mean: base.mean,
+                                        standardDeviation: base.standardDeviation)
+            let impact: ScoreDriver.Impact = z > 0.5 ? .hurt : (z < -0.5 ? .helped : .neutral)
+            let detail: String
+            switch impact {
+            case .hurt:    detail = "Yesterday's activity was above your usual load, so today needs more recovery."
+            case .helped:  detail = "Yesterday was lighter than usual, which supports recovery today."
+            default:       detail = "Yesterday's activity load was close to your usual."
+            }
+            return ScoreDriver(kind: nil, title: "Strain",
+                               symbolName: "flame.fill",
+                               todayText: kcalText(yesterday),
+                               baselineText: "Baseline \(kcalText(base.mean))",
+                               detail: detail,
+                               impact: impact)
+        }()
+
+        return [sleep, hrv, rhr, strain]
     }
 
     // MARK: - Summary

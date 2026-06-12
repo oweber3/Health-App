@@ -259,6 +259,39 @@ struct HealthStatusInsight: Identifiable {
     }
 }
 
+// MARK: - Score drivers
+
+/// One structured "Why this score?" entry: a metric's value today against the
+/// personal baseline, and whether it pushed today's recovery up or down.
+/// Values are pre-formatted so the UI can render them directly.
+struct ScoreDriver: Identifiable {
+    enum Impact {
+        case helped     // pushed recovery up
+        case hurt       // pushed recovery down
+        case neutral    // close to baseline
+        case unknown    // missing data or no baseline yet
+
+        var chipText: String {
+            switch self {
+            case .helped:  return "Helped"
+            case .hurt:    return "Hurt"
+            case .neutral: return "Neutral"
+            case .unknown: return "No data"
+            }
+        }
+    }
+
+    let id = UUID()
+    /// The metric behind this driver; `nil` for the combined strain/load driver.
+    let kind: HealthMetricKind?
+    let title: String
+    let symbolName: String
+    let todayText: String        // e.g. "7h 24m", "64 ms", "--"
+    let baselineText: String     // e.g. "Baseline 7h 06m", "Building baseline"
+    let detail: String           // plain-language explanation
+    let impact: Impact
+}
+
 // MARK: - Result
 
 /// The full output of `HealthStatusEngine.evaluate(_:)`.
@@ -272,6 +305,9 @@ struct HealthStatusResult {
     let status: HealthStatusLabel
     let confidence: StatusConfidence
     let insights: [HealthStatusInsight]
+
+    /// Structured "Why this score?" rows (sleep, HRV, resting HR, strain).
+    let drivers: [ScoreDriver]
 
     /// One-sentence, plain-language summary for the recovery card.
     let summary: String
